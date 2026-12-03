@@ -1,0 +1,13 @@
+comparison,timing,metric,method_a,method_b,point_difference_pct,ci95_lower_pct,ci95_upper_pct,a_only,b_only,n_attacks,n_seeds,n_paired_runs,n_unpaired_attacks_a,n_unpaired_attacks_b,n_resamples,bootstrap_seed,status,reason
+D_vs_B,oracle,top1,D_proposed_ppr_plus_shap,B_shap_direct_no_graph,0.0,0.0,0.0,0,0,14,5,70,0,0,10000,20261203,available,
+D_vs_B,oracle,top3,D_proposed_ppr_plus_shap,B_shap_direct_no_graph,0.0,0.0,0.0,0,0,14,5,70,0,0,10000,20261203,available,
+D_vs_B,detector,top1,D_proposed_ppr_plus_shap,B_shap_direct_no_graph,0.0,0.0,0.0,0,0,14,5,70,0,0,10000,20261203,available,
+D_vs_B,detector,top3,D_proposed_ppr_plus_shap,B_shap_direct_no_graph,0.0,0.0,0.0,0,0,14,5,70,0,0,10000,20261203,available,
+D_vs_A,oracle,top1,D_proposed_ppr_plus_shap,A_raw_residual,0.0,-7.142857142857144,5.714285714285714,2,2,14,5,70,0,0,10000,20261203,available,
+D_vs_A,oracle,top3,D_proposed_ppr_plus_shap,A_raw_residual,-2.857142857142857,-24.285714285714285,18.571428571428577,10,12,14,5,70,0,0,10000,20261203,available,
+D_vs_A,detector,top1,D_proposed_ppr_plus_shap,A_raw_residual,-2.857142857142857,-7.142857142857142,0.0,1,3,14,5,70,0,0,10000,20261203,available,
+D_vs_A,detector,top3,D_proposed_ppr_plus_shap,A_raw_residual,-15.714285714285717,-34.285714285714285,0.0,3,14,14,5,70,0,0,10000,20261203,available,
+E_vs_B,oracle,top1,E_hydraulic_signature,B_shap_direct_no_graph,7.142857142857142,-2.857142857142857,20.0,6,1,14,5,70,0,0,10000,20261203,available,
+E_vs_B,oracle,top3,E_hydraulic_signature,B_shap_direct_no_graph,15.714285714285717,0.0,32.857142857142854,13,2,14,5,70,0,0,10000,20261203,available,
+E_vs_B,detector,top1,E_hydraulic_signature,B_shap_direct_no_graph,4.2857142857142865,0.0,11.428571428571429,3,0,14,5,70,0,0,10000,20261203,available,
+E_vs_B,detector,top3,E_hydraulic_signature,B_shap_direct_no_graph,12.85714285714286,0.0,28.57142857142857,10,1,14,5,70,0,0,10000,20261203,available,

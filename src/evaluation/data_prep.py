@@ -44,7 +44,7 @@ class Splits:
 
 def build_splits(root: str | Path, attacks: pd.DataFrame, harmonise: bool = True) -> Splits:
     """Dataset03: first 80% train, last 20% calibration (normal only).
-    Dataset04 labels: ground-truth intervals. Test labels: official ATTACK_FLAG."""
+    Dataset04 and test labels use attack intervals unless test ATTACK_FLAG exists."""
     root = Path(root)
     loader = BATADALDatasetLoader()
     d03, sensors03, _ = loader.load_csv(root / "data/raw/BATADAL_dataset03.csv")

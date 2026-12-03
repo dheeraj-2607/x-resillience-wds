@@ -102,24 +102,50 @@ def test_localization_accuracy_report_is_available_to_validation_dashboard():
     assert "Combined 14-Attack Component Localization" in app_source
 
 
-def test_dashboard_uses_latest_training_metrics_and_formats_unavailable_auc():
+def test_dashboard_uses_multiseed_training_metrics_and_formats_validation_values():
     from dashboard.app import (
+        TRAINING_METRICS_FILE,
+        _load_training_metrics_report,
         _calculate_validation_accuracy,
         _format_validation_metric,
         load_dashboard_data,
     )
 
-    expected = json.loads((ROOT_DIR / "results" / "detection_metrics.json").read_text(encoding="utf-8"))
+    assert TRAINING_METRICS_FILE == ROOT_DIR / "results" / "multiseed_detection_report.json"
+    expected = _load_training_metrics_report(TRAINING_METRICS_FILE)
     _, _, _, summary, _ = load_dashboard_data()
 
+    assert expected["available"] is True
+    assert expected["adjacency"] == "A_CTOWN"
+    assert expected["seed_count"] == 5
     assert summary["training_validation_metrics"] == expected
     assert _format_validation_metric(expected["precision"]) == f"{expected['precision']:.4f}"
-    assert _format_validation_metric(expected["roc_auc"]) == "N/A"
-    assert _format_validation_metric(expected["pr_auc"]) == "N/A"
+    assert _format_validation_metric(expected["roc_auc"]) != "N/A"
+    assert _format_validation_metric(expected["pr_auc"]) != "N/A"
     confusion = expected["confusion_matrix"]
     total = sum(confusion.values())
     expected_accuracy = (confusion["TN"] + confusion["TP"]) / total if total else None
     assert _calculate_validation_accuracy(expected) == pytest.approx(expected_accuracy)
+
+
+def test_dashboard_handles_missing_or_malformed_multiseed_metrics(tmp_path):
+    from dashboard.app import _load_training_metrics_report
+
+    missing = _load_training_metrics_report(tmp_path / "missing.json")
+    assert missing["available"] is False
+    assert "not found" in missing["error"]
+
+    malformed_path = tmp_path / "malformed.json"
+    malformed_path.write_text('{"seeds": [42], "runs": []}', encoding="utf-8")
+    malformed = _load_training_metrics_report(malformed_path)
+    assert malformed["available"] is False
+    assert "one run per seed and adjacency" in malformed["error"]
+
+    invalid_json_path = tmp_path / "invalid.json"
+    invalid_json_path.write_text("{", encoding="utf-8")
+    invalid_json = _load_training_metrics_report(invalid_json_path)
+    assert invalid_json["available"] is False
+    assert "Could not read" in invalid_json["error"]
 
 
 class TestDashboardDataIntegrity:

@@ -19,7 +19,7 @@
 | **7. Candidate Checkpoint** | `models/detection_gnn_h12_candidate.pt` frozen & unchanged | **UNCHANGED** | SHA256: `8e85de2b871ff49bb0894f2eb97e3d9fd6087151e8f0ba7ee35006f890a93667` |
 | **8. Config Integrity** | `configs/config.yaml` unchanged | **UNCHANGED** | SHA256: `fe88ac78daf2fef10c476d91bc35e361f586d35b5d8de7c1f6a27fc925160900` |
 | **9. Raw Data Integrity** | `data/raw/*` read-only & unchanged | **UNCHANGED** | All 3 raw CSV SHA256 hashes match pre-fix baselines 100% |
-| **10. Test Label Isolation** | Zero test labels accessed or inferred | **NOT ACCESSED** | Completely unsupervised test inference maintained |
+| **10. Test Label Isolation** | Test labels are not model inputs | **NOT USED FOR INFERENCE** | Test inference is unsupervised; separate offline scoring uses the available attack-interval fallback because the local test CSV has no `ATTACK_FLAG` |
 | **11. Pytest Suite Execution** | All existing + new dashboard tests pass | **100% PASS** | **47 PASSED**, 0 FAILED (14.40s execution) |
 
 ---

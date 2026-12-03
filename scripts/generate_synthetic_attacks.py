@@ -2,7 +2,8 @@
 
 Default run creates 71 BATADAL-format CSV scenarios, a master attack table, and
 five-seed detection, Method E localization, PDA CPIS, and recovery metrics with
-scenario-bootstrap 95% confidence intervals.
+scenario-bootstrap 95% confidence intervals. Method E evidence comes from model
+alarms; scenario labels are used only for evaluation and recovery timing.
 """
 from __future__ import annotations
 
@@ -59,6 +60,26 @@ SEEDS = (42, 123, 2024, 3407, 9999)
 
 def _sensor_columns(frame: pd.DataFrame) -> list[str]:
     return [column for column in frame.columns if column.startswith(("P_", "L_", "F_", "S_"))]
+
+
+def _select_detector_evidence(
+    scores: np.ndarray,
+    residuals: np.ndarray,
+    predicted: np.ndarray,
+) -> tuple[int, np.ndarray] | None:
+    """Select the strongest predicted alarm without consulting scenario labels."""
+    scores = np.asarray(scores, dtype=float)
+    residuals = np.asarray(residuals, dtype=float)
+    predicted = np.asarray(predicted, dtype=bool)
+    if scores.ndim != 1 or predicted.shape != scores.shape:
+        raise ValueError("scores and predicted flags must be matching one-dimensional arrays.")
+    if residuals.ndim != 2 or residuals.shape[0] != len(scores):
+        raise ValueError("residuals must contain one sensor vector per score.")
+    alarm_indices = np.flatnonzero(predicted)
+    if not len(alarm_indices):
+        return None
+    index = int(alarm_indices[np.argmax(scores[alarm_indices])])
+    return index, residuals[index]
 
 
 def _scenario_specs(network: Any, count: int, seed: int) -> list[dict[str, Any]]:
@@ -506,23 +527,53 @@ def run_pipeline(root: Path, output_dir: Path, count: int, seed: int) -> dict[st
             f1 = float(f1_score(labels, predicted, zero_division=0))
             precision = float(precision_score(labels, predicted, zero_division=0))
             recall = float(recall_score(labels, predicted, zero_division=0))
-            attack_indices = np.flatnonzero(labels)
-            peak_index = int(attack_indices[np.argmax(scores[attack_indices])]) if len(attack_indices) else int(np.argmax(scores))
+            localization_evidence = _select_detector_evidence(scores, residual, predicted)
+            peak_index = (
+                localization_evidence[0]
+                if localization_evidence is not None
+                else int(np.argmax(scores))
+            )
             evidence_rows.append({"seed": trained["seed"], "score": float(scores[peak_index]),
-                                  "residual": residual[peak_index], "f1": f1, "precision": precision,
-                                  "recall": recall, "predicted": predicted,
+                                  "localization_residual": (
+                                      localization_evidence[1] if localization_evidence is not None else None
+                                  ),
+                                  "f1": f1, "precision": precision, "recall": recall, "predicted": predicted,
                                   "detection_indices": np.flatnonzero(predicted & (labels == 1))})
             detection_records.append({"seed": trained["seed"], "f1": f1, "precision": precision, "recall": recall,
                                       "attack_window_recall": float(np.mean(predicted[labels == 1])) if labels.sum() else 0.0})
 
-        e = np.mean([row["residual"] for row in evidence_rows], axis=0)
-        mask = {spec["concealed_sensor"]} if spec.get("concealed_sensor") else set()
-        rankings = signature_ranking(e, signatures["signatures"], signatures["asset_labels"], sensors, excluded_sensors=mask)
         target = f"{spec['component_type']} {spec['target_component']}"
-        localization_records.append({"top1": float(rankings[0][0] == target),
-                                     "top3": float(target in [asset for asset, _ in rankings[:3]]),
-                                     "top3_assets": [asset for asset, _ in rankings[:3]],
-                                     "masked_sensors": sorted(mask)})
+        localization_evidence = [
+            row["localization_residual"]
+            for row in evidence_rows
+            if row["localization_residual"] is not None
+        ]
+        if localization_evidence:
+            e = np.mean(localization_evidence, axis=0)
+            mask: set[str] = set()
+            rankings = signature_ranking(
+                e,
+                signatures["signatures"],
+                signatures["asset_labels"],
+                sensors,
+                excluded_sensors=mask,
+            )
+            localization_records.append({
+                "status": "DETECTOR_ALARM",
+                "top1": float(rankings[0][0] == target),
+                "top3": float(target in [asset for asset, _ in rankings[:3]]),
+                "top3_assets": [asset for asset, _ in rankings[:3]],
+                "masked_sensors": sorted(mask),
+            })
+        else:
+            e = None
+            localization_records.append({
+                "status": "NO_DETECTED_ALARM",
+                "top1": 0.0,
+                "top3": 0.0,
+                "top3_assets": [],
+                "masked_sensors": [],
+            })
 
         start = spec["start_hour"]
         duration = spec["duration_hours"]

@@ -10,16 +10,62 @@ Detection uses the five Stage 1 C-Town checkpoints (seeds 42, 123, 2024, 3407, 9
 
 ## Table R4: SHAP and hydraulic signature localization
 
-Source: `fair_localization_table_r4.csv`. Values are five-seed mean +/- standard deviation for strict Top-1/Top-3; concealment columns are the attack-type subset.
+Source: `step1_label_independent_events/fair_localization_table_oracle.csv`, `step1_label_independent_events/fair_localization_table_detector.csv`, and `step1_label_independent_events/fair_localization_table_r4.csv`. Values are five-seed mean +/- standard deviation for strict Top-1/Top-3; concealment columns are the attack-type subset. No paired bootstrap intervals are included yet; those are the next roadmap step.
 
-| Timing | Method | Top-1 (%) | Top-3 (%) | Concealment Top-1 (%) | Concealment Top-3 (%) |
-|---|---|---:|---:|---:|---:|
-| Oracle | B: SHAP alone | 17.1 +/- 6.4 | 28.6 +/- 5.1 | 3.3 | 13.3 |
-| Oracle | E: Hydraulic signature | 21.4 +/- 5.1 | 41.4 +/- 6.0 | 16.7 | 36.7 |
-| Detector | B: SHAP alone | 15.7 +/- 3.2 | 21.4 +/- 5.1 | 3.3 | 10.0 |
-| Detector | E: Hydraulic signature | 17.1 +/- 3.9 | 32.9 +/- 6.4 | 6.7 | 30.0 |
+| Timing | Method | Top-1 (%) | Top-3 (%) |
+|---|---|---:|---:|
+| Oracle | A: Raw residual | 17.1 +/- 3.9 | 31.4 +/- 10.8 |
+| Oracle | B: SHAP alone | 17.1 +/- 6.4 | 28.6 +/- 5.1 |
+| Oracle | D: PPR + SHAP | 17.1 +/- 6.4 | 28.6 +/- 5.1 |
+| Oracle | E: Hydraulic signature, unmasked | 24.3 +/- 3.9 | 44.3 +/- 6.0 |
+| Oracle | E2: Candidate-own-sensor masked | 21.4 +/- 10.1 | 44.3 +/- 10.6 |
+| Detector | A: Raw residual | 18.6 +/- 3.9 | 35.7 +/- 7.1 |
+| Detector | B: SHAP alone | 15.7 +/- 3.2 | 20.0 +/- 6.0 |
+| Detector | D: PPR + SHAP | 15.7 +/- 3.2 | 20.0 +/- 6.0 |
+| Detector | E: Hydraulic signature, unmasked | 20.0 +/- 6.0 | 32.9 +/- 6.4 |
+| Detector | E2: Candidate-own-sensor masked | 15.7 +/- 3.2 | 28.6 +/- 5.1 |
 
-Method E ranks the 22 assets by cosine similarity between the observed residual evidence and each hydraulic response signature. For spoof/concealment cases, the directly attacked sensor channel is removed from both vectors before matching. The signature matrix is stored in `sensitivity_signatures.npz`.
+Method E ranks the 22 assets by cosine similarity between absolute permutation-SHAP evidence and each hydraulic response signature, using all sensor channels for every attack. The previous attack-type/target-aware exclusion used ground truth to remove the true target's sensors in spoof/concealment cases; it has been removed. Corrected rankings are invariant to changes in attack type, target, affected-sensor, and concealed-sensor metadata. E2 is a separate candidate-wise variant: for each candidate, it excludes only sensors mapped to that candidate, using the sensor-to-component mapping, then computes cosine similarity. Zero norms score as zero and ties use asset-label order.
+
+The corrected E oracle Top-3 is 2.9 percentage points above its prior masked result (44.3% vs 41.4%) and 15.7 points above SHAP alone (28.6%). Oracle timing is explicitly ground-truth-conditioned evaluation, not inference. Detector-time rankings now come from predicted alarm episodes formed before matching to attack intervals; their Top-3 is 32.9% for E and 20.0% for SHAP alone. These are descriptive comparisons, not paired-bootstrap conclusions. E2 matches E on oracle Top-3 (44.3%) but has lower Top-1 and greater seed variability; detector-time E2 Top-3 is 28.6%. Historical masked artifacts are preserved in `historical/method_e_ground_truth_masked_20261203/`. The prior unmasked but interval-conditioned run is preserved in `step1_unmasked_method_e/`; current label-independent detector-event outputs are in `step1_label_independent_events/`.
+
+The corrected benchmark aggregate is:
+
+| Timing | A: Raw residual Top-1/Top-3 | B: SHAP Top-1/Top-3 | D: PPR + SHAP Top-1/Top-3 | E: Signature Top-1/Top-3 | E2: Own-masked signature Top-1/Top-3 |
+|---|---:|---:|---:|---:|---:|
+| Oracle | 17.1% / 31.4% | 17.1% / 28.6% | 17.1% / 28.6% | 24.3% / 44.3% | 21.4% / 44.3% |
+| Detector | 18.6% / 35.7% | 15.7% / 20.0% | 15.7% / 20.0% | 20.0% / 32.9% | 15.7% / 28.6% |
+
+Method E improved over the prior 41.4% historical oracle Top-3 reference to 44.3% in the corrected run. It should be read as comparable or improved in this benchmark, not forced to reproduce the historical reference. Method E retains every observed channel and is invariant to attack metadata. E2 differs only by applying each candidate asset's own sensor-map mask while never using the actual attacked asset.
+
+## Paired attack-level bootstrap
+
+A paired bootstrap used 14 attacks, five seeds per attack, and 10,000 resamples with fixed seed `20261203`. Each attack was averaged over seeds before attack-level replacement sampling; identical sampled attack indices were used for both methods. Differences are in percentage points.
+
+| Method pair | Timing | Metric | Difference (pp) | 95% CI (pp) | A-only runs | B-only runs | Attacks | Seeds |
+|---|---|---|---:|---:|---:|---:|---:|---:|
+| D vs B | Oracle | Top-1 | 0.00 | [0.00, 0.00] | 0 | 0 | 14 | 5 |
+| D vs B | Oracle | Top-3 | 0.00 | [0.00, 0.00] | 0 | 0 | 14 | 5 |
+| D vs B | Detector | Top-1 | 0.00 | [0.00, 0.00] | 0 | 0 | 14 | 5 |
+| D vs B | Detector | Top-3 | 0.00 | [0.00, 0.00] | 0 | 0 | 14 | 5 |
+| D vs A | Oracle | Top-1 | 0.00 | [-7.14, 5.71] | 2 | 2 | 14 | 5 |
+| D vs A | Oracle | Top-3 | -2.86 | [-24.29, 18.57] | 10 | 12 | 14 | 5 |
+| D vs A | Detector | Top-1 | -2.86 | [-7.14, 0.00] | 1 | 3 | 14 | 5 |
+| D vs A | Detector | Top-3 | -15.71 | [-34.29, 0.00] | 3 | 14 | 14 | 5 |
+| E vs B | Oracle | Top-1 | 7.14 | [-2.86, 20.00] | 6 | 1 | 14 | 5 |
+| E vs B | Oracle | Top-3 | 15.71 | [0.00, 32.86] | 13 | 2 | 14 | 5 |
+| E vs B | Detector | Top-1 | 4.29 | [0.00, 11.43] | 3 | 0 | 14 | 5 |
+| E vs B | Detector | Top-3 | 12.86 | [0.00, 28.57] | 10 | 1 | 14 | 5 |
+
+Method E vs Method B:
+- Oracle Top-1: +7.14 percentage points [-2.86, 20.00].
+- Oracle Top-3: +15.71 percentage points [0.00, 32.86].
+- Detector Top-1: +4.29 percentage points [0.00, 11.43].
+- Detector Top-3: +12.86 percentage points [0.00, 28.57].
+
+All E-versus-B intervals include zero, including the detector intervals whose lower bound is zero; therefore no E-versus-B improvement is called statistically supported. These sample-specific percentile intervals do not establish generalization.
+
+For detector timing, contiguous model-positive windows are grouped into alarm episodes and ranked without attack labels; labeled intervals are consulted only afterward to associate those already-ranked episodes with incidents for scoring. The oracle row deliberately selects evidence inside the labeled interval as an evaluation upper bound and is not an inference result. The synthetic pipeline code now selects localization evidence from model alarms, but its saved Stage 3 report predates this correction and remains historical until Step 6.
 
 ## Table R5: PDA physical CPIS and weight sensitivity
 
@@ -53,6 +99,8 @@ The measured mean response benefit is negligible: the optimizer did not material
 ## Synthetic pipeline: scenario-level 95% confidence intervals
 
 Source: `synthetic_attacks/synthetic_attack_pipeline_report.json`. Intervals are percentile bootstrap intervals over 71 scenarios (2,000 resamples), with detection statistics averaged over five trained C-Town seeds per scenario.
+
+This saved Stage 3 report predates the Step 1 unmasking change. Its Method E localization values remain historical masked-protocol outputs and are not represented as corrected; Stage 3 regeneration is reserved for roadmap Step 6.
 
 | Metric | Mean | 95% CI |
 |---|---:|---:|

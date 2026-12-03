@@ -1,5 +1,6 @@
 """Train the H=12 SpatioTemporalGNN with C-Town and identity adjacency over 5 seeds,
-score Dataset04 (ground-truth intervals) and the test set (official ATTACK_FLAG),
+score Dataset04 using attack intervals and test windows using ATTACK_FLAG when supplied,
+falling back to the repository's test attack intervals when it is absent,
 and save one checkpoint per seed for the fair localization benchmark.
 
 Usage (from the repository root):

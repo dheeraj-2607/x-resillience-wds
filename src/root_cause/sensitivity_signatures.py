@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import copy
 import json
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
@@ -64,15 +65,10 @@ def signature_ranking(
     sensors: list[str],
     excluded_sensors: set[str] | None = None,
 ) -> list[tuple[str, float]]:
-    """Rank assets by cosine similarity, optionally masking compromised sensors."""
-    evidence = np.asarray(evidence, dtype=float)
-    signatures = np.asarray(signatures, dtype=float)
-    if evidence.shape != (len(sensors),):
-        raise ValueError("Evidence vector length must match the sensor list.")
-    if signatures.shape != (len(asset_labels), len(sensors)):
-        raise ValueError("Signature matrix must have one row per asset and column per sensor.")
-    if not np.isfinite(evidence).all() or not np.isfinite(signatures).all():
-        raise ValueError("Evidence and signatures must contain only finite values.")
+    """Rank assets by cosine similarity, optionally excluding supplied channels."""
+    evidence, signatures = _validated_signature_inputs(
+        evidence, signatures, asset_labels, sensors
+    )
 
     keep = np.ones(len(sensors), dtype=bool)
     for sensor in excluded_sensors or set():
@@ -91,6 +87,49 @@ def signature_ranking(
     )
     order = sorted(range(len(asset_labels)), key=lambda index: (-similarities[index], asset_labels[index]))
     return [(asset_labels[index], float(similarities[index])) for index in order]
+
+
+def signature_ranking_own_masked(
+    evidence: np.ndarray,
+    signatures: np.ndarray,
+    asset_labels: list[str],
+    sensors: list[str],
+    sensor_component: Callable[[str], str | None],
+) -> list[tuple[str, float]]:
+    """Rank each candidate after excluding only that candidate's own sensors."""
+    evidence, signatures = _validated_signature_inputs(
+        evidence, signatures, asset_labels, sensors
+    )
+    scores = []
+    for index, asset in enumerate(asset_labels):
+        keep = np.asarray([sensor_component(sensor) != asset for sensor in sensors], dtype=bool)
+        candidate_evidence = evidence[keep]
+        candidate_signature = signatures[index, keep]
+        denominator = float(np.linalg.norm(candidate_evidence) * np.linalg.norm(candidate_signature))
+        score = (
+            float(candidate_signature @ candidate_evidence / denominator)
+            if denominator > 0
+            else 0.0
+        )
+        scores.append((asset, score))
+    return sorted(scores, key=lambda item: (-item[1], item[0]))
+
+
+def _validated_signature_inputs(
+    evidence: np.ndarray,
+    signatures: np.ndarray,
+    asset_labels: list[str],
+    sensors: list[str],
+) -> tuple[np.ndarray, np.ndarray]:
+    evidence = np.asarray(evidence, dtype=float)
+    signatures = np.asarray(signatures, dtype=float)
+    if evidence.shape != (len(sensors),):
+        raise ValueError("Evidence vector length must match the sensor list.")
+    if signatures.shape != (len(asset_labels), len(sensors)):
+        raise ValueError("Signature matrix must have one row per asset and column per sensor.")
+    if not np.isfinite(evidence).all() or not np.isfinite(signatures).all():
+        raise ValueError("Evidence and signatures must contain only finite values.")
+    return evidence, signatures
 
 
 def _control_actions(control: Any) -> list[Any]:

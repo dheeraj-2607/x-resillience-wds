@@ -336,6 +336,11 @@ class TestTrainingGating:
     def test_train_model_refuses_without_real_dataset(self, tmp_path: Path):
         fake_path = tmp_path / "fake_dataset.csv"
         config = {
+            "paths": {
+                "results_dir": str(tmp_path / "results"),
+                "models_dir": str(tmp_path / "models"),
+                "processed_dir": str(tmp_path / "processed"),
+            },
             "detection": {
                 "data_path": str(fake_path),
                 "allow_synthetic_training": False,
@@ -347,8 +352,13 @@ class TestTrainingGating:
     def test_train_model_runs_when_allow_synthetic_override_is_set(
         self, synthetic_csv_path: Path, tmp_path: Path
     ):
+        results_dir = tmp_path / "results"
         config = {
-            "paths": {"models_dir": str(tmp_path / "models")},
+            "paths": {
+                "models_dir": str(tmp_path / "models"),
+                "results_dir": str(results_dir),
+                "processed_dir": str(tmp_path / "processed"),
+            },
             "detection": {
                 "data_path": str(synthetic_csv_path),
                 "window_size": 5,
@@ -361,6 +371,9 @@ class TestTrainingGating:
         res = train_model(config, dataset_path=str(synthetic_csv_path), allow_synthetic=True)
         assert res["status"] == "COMPLETED"
         assert len(res["history"]["train_loss"]) == 2
+        assert results_dir == tmp_path / "results"
+        assert (results_dir / "detection_metrics.json").is_file()
+        assert (results_dir / "training_history.json").is_file()
 
 
 class TestEvaluationMetrics:

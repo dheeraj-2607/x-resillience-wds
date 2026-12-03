@@ -102,24 +102,46 @@
         },
         "E_hydraulic_signature": {
           "top1": {
-            "mean": 21.428571428571427,
-            "std": 5.050762722761053
+            "mean": 24.285714285714285,
+            "std": 3.9123039821797576
           },
           "top3": {
-            "mean": 41.42857142857143,
+            "mean": 44.28571428571429,
             "std": 5.976143046671968
           },
           "lenient_top1": {
-            "mean": 28.571428571428573,
-            "std": 5.050762722761055
+            "mean": 31.428571428571434,
+            "std": 3.9123039821797594
           },
           "lenient_top3": {
-            "mean": 57.14285714285713,
-            "std": 5.050762722761055
+            "mean": 61.42857142857142,
+            "std": 6.388765649999403
           },
           "top1_actuator": 25.0,
           "top3_actuator": 45.0,
-          "top1_spoof": 16.666666666666664,
+          "top1_spoof": 23.333333333333332,
+          "top3_spoof": 43.333333333333336
+        },
+        "E2_signature_own_masked": {
+          "top1": {
+            "mean": 21.428571428571427,
+            "std": 10.101525445522109
+          },
+          "top3": {
+            "mean": 44.285714285714285,
+            "std": 10.594569267279518
+          },
+          "lenient_top1": {
+            "mean": 34.28571428571429,
+            "std": 7.824607964359516
+          },
+          "lenient_top3": {
+            "mean": 57.14285714285713,
+            "std": 11.293848786315642
+          },
+          "top1_actuator": 30.0,
+          "top3_actuator": 50.0,
+          "top1_spoof": 10.0,
           "top3_spoof": 36.666666666666664
         }
       },
@@ -135,25 +157,25 @@
       "methods": {
         "A_raw_residual": {
           "top1": {
-            "mean": 17.142857142857142,
-            "std": 3.9123039821797576
+            "mean": 18.571428571428573,
+            "std": 3.912303982179758
           },
           "top3": {
-            "mean": 29.999999999999993,
-            "std": 7.824607964359515
-          },
-          "lenient_top1": {
-            "mean": 21.428571428571427,
+            "mean": 35.714285714285715,
             "std": 7.142857142857142
           },
+          "lenient_top1": {
+            "mean": 28.571428571428566,
+            "std": 7.142857142857144
+          },
           "lenient_top3": {
-            "mean": 47.142857142857146,
-            "std": 10.832679205787928
+            "mean": 48.57142857142857,
+            "std": 3.194382824999701
           },
           "top1_actuator": 25.0,
-          "top3_actuator": 30.0,
-          "top1_spoof": 6.666666666666667,
-          "top3_spoof": 30.0
+          "top3_actuator": 27.500000000000004,
+          "top1_spoof": 10.0,
+          "top3_spoof": 46.666666666666664
         },
         "B_shap_direct_no_graph": {
           "top1": {
@@ -161,21 +183,21 @@
             "std": 3.1943828249996997
           },
           "top3": {
+            "mean": 20.0,
+            "std": 5.976143046671968
+          },
+          "lenient_top1": {
             "mean": 21.428571428571427,
             "std": 5.050762722761053
           },
-          "lenient_top1": {
-            "mean": 22.857142857142854,
-            "std": 3.1943828249996997
-          },
           "lenient_top3": {
             "mean": 34.285714285714285,
-            "std": 5.976143046671968
+            "std": 10.59456926727952
           },
           "top1_actuator": 25.0,
           "top3_actuator": 30.0,
           "top1_spoof": 3.3333333333333335,
-          "top3_spoof": 10.0
+          "top3_spoof": 6.666666666666667
         },
         "C_ppr_only_graph": {
           "top1": {
@@ -183,21 +205,21 @@
             "std": 3.1943828249996997
           },
           "top3": {
+            "mean": 20.0,
+            "std": 5.976143046671968
+          },
+          "lenient_top1": {
             "mean": 21.428571428571427,
             "std": 5.050762722761053
           },
-          "lenient_top1": {
-            "mean": 24.285714285714285,
-            "std": 3.9123039821797576
-          },
           "lenient_top3": {
-            "mean": 35.714285714285715,
-            "std": 5.050762722761053
+            "mean": 35.71428571428571,
+            "std": 10.101525445522109
           },
           "top1_actuator": 25.0,
           "top3_actuator": 30.0,
           "top1_spoof": 3.3333333333333335,
-          "top3_spoof": 10.0
+          "top3_spoof": 6.666666666666667
         },
         "D_proposed_ppr_plus_shap": {
           "top1": {
@@ -205,43 +227,65 @@
             "std": 3.1943828249996997
           },
           "top3": {
+            "mean": 20.0,
+            "std": 5.976143046671968
+          },
+          "lenient_top1": {
             "mean": 21.428571428571427,
             "std": 5.050762722761053
           },
-          "lenient_top1": {
-            "mean": 22.857142857142854,
-            "std": 3.1943828249996997
-          },
           "lenient_top3": {
-            "mean": 35.714285714285715,
-            "std": 5.050762722761053
+            "mean": 35.71428571428571,
+            "std": 10.101525445522109
           },
           "top1_actuator": 25.0,
           "top3_actuator": 30.0,
           "top1_spoof": 3.3333333333333335,
-          "top3_spoof": 10.0
+          "top3_spoof": 6.666666666666667
         },
         "E_hydraulic_signature": {
           "top1": {
-            "mean": 17.14285714285714,
-            "std": 3.912303982179758
+            "mean": 20.0,
+            "std": 5.976143046671968
           },
           "top3": {
-            "mean": 32.857142857142854,
-            "std": 6.388765649999399
+            "mean": 32.85714285714286,
+            "std": 6.3887656499994
+          },
+          "lenient_top1": {
+            "mean": 25.71428571428571,
+            "std": 6.3887656499994
+          },
+          "lenient_top3": {
+            "mean": 44.28571428571429,
+            "std": 10.59456926727952
+          },
+          "top1_actuator": 25.0,
+          "top3_actuator": 40.0,
+          "top1_spoof": 13.333333333333334,
+          "top3_spoof": 23.333333333333332
+        },
+        "E2_signature_own_masked": {
+          "top1": {
+            "mean": 15.714285714285712,
+            "std": 3.1943828249996997
+          },
+          "top3": {
+            "mean": 28.571428571428566,
+            "std": 5.050762722761054
           },
           "lenient_top1": {
             "mean": 24.285714285714285,
             "std": 3.9123039821797576
           },
           "lenient_top3": {
-            "mean": 45.714285714285715,
-            "std": 3.9123039821797594
+            "mean": 35.714285714285715,
+            "std": 8.748177652797064
           },
-          "top1_actuator": 25.0,
-          "top3_actuator": 35.0,
-          "top1_spoof": 6.666666666666667,
-          "top3_spoof": 30.0
+          "top1_actuator": 27.500000000000004,
+          "top3_actuator": 37.5,
+          "top1_spoof": 0.0,
+          "top3_spoof": 16.666666666666664
         }
       },
       "D_vs_B_top3": {
@@ -257,6 +301,295 @@
     "lenient_top1": 9.740259740259738,
     "lenient_top3": 27.12430426716141
   },
+  "bootstrap": {
+    "n_resamples": 10000,
+    "seed": 20261203,
+    "unit": "attack_id paired across random seeds; each attack's seed outcomes are averaged first",
+    "comparisons": {
+      "D_vs_B": {
+        "oracle": {
+          "top1": {
+            "method_a": "D_proposed_ppr_plus_shap",
+            "method_b": "B_shap_direct_no_graph",
+            "metric": "top1",
+            "timing": "oracle",
+            "point_difference_pct": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "ci95_lower_pct": 0.0,
+            "ci95_upper_pct": 0.0,
+            "a_only": 0,
+            "b_only": 0,
+            "n_attacks": 14,
+            "n_seeds": 5,
+            "n_paired_runs": 70,
+            "n_unpaired_attacks_a": 0,
+            "n_unpaired_attacks_b": 0,
+            "n_resamples": 10000,
+            "seed": 20261203
+          },
+          "top3": {
+            "method_a": "D_proposed_ppr_plus_shap",
+            "method_b": "B_shap_direct_no_graph",
+            "metric": "top3",
+            "timing": "oracle",
+            "point_difference_pct": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "ci95_lower_pct": 0.0,
+            "ci95_upper_pct": 0.0,
+            "a_only": 0,
+            "b_only": 0,
+            "n_attacks": 14,
+            "n_seeds": 5,
+            "n_paired_runs": 70,
+            "n_unpaired_attacks_a": 0,
+            "n_unpaired_attacks_b": 0,
+            "n_resamples": 10000,
+            "seed": 20261203
+          }
+        },
+        "detector": {
+          "top1": {
+            "method_a": "D_proposed_ppr_plus_shap",
+            "method_b": "B_shap_direct_no_graph",
+            "metric": "top1",
+            "timing": "detector",
+            "point_difference_pct": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "ci95_lower_pct": 0.0,
+            "ci95_upper_pct": 0.0,
+            "a_only": 0,
+            "b_only": 0,
+            "n_attacks": 14,
+            "n_seeds": 5,
+            "n_paired_runs": 70,
+            "n_unpaired_attacks_a": 0,
+            "n_unpaired_attacks_b": 0,
+            "n_resamples": 10000,
+            "seed": 20261203
+          },
+          "top3": {
+            "method_a": "D_proposed_ppr_plus_shap",
+            "method_b": "B_shap_direct_no_graph",
+            "metric": "top3",
+            "timing": "detector",
+            "point_difference_pct": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "ci95_lower_pct": 0.0,
+            "ci95_upper_pct": 0.0,
+            "a_only": 0,
+            "b_only": 0,
+            "n_attacks": 14,
+            "n_seeds": 5,
+            "n_paired_runs": 70,
+            "n_unpaired_attacks_a": 0,
+            "n_unpaired_attacks_b": 0,
+            "n_resamples": 10000,
+            "seed": 20261203
+          }
+        }
+      },
+      "D_vs_A": {
+        "oracle": {
+          "top1": {
+            "method_a": "D_proposed_ppr_plus_shap",
+            "method_b": "A_raw_residual",
+            "metric": "top1",
+            "timing": "oracle",
+            "point_difference_pct": 0.0,
+            "ci95": [
+              -7.142857142857144,
+              5.714285714285714
+            ],
+            "ci95_lower_pct": -7.142857142857144,
+            "ci95_upper_pct": 5.714285714285714,
+            "a_only": 2,
+            "b_only": 2,
+            "n_attacks": 14,
+            "n_seeds": 5,
+            "n_paired_runs": 70,
+            "n_unpaired_attacks_a": 0,
+            "n_unpaired_attacks_b": 0,
+            "n_resamples": 10000,
+            "seed": 20261203
+          },
+          "top3": {
+            "method_a": "D_proposed_ppr_plus_shap",
+            "method_b": "A_raw_residual",
+            "metric": "top3",
+            "timing": "oracle",
+            "point_difference_pct": -2.857142857142857,
+            "ci95": [
+              -24.285714285714285,
+              18.571428571428577
+            ],
+            "ci95_lower_pct": -24.285714285714285,
+            "ci95_upper_pct": 18.571428571428577,
+            "a_only": 10,
+            "b_only": 12,
+            "n_attacks": 14,
+            "n_seeds": 5,
+            "n_paired_runs": 70,
+            "n_unpaired_attacks_a": 0,
+            "n_unpaired_attacks_b": 0,
+            "n_resamples": 10000,
+            "seed": 20261203
+          }
+        },
+        "detector": {
+          "top1": {
+            "method_a": "D_proposed_ppr_plus_shap",
+            "method_b": "A_raw_residual",
+            "metric": "top1",
+            "timing": "detector",
+            "point_difference_pct": -2.857142857142857,
+            "ci95": [
+              -7.142857142857142,
+              0.0
+            ],
+            "ci95_lower_pct": -7.142857142857142,
+            "ci95_upper_pct": 0.0,
+            "a_only": 1,
+            "b_only": 3,
+            "n_attacks": 14,
+            "n_seeds": 5,
+            "n_paired_runs": 70,
+            "n_unpaired_attacks_a": 0,
+            "n_unpaired_attacks_b": 0,
+            "n_resamples": 10000,
+            "seed": 20261203
+          },
+          "top3": {
+            "method_a": "D_proposed_ppr_plus_shap",
+            "method_b": "A_raw_residual",
+            "metric": "top3",
+            "timing": "detector",
+            "point_difference_pct": -15.714285714285717,
+            "ci95": [
+              -34.285714285714285,
+              0.0
+            ],
+            "ci95_lower_pct": -34.285714285714285,
+            "ci95_upper_pct": 0.0,
+            "a_only": 3,
+            "b_only": 14,
+            "n_attacks": 14,
+            "n_seeds": 5,
+            "n_paired_runs": 70,
+            "n_unpaired_attacks_a": 0,
+            "n_unpaired_attacks_b": 0,
+            "n_resamples": 10000,
+            "seed": 20261203
+          }
+        }
+      },
+      "E_vs_B": {
+        "oracle": {
+          "top1": {
+            "method_a": "E_hydraulic_signature",
+            "method_b": "B_shap_direct_no_graph",
+            "metric": "top1",
+            "timing": "oracle",
+            "point_difference_pct": 7.142857142857142,
+            "ci95": [
+              -2.857142857142857,
+              20.0
+            ],
+            "ci95_lower_pct": -2.857142857142857,
+            "ci95_upper_pct": 20.0,
+            "a_only": 6,
+            "b_only": 1,
+            "n_attacks": 14,
+            "n_seeds": 5,
+            "n_paired_runs": 70,
+            "n_unpaired_attacks_a": 0,
+            "n_unpaired_attacks_b": 0,
+            "n_resamples": 10000,
+            "seed": 20261203
+          },
+          "top3": {
+            "method_a": "E_hydraulic_signature",
+            "method_b": "B_shap_direct_no_graph",
+            "metric": "top3",
+            "timing": "oracle",
+            "point_difference_pct": 15.714285714285717,
+            "ci95": [
+              0.0,
+              32.857142857142854
+            ],
+            "ci95_lower_pct": 0.0,
+            "ci95_upper_pct": 32.857142857142854,
+            "a_only": 13,
+            "b_only": 2,
+            "n_attacks": 14,
+            "n_seeds": 5,
+            "n_paired_runs": 70,
+            "n_unpaired_attacks_a": 0,
+            "n_unpaired_attacks_b": 0,
+            "n_resamples": 10000,
+            "seed": 20261203
+          }
+        },
+        "detector": {
+          "top1": {
+            "method_a": "E_hydraulic_signature",
+            "method_b": "B_shap_direct_no_graph",
+            "metric": "top1",
+            "timing": "detector",
+            "point_difference_pct": 4.2857142857142865,
+            "ci95": [
+              0.0,
+              11.428571428571429
+            ],
+            "ci95_lower_pct": 0.0,
+            "ci95_upper_pct": 11.428571428571429,
+            "a_only": 3,
+            "b_only": 0,
+            "n_attacks": 14,
+            "n_seeds": 5,
+            "n_paired_runs": 70,
+            "n_unpaired_attacks_a": 0,
+            "n_unpaired_attacks_b": 0,
+            "n_resamples": 10000,
+            "seed": 20261203
+          },
+          "top3": {
+            "method_a": "E_hydraulic_signature",
+            "method_b": "B_shap_direct_no_graph",
+            "metric": "top3",
+            "timing": "detector",
+            "point_difference_pct": 12.85714285714286,
+            "ci95": [
+              0.0,
+              28.57142857142857
+            ],
+            "ci95_lower_pct": 0.0,
+            "ci95_upper_pct": 28.57142857142857,
+            "a_only": 10,
+            "b_only": 1,
+            "n_attacks": 14,
+            "n_seeds": 5,
+            "n_paired_runs": 70,
+            "n_unpaired_attacks_a": 0,
+            "n_unpaired_attacks_b": 0,
+            "n_resamples": 10000,
+            "seed": 20261203
+          }
+        }
+      }
+    }
+  },
   "harmonised_precision": true,
   "shap_permutations": 50,
   "hydraulic_signature_file": "results\\sensitivity_signatures.npz",
@@ -264,5 +597,8 @@
     22,
     43
   ],
-  "method_e_evidence": "absolute permutation-SHAP mass; target asset sensor channels masked for spoof/concealment"
+  "method_e_evidence": "absolute permutation-SHAP mass; all channels retained regardless of attack metadata",
+  "method_e2_evidence": "absolute permutation-SHAP mass; each candidate is scored after excluding only its own sensor channels",
+  "detector_event_selection": "contiguous predicted-positive windows ranked before attack matching",
+  "oracle_timing": "labeled attack interval used only for the explicitly oracle evaluation"
 }

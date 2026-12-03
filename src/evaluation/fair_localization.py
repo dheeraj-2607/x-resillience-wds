@@ -6,9 +6,9 @@ Fixes the comparison problems found in src/root_cause/evaluate_localization.py:
   2. every method uses the SAME evidence: the 3 highest-scoring windows of the attack;
   3. every method ranks the SAME candidate set: the tanks, pumps and valves scored by
      rank_upstream_components (junctions are never attack targets);
-  4. evidence windows come either from the true attack interval ("oracle" timing, what
-     the project did before) or only from windows the detector flagged ("detector"
-     timing, the realistic setting); an undetected attack counts as a miss;
+  4. oracle evidence uses the labeled interval as an explicit evaluation upper bound;
+     detector evidence is ranked from label-independent alarm episodes and matched to
+     attacks only afterward for scoring;
   5. a random-guess baseline and a lenient score (any attacked component counts) are
      reported, and results are aggregated over several trained models (seeds).
 
@@ -17,7 +17,14 @@ Methods
   B_shap_direct_no_graph    component score = sum |SHAP| of its own sensors (no graph)
   C_ppr_only_graph          reversed-flow personalized PageRank only (direct_shap_weight=0)
   D_proposed_ppr_plus_shap  the project's method (direct_shap_weight=0.5)
-B vs D isolates what the graph adds; C shows the graph on its own.
+  E_hydraulic_signature     full-channel evidence matched to hydraulic signatures
+  E2_signature_own_masked   candidate-specific sensor exclusion, without target labels
+
+Oracle timing uses a labeled interval only for its explicitly oracle evaluation result;
+it is not an inference mode. Detector episodes are formed and ranked from predictions
+before attack intervals are consulted. Attack type, target, and affected-sensor
+metadata are used only for post-hoc scoring and summaries; ranking functions receive
+evidence, signatures, and sensor-to-component metadata.
 
 The core is model-agnostic: pass any `predict_fn(windows)->(N, 12, F)`.
 """
@@ -35,7 +42,10 @@ import pandas as pd
 from src.evaluation.labels import attacked_components, sensor_component
 from src.evaluation.shapley import masked_window_value_fn, permutation_shapley
 from src.root_cause.assessment import rank_upstream_components
-from src.root_cause.sensitivity_signatures import signature_ranking
+from src.root_cause.sensitivity_signatures import (
+    signature_ranking,
+    signature_ranking_own_masked,
+)
 
 METHODS = (
     "A_raw_residual",
@@ -43,6 +53,7 @@ METHODS = (
     "C_ppr_only_graph",
     "D_proposed_ppr_plus_shap",
     "E_hydraulic_signature",
+    "E2_signature_own_masked",
 )
 
 
@@ -55,6 +66,108 @@ def _explain(predict_fn, calibration_windows, window, target, variance, n_perm, 
 
 def _label(component_tuple) -> str:
     return f"{component_tuple[0]} {component_tuple[1]}"
+
+
+def _rank_evidence_windows(
+    *,
+    predict_fn: Callable[[np.ndarray], np.ndarray],
+    calibration_windows: np.ndarray,
+    windows: np.ndarray,
+    targets: np.ndarray,
+    sensor_scores: np.ndarray,
+    window_scores: np.ndarray,
+    candidate_indices: np.ndarray,
+    variance: np.ndarray,
+    n_permutations: int,
+    seed: int,
+    evidence_windows: int,
+    sensors: Sequence[str],
+    directed_graph: nx.DiGraph,
+    sensor_nodes: Mapping[str, set],
+    dma_zones: Mapping[str, int],
+    signature_matrix: np.ndarray,
+    signature_assets: list[str],
+) -> dict[str, Any]:
+    """Rank evidence selected without attack labels."""
+    top = candidate_indices[np.argsort(window_scores[candidate_indices])[-evidence_windows:]]
+    shap_abs = np.max(
+        [
+            np.abs(
+                _explain(
+                    predict_fn,
+                    calibration_windows,
+                    windows[index],
+                    targets[index],
+                    variance,
+                    n_permutations,
+                    seed + int(index),
+                )
+            )
+            for index in top
+        ],
+        axis=0,
+    )
+    raw = np.max(sensor_scores[top], axis=0)
+
+    def ppr(attribution, weight):
+        result = rank_upstream_components(
+            directed_graph,
+            sensor_nodes,
+            dict(zip(sensors, attribution)),
+            dma_zones,
+            direct_shap_weight=weight,
+        )
+        return [
+            _label((component["component_type"], component["component_id"]))
+            for component in result["ranked_components"]
+        ]
+
+    proposed = ppr(shap_abs, 0.5)
+    universe = list(proposed)
+
+    def direct(attribution):
+        mass = Counter()
+        for sensor, value in zip(sensors, attribution):
+            component = sensor_component(sensor)
+            if component in universe:
+                mass[component] += float(value)
+        return sorted(universe, key=lambda component: (-mass[component], proposed.index(component)))
+
+    rankings = {
+        "A_raw_residual": direct(raw),
+        "B_shap_direct_no_graph": direct(shap_abs),
+        "C_ppr_only_graph": ppr(shap_abs, 0.0),
+        "D_proposed_ppr_plus_shap": proposed,
+    }
+    if set(universe) != set(signature_assets):
+        raise ValueError("Hydraulic signature assets must match the benchmark candidate set.")
+
+    masked_sensors: set[str] = set()
+    signature_scores = signature_ranking(
+        shap_abs,
+        signature_matrix,
+        signature_assets,
+        list(sensors),
+        excluded_sensors=masked_sensors,
+    )
+    rankings["E_hydraulic_signature"] = [asset for asset, _ in signature_scores]
+    e2_scores = signature_ranking_own_masked(
+        shap_abs,
+        signature_matrix,
+        signature_assets,
+        list(sensors),
+        sensor_component,
+    )
+    rankings["E2_signature_own_masked"] = [asset for asset, _ in e2_scores]
+    return {
+        "rankings": rankings,
+        "n_candidates": len(universe),
+        "E_hydraulic_cosine_scores": dict(signature_scores),
+        "E2_hydraulic_cosine_scores": dict(e2_scores),
+        "E_masked_sensor_channels": sorted(masked_sensors),
+        "shap_top5_sensors": [sensors[index] for index in np.argsort(-shap_abs)[:5]],
+        "evidence_indices": [int(index) for index in top],
+    }
 
 
 def evaluate_model(
@@ -74,7 +187,7 @@ def evaluate_model(
     n_permutations: int = 50,
     evidence_windows: int = 3,
 ) -> list[dict[str, Any]]:
-    """Run all methods for one trained model. Returns one record per attack x timing."""
+    """Rank predicted alarm episodes, then score per-attack and oracle records."""
     signature_matrix = np.asarray(hydraulic_signatures["signatures"], dtype=float)
     signature_assets = list(hydraulic_signatures["asset_labels"])
     signature_sensors = list(hydraulic_signatures["sensors"])
@@ -88,82 +201,109 @@ def evaluate_model(
         predictions = predict_fn(windows)
         sensor_scores = np.square(predictions - targets)[:, -1, :] / variance[-1]
         window_scores = sensor_scores.mean(axis=1)
+        alarm_indices = np.flatnonzero(window_scores >= threshold)
+        alarm_episodes = (
+            np.split(alarm_indices, np.flatnonzero(np.diff(alarm_indices) > 1) + 1)
+            if len(alarm_indices)
+            else []
+        )
+        detector_events = []
+        for episode in alarm_episodes:
+            inference = _rank_evidence_windows(
+                predict_fn=predict_fn,
+                calibration_windows=calibration_windows,
+                windows=windows,
+                targets=targets,
+                sensor_scores=sensor_scores,
+                window_scores=window_scores,
+                candidate_indices=episode,
+                variance=variance,
+                n_permutations=n_permutations,
+                seed=seed,
+                evidence_windows=evidence_windows,
+                sensors=sensors,
+                directed_graph=directed_graph,
+                sensor_nodes=sensor_nodes,
+                dma_zones=dma_zones,
+                signature_matrix=signature_matrix,
+                signature_assets=signature_assets,
+            )
+            detector_events.append({
+                "start": timestamps.iloc[int(episode[0])],
+                "end": timestamps.iloc[int(episode[-1])],
+                "peak_score": float(np.max(window_scores[episode])),
+                "inference": inference,
+            })
+
         for attack in attacks[attacks["dataset"] == dataset_name].itertuples(index=False):
             target = f"{attack.component_type} {attack.target_component}"
             involved = attacked_components(attack)
-            in_attack = timestamps.between(
-                pd.Timestamp(attack.start_time), pd.Timestamp(attack.end_time)
-            ).to_numpy()
-            for timing in ("oracle", "detector"):
-                pool_mask = in_attack if timing == "oracle" else in_attack & (window_scores >= threshold)
-                pool = np.flatnonzero(pool_mask)
+            attack_start = pd.Timestamp(attack.start_time)
+            attack_end = pd.Timestamp(attack.end_time)
+            in_attack = timestamps.between(attack_start, attack_end).to_numpy()
+            oracle_indices = np.flatnonzero(in_attack)
+            oracle_inference = (
+                _rank_evidence_windows(
+                    predict_fn=predict_fn,
+                    calibration_windows=calibration_windows,
+                    windows=windows,
+                    targets=targets,
+                    sensor_scores=sensor_scores,
+                    window_scores=window_scores,
+                    candidate_indices=oracle_indices,
+                    variance=variance,
+                    n_permutations=n_permutations,
+                    seed=seed,
+                    evidence_windows=evidence_windows,
+                    sensors=sensors,
+                    directed_graph=directed_graph,
+                    sensor_nodes=sensor_nodes,
+                    dma_zones=dma_zones,
+                    signature_matrix=signature_matrix,
+                    signature_assets=signature_assets,
+                )
+                if len(oracle_indices)
+                else None
+            )
+
+            matched_events = [
+                event for event in detector_events
+                if event["start"] <= attack_end and event["end"] >= attack_start
+            ]
+            detector_event = max(
+                matched_events,
+                key=lambda event: (
+                    sum(attack_start <= timestamps.iloc[index] <= attack_end
+                        for index in range(len(timestamps))
+                        if event["start"] <= timestamps.iloc[index] <= event["end"]),
+                    event["peak_score"],
+                    event["start"],
+                ),
+                default=None,
+            )
+
+            for timing, inference in (
+                ("oracle", oracle_inference),
+                ("detector", detector_event["inference"] if detector_event else None),
+            ):
                 record = {
                     "seed": seed, "dataset": dataset_name, "attack_id": int(attack.attack_id),
                     "attack_type": str(attack.attack_type), "target": target,
                     "attacked_components": sorted(involved), "timing": timing,
-                    "detected": bool(len(pool)),
+                    "detected": inference is not None,
                 }
-                if not len(pool):
+                if inference is None:
                     for method in METHODS:
                         record.update({f"{method}_top1": False, f"{method}_top3": False,
                                        f"{method}_lenient_top1": False, f"{method}_lenient_top3": False})
+                    record["E_masked_sensor_channels"] = []
                     records.append(record)
                     continue
-                top = pool[np.argsort(window_scores[pool])[-evidence_windows:]]
-                shap_abs = np.max(
-                    [np.abs(_explain(predict_fn, calibration_windows, windows[i], targets[i],
-                                     variance, n_permutations, seed + int(i))) for i in top],
-                    axis=0,
-                )
-                raw = np.max(sensor_scores[top], axis=0)
-
-                def ppr(attribution, weight):
-                    result = rank_upstream_components(
-                        directed_graph, sensor_nodes, dict(zip(sensors, attribution)),
-                        dma_zones, direct_shap_weight=weight,
-                    )
-                    return [_label((c["component_type"], c["component_id"])) for c in result["ranked_components"]]
-
-                proposed = ppr(shap_abs, 0.5)
-                universe = list(proposed)
-
-                def direct(attribution):
-                    mass = Counter()
-                    for sensor, value in zip(sensors, attribution):
-                        component = sensor_component(sensor)
-                        if component in universe:
-                            mass[component] += float(value)
-                    return sorted(universe, key=lambda c: (-mass[c], proposed.index(c)))
-
-                rankings = {
-                    "A_raw_residual": direct(raw),
-                    "B_shap_direct_no_graph": direct(shap_abs),
-                    "C_ppr_only_graph": ppr(shap_abs, 0.0),
-                    "D_proposed_ppr_plus_shap": proposed,
-                }
-                record["n_candidates"] = len(universe)
-                if set(universe) != set(signature_assets):
-                    raise ValueError("Hydraulic signature assets must match the benchmark candidate set.")
-                is_concealment = "concealment" in str(attack.attack_type).lower() or "spoof" in str(attack.attack_type).lower()
-                masked_sensors = (
-                    {
-                        sensor for sensor in sensors
-                        if sensor_component(sensor) == target
-                    }
-                    if is_concealment
-                    else set()
-                )
-                signature_scores = signature_ranking(
-                    shap_abs,
-                    signature_matrix,
-                    signature_assets,
-                    list(sensors),
-                    excluded_sensors=masked_sensors,
-                )
-                rankings["E_hydraulic_signature"] = [asset for asset, _ in signature_scores]
-                record["E_hydraulic_cosine_scores"] = dict(signature_scores)
-                record["E_masked_sensor_channels"] = sorted(masked_sensors)
-                record["shap_top5_sensors"] = [sensors[i] for i in np.argsort(-shap_abs)[:5]]
+                rankings = inference["rankings"]
+                record.update({key: value for key, value in inference.items() if key != "rankings"})
+                if timing == "detector":
+                    record["evidence_start"] = str(detector_event["start"])
+                    record["evidence_end"] = str(detector_event["end"])
                 for method, ranking in rankings.items():
                     record[f"{method}_top3_list"] = ranking[:3]
                     record[f"{method}_rank_of_target"] = ranking.index(target) + 1 if target in ranking else None
@@ -175,7 +315,168 @@ def evaluate_model(
     return records
 
 
-def summarise(records: Sequence[Mapping[str, Any]], attacks: pd.DataFrame) -> dict[str, Any]:
+def paired_attack_bootstrap(
+    records,
+    method_a,
+    method_b,
+    metric="top3",
+    timing="oracle",
+    n_resamples=10000,
+    seed=0,
+):
+    """Bootstrap paired attack-level localization differences across random seeds."""
+    if isinstance(n_resamples, bool) or not isinstance(n_resamples, int):
+        raise ValueError("n_resamples must be an integer.")
+    if n_resamples <= 0:
+        raise ValueError("n_resamples must be a positive integer.")
+    if metric not in {"top1", "top3"}:
+        raise ValueError("metric must be 'top1' or 'top3'.")
+    if timing not in {"oracle", "detector"}:
+        raise ValueError("timing must be 'oracle' or 'detector'.")
+    if records is None or not isinstance(records, Sequence):
+        raise ValueError("records must be a sequence of mappings.")
+    if any(not isinstance(row, Mapping) for row in records):
+        raise ValueError("Each record must be a mapping.")
+
+    timing_rows = [row for row in records if row.get("timing") == timing]
+    if not timing_rows:
+        raise ValueError(f"No records found for timing '{timing}'.")
+
+    def column_name(method):
+        candidate = f"{method}_{metric}"
+        if any(candidate in row for row in timing_rows):
+            return candidate
+        if any(method in row for row in timing_rows):
+            return method
+        raise KeyError(f"Missing method column '{candidate}' for timing '{timing}'.")
+
+    column_a = column_name(method_a)
+    column_b = column_name(method_b)
+
+    def attack_key(row):
+        if "attack_id" not in row:
+            raise KeyError("Record is missing the 'attack_id' field.")
+        dataset = row.get("dataset")
+        if dataset is None:
+            return str(row["attack_id"])
+        return (str(dataset), str(row["attack_id"]))
+
+    grouped_a = {}
+    grouped_b = {}
+    seed_ids = set()
+    for row in timing_rows:
+        key = attack_key(row)
+        if "seed" not in row:
+            raise KeyError("Record is missing the 'seed' field.")
+        seed_id = row["seed"]
+        seed_ids.add(seed_id)
+        if (column_a in row) != (column_b in row):
+            raise ValueError(
+                f"Incomplete paired record for attack {key}, seed {seed_id}: "
+                f"both {column_a} and {column_b} must be present."
+            )
+
+        for column, grouped in ((column_a, grouped_a), (column_b, grouped_b)):
+            if column not in row:
+                continue
+            value = row[column]
+            if value is None:
+                continue
+            try:
+                numeric = float(value)
+            except (TypeError, ValueError) as exc:
+                raise ValueError(f"Invalid {column} value for attack {key}: {value!r}.") from exc
+            if not np.isfinite(numeric) or numeric < 0.0 or numeric > 1.0:
+                raise ValueError(f"Inconsistent {column} value for attack {key}: {value!r}.")
+            grouped.setdefault(key, {}).setdefault(seed_id, []).append(numeric)
+
+    attacks_a = set(grouped_a)
+    attacks_b = set(grouped_b)
+    paired_attacks = sorted(attacks_a & attacks_b, key=str)
+    if not paired_attacks:
+        raise ValueError("No attacks contain both method evaluation columns.")
+
+    attack_a = []
+    attack_b = []
+    a_only_runs = 0
+    b_only_runs = 0
+    paired_run_count = 0
+    paired_seed_ids = set()
+    for key in paired_attacks:
+        seeds_a = set(grouped_a[key])
+        seeds_b = set(grouped_b[key])
+        if seeds_a != seeds_b:
+            raise ValueError(
+                f"Inconsistent seed coverage for attack {key}: "
+                f"{column_a}={sorted(seeds_a, key=str)}, "
+                f"{column_b}={sorted(seeds_b, key=str)}."
+            )
+        if not seeds_a:
+            raise ValueError(f"Attack {key} has no valid seed observations.")
+        paired_run_count += len(seeds_a)
+        paired_seed_ids.update(seeds_a)
+        seed_results_a = {
+            seed_id: float(np.mean(grouped_a[key][seed_id]))
+            for seed_id in sorted(seeds_a, key=str)
+        }
+        seed_results_b = {
+            seed_id: float(np.mean(grouped_b[key][seed_id]))
+            for seed_id in sorted(seeds_b, key=str)
+        }
+        attack_a.append(float(np.mean(list(seed_results_a.values()))))
+        attack_b.append(float(np.mean(list(seed_results_b.values()))))
+        a_only_runs += sum(
+            result_a == 1.0 and seed_results_b[seed_id] < 1.0
+            for seed_id, result_a in seed_results_a.items()
+        )
+        b_only_runs += sum(
+            result_b == 1.0 and seed_results_a[seed_id] < 1.0
+            for seed_id, result_b in seed_results_b.items()
+        )
+
+    attack_a = np.asarray(attack_a, dtype=float)
+    attack_b = np.asarray(attack_b, dtype=float)
+    if attack_a.size == 0:
+        raise ValueError("No complete paired attacks remain for bootstrap.")
+
+    point_difference = 100.0 * float(np.mean(attack_a - attack_b))
+    if np.isclose(point_difference, 0.0, atol=1e-12):
+        point_difference = 0.0
+    rng = np.random.default_rng(seed)
+    differences = np.empty(n_resamples, dtype=float)
+    for index in range(n_resamples):
+        sampled = rng.integers(0, len(attack_a), size=len(attack_a))
+        differences[index] = 100.0 * float(np.mean(attack_a[sampled] - attack_b[sampled]))
+    differences[np.isclose(differences, 0.0, atol=1e-12)] = 0.0
+    lower, upper = np.quantile(differences, [0.025, 0.975])
+
+    return {
+        "method_a": method_a,
+        "method_b": method_b,
+        "metric": metric,
+        "timing": timing,
+        "point_difference_pct": point_difference,
+        "ci95": [float(lower), float(upper)],
+        "ci95_lower_pct": float(lower),
+        "ci95_upper_pct": float(upper),
+        "a_only": int(a_only_runs),
+        "b_only": int(b_only_runs),
+        "n_attacks": int(len(attack_a)),
+        "n_seeds": int(len(paired_seed_ids)),
+        "n_paired_runs": int(paired_run_count),
+        "n_unpaired_attacks_a": int(len(attacks_a - attacks_b)),
+        "n_unpaired_attacks_b": int(len(attacks_b - attacks_a)),
+        "n_resamples": int(n_resamples),
+        "seed": int(seed),
+    }
+
+
+def summarise(
+    records: Sequence[Mapping[str, Any]],
+    attacks: pd.DataFrame,
+    n_bootstrap_resamples: int = 10000,
+    bootstrap_seed: int = 20261203,
+) -> dict[str, Any]:
     """Mean and standard deviation over seeds, per timing; plus random-guess baselines."""
     seeds = sorted({r["seed"] for r in records})
     n_candidates = max(r.get("n_candidates", 0) for r in records)
@@ -213,6 +514,42 @@ def summarise(records: Sequence[Mapping[str, Any]], attacks: pd.DataFrame) -> di
         "lenient_top1": 100.0 * float(np.mean([s / k for s in sizes])),
         "lenient_top3": 100.0 * float(np.mean([1 - comb(k - s, 3) / comb(k, 3) for s in sizes])),
     }
+    bootstrap = {
+        "n_resamples": n_bootstrap_resamples,
+        "seed": bootstrap_seed,
+        "unit": "attack_id paired across random seeds; each attack's seed outcomes are averaged first",
+        "comparisons": {},
+    }
+    comparison_pairs = (
+        ("D_vs_B", "D_proposed_ppr_plus_shap", "B_shap_direct_no_graph"),
+        ("D_vs_A", "D_proposed_ppr_plus_shap", "A_raw_residual"),
+        ("E_vs_B", "E_hydraulic_signature", "B_shap_direct_no_graph"),
+    )
+    for comparison, method_a, method_b in comparison_pairs:
+        bootstrap["comparisons"][comparison] = {}
+        for timing in ("oracle", "detector"):
+            bootstrap["comparisons"][comparison][timing] = {}
+            for metric in ("top1", "top3"):
+                try:
+                    bootstrap["comparisons"][comparison][timing][metric] = paired_attack_bootstrap(
+                        records,
+                        method_a,
+                        method_b,
+                        metric=metric,
+                        timing=timing,
+                        n_resamples=n_bootstrap_resamples,
+                        seed=bootstrap_seed,
+                    )
+                except (KeyError, ValueError) as exc:
+                    bootstrap["comparisons"][comparison][timing][metric] = {
+                        "method_a": method_a,
+                        "method_b": method_b,
+                        "metric": metric,
+                        "timing": timing,
+                        "status": "unavailable",
+                        "reason": str(exc),
+                    }
+    summary["bootstrap"] = bootstrap
     return summary
 
 
@@ -240,7 +577,11 @@ def method_e_comparison_table(summary: Mapping[str, Any]) -> pd.DataFrame:
     rows = []
     for timing in ("oracle", "detector"):
         methods = summary["timing"][timing]["methods"]
-        for method in ("B_shap_direct_no_graph", "E_hydraulic_signature"):
+        for method in (
+            "B_shap_direct_no_graph",
+            "E_hydraulic_signature",
+            "E2_signature_own_masked",
+        ):
             stats = methods[method]
             rows.append({
                 "timing": timing,
@@ -250,4 +591,36 @@ def method_e_comparison_table(summary: Mapping[str, Any]) -> pd.DataFrame:
                 "concealment_top1": round(stats["top1_spoof"], 1),
                 "concealment_top3": round(stats["top3_spoof"], 1),
             })
+    return pd.DataFrame(rows)
+
+
+def bootstrap_comparison_table(summary: Mapping[str, Any]) -> pd.DataFrame:
+    """Flatten paired attack bootstrap comparisons for CSV reporting."""
+    rows = []
+    bootstrap = summary.get("bootstrap", {})
+    comparisons = bootstrap.get("comparisons", {})
+    for comparison, timings in comparisons.items():
+        for timing, metrics in timings.items():
+            for metric, result in metrics.items():
+                rows.append({
+                    "comparison": comparison,
+                    "timing": timing,
+                    "metric": metric,
+                    "method_a": result.get("method_a"),
+                    "method_b": result.get("method_b"),
+                    "point_difference_pct": result.get("point_difference_pct"),
+                    "ci95_lower_pct": result.get("ci95_lower_pct"),
+                    "ci95_upper_pct": result.get("ci95_upper_pct"),
+                    "a_only": result.get("a_only"),
+                    "b_only": result.get("b_only"),
+                    "n_attacks": result.get("n_attacks"),
+                    "n_seeds": result.get("n_seeds"),
+                    "n_paired_runs": result.get("n_paired_runs"),
+                    "n_unpaired_attacks_a": result.get("n_unpaired_attacks_a"),
+                    "n_unpaired_attacks_b": result.get("n_unpaired_attacks_b"),
+                    "n_resamples": bootstrap.get("n_resamples"),
+                    "bootstrap_seed": bootstrap.get("seed"),
+                    "status": result.get("status", "available"),
+                    "reason": result.get("reason", ""),
+                })
     return pd.DataFrame(rows)

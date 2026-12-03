@@ -26,12 +26,12 @@ The result is an explainable anomaly detection pipeline for cyber-physical water
 | Detection seeds | 42, 123, 2024, 3407, 9999 |
 | C-Town mean F1, Dataset04 / test | 0.480 ± 0.030 / 0.315 ± 0.024 |
 | Identity mean F1, Dataset04 / test | 0.502 ± 0.009 / 0.333 ± 0.015 |
-| Method E oracle localization, Top-1 / Top-3 | 21.4 ± 5.1% / 41.4 ± 6.0% |
+| Method E oracle localization, Top-1 / Top-3 | 24.3 ± 3.9% / 44.3 ± 6.0% |
 | PDA CPIS weight-rank Kendall tau, mean | 0.993 over 1,000 Dirichlet samples |
 | Synthetic scenarios | 71 |
 | Release verification | `pytest tests/ -v` |
 
-These values come from the repository's Stage 1/2 result artifacts, not the earlier single-checkpoint validation summary. C-Town adjacency did not improve detection over Identity in these five-seed runs. Synthetic recovery results include missed detections and near-zero response gains; they are not field validation.
+These values come from the repository's Stage 1/2 result artifacts, not the earlier single-checkpoint validation summary. Method E's corrected R4 uses all sensor channels without attack-aware masking; oracle timing remains an explicitly labeled offline evaluation. C-Town adjacency did not improve detection over Identity in these five-seed runs. Synthetic recovery results include missed detections and near-zero response gains; they are not field validation.
 
 > Benchmark provenance note: this repository reports only the metrics reproduced by its own scripts and artifacts. Unsupported external benchmark values with a high F1 and ROC-AUC profile are not part of the X-Resilience-WDS benchmark and are intentionally excluded from the project summary.
 
@@ -62,13 +62,13 @@ The system models the network as a graph where sensors correspond to physically 
 1. Load and preprocess BATADAL time-series data
 2. Build topology-aware graph relationships from the C-Town network
 3. Train on normal operation only
-4. Calibrate a threshold against normal validation windows
-5. Evaluate on labeled benchmark data (Dataset04)
-6. Run unsupervised inference on the held-out test set
+4. Calibrate a threshold against the normal Dataset03 calibration partition
+5. Evaluate predictions against the Dataset04 attack-interval labels
+6. Run inference on the held-out test sensor data without labels
 7. Aggregate contiguous anomaly episodes and rank sensor drivers
 8. Publish results, figures, and dashboard artifacts
 
-The reported GNN workflow does not apply SMOTE. Training and calibration are separated chronologically within the normal-only Dataset03 baseline; Dataset04 is reserved for labeled validation, and the unlabeled test set is used only for inference. No resampled attack examples are created from validation or test data.
+The reported GNN workflow does not apply SMOTE. Dataset03 contains normal-operation readings and is split chronologically: its first 80% fits the scaler and model, and its final 20% calibrates the anomaly threshold. Dataset04 is used for benchmark evaluation with the repository's attack-interval annotations; its raw `ATT_FLAG` column contains `-999` for unlabeled rows, so interval labels define the evaluation windows. The local `BATADAL_test_dataset.csv` has no `ATT_FLAG` column, and no separate provenance-verified official row-level test-label file is bundled. Test inference itself uses sensor values without labels; for offline benchmark scoring only, the test attack intervals in `data/ground_truth_attacks.csv` are used as the available label fallback. These interval labels are not model inputs. No resampled attack examples are created from validation or test data.
 
 An optional, separate supervised Random Forest baseline on Dataset04 is available with `python scratch/run_smote_baseline.py`. It chronologically splits Dataset04 before fitting preprocessing, fits imputation and scaling only on the first 80%, and applies SMOTE only to that scaled training partition. The final 20% remains untouched for evaluation; its results are written to `results/smote_baseline_report.json` and are not substituted for the normal-only GNN benchmark.
 
@@ -173,7 +173,7 @@ Dashboard Controls: The sidebar provides controls for selecting the anomaly time
 ## Key takeaways
 
 - Five-seed C-Town detection averaged F1 0.480 on Dataset04 and 0.315 on the test set; Identity was slightly higher in these runs.
-- Physics-informed Method E reached oracle Top-1 21.4% and Top-3 41.4% in the recorded fair-localization benchmark.
+- Unmasked Method E reached oracle Top-1 24.3 ± 3.9% and Top-3 44.3 ± 6.0% in the regenerated fair-localization benchmark.
 - PDA CPIS is a physical-impact prioritization score, not an attack probability; see `results/cpis_simulation_report.json`.
 - Recovery evaluation detected 12 of 14 historical attacks, with near-zero average unmet-demand reduction.
 - Historical recovery detected 12 of 14 attacks; mean response changes were negligible and slightly adverse in the PDA simulations.

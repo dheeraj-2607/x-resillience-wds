@@ -31,7 +31,7 @@ ROOT_DIR = Path(__file__).resolve().parents[1]
 CORRECTED_DIR = ROOT_DIR / "results" / "test_inference" / "corrected"
 PROCESSED_DIR = ROOT_DIR / "data" / "processed"
 SUMMARY_FILE = ROOT_DIR / "results" / "final_results_summary.json"
-TRAINING_METRICS_FILE = ROOT_DIR / "results" / "detection_metrics.json"
+TRAINING_METRICS_FILE = ROOT_DIR / "results" / "multiseed_detection_report.json"
 CONFIG_FILE = ROOT_DIR / "configs" / "config.yaml"
 
 st.set_page_config(
@@ -82,6 +82,130 @@ def _calculate_validation_accuracy(metrics: dict) -> float | None:
     return (true_negative + true_positive) / sample_count if sample_count else None
 
 
+def _load_training_metrics_report(report_path: Path = TRAINING_METRICS_FILE) -> dict:
+    """Load validated Dataset04 metrics averaged across the five C-Town seeds."""
+    report_path = Path(report_path)
+    if not report_path.is_file():
+        return {
+            "available": False,
+            "error": f"Training metrics report not found: {report_path}",
+        }
+    try:
+        report = json.loads(report_path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+        return {
+            "available": False,
+            "error": f"Could not read training metrics report {report_path}: {exc}",
+        }
+
+    if not isinstance(report, dict):
+        return {"available": False, "error": "Training metrics report must be a JSON object."}
+    seeds = report.get("seeds")
+    runs = report.get("runs")
+    if (
+        not isinstance(seeds, list)
+        or not seeds
+        or any(type(seed) is not int for seed in seeds)
+        or len(set(seeds)) != len(seeds)
+    ):
+        return {"available": False, "error": "Training metrics report has invalid seed metadata."}
+    if not isinstance(runs, list):
+        return {"available": False, "error": "Training metrics report is missing its runs list."}
+
+    required_metrics = (
+        "precision",
+        "recall",
+        "f1_score",
+        "roc_auc",
+        "pr_auc",
+        "false_positive_rate",
+    )
+    run_metrics = {"A_CTOWN": [], "Identity": []}
+    seen = set()
+    for run in runs:
+        if not isinstance(run, dict):
+            return {"available": False, "error": "Training metrics report contains an invalid run."}
+        seed = run.get("seed")
+        adjacency = run.get("adjacency")
+        if type(seed) is not int or not isinstance(adjacency, str):
+            return {"available": False, "error": "Training metrics report has invalid run metadata."}
+        pair = (seed, adjacency)
+        if seed not in seeds or adjacency not in run_metrics or pair in seen:
+            return {"available": False, "error": "Training metrics report has invalid or duplicate run metadata."}
+        seen.add(pair)
+        report_data = run.get("report")
+        dataset_metrics = (
+            report_data.get("Dataset04", {}).get("metrics")
+            if isinstance(report_data, dict)
+            and isinstance(report_data.get("Dataset04"), dict)
+            else None
+        )
+        if not isinstance(dataset_metrics, dict) or dataset_metrics.get("metric_category") != "DETECTION_METRICS":
+            return {"available": False, "error": f"Run {pair} has no valid Dataset04 detection metrics."}
+        if any(name not in dataset_metrics for name in required_metrics):
+            return {"available": False, "error": f"Run {pair} is missing required Dataset04 metrics."}
+        for name in required_metrics:
+            value = dataset_metrics[name]
+            if value is None and name in {"roc_auc", "pr_auc"}:
+                continue
+            if (
+                isinstance(value, bool)
+                or not isinstance(value, (int, float))
+                or not np.isfinite(float(value))
+                or not 0.0 <= float(value) <= 1.0
+            ):
+                return {"available": False, "error": f"Run {pair} has invalid {name}."}
+        samples = dataset_metrics.get("samples")
+        attack_samples = dataset_metrics.get("attack_samples")
+        confusion = dataset_metrics.get("confusion_matrix")
+        if (
+            type(samples) is not int
+            or samples <= 0
+            or type(attack_samples) is not int
+            or not 0 <= attack_samples <= samples
+            or not isinstance(confusion, dict)
+            or any(type(confusion.get(key)) is not int or confusion[key] < 0
+                   for key in ("TN", "FP", "FN", "TP"))
+            or sum(confusion[key] for key in ("TN", "FP", "FN", "TP")) != samples
+            or confusion["FN"] + confusion["TP"] != attack_samples
+        ):
+            return {"available": False, "error": f"Run {pair} has an invalid Dataset04 confusion matrix."}
+        run_metrics[adjacency].append((seed, dataset_metrics))
+
+    expected_pairs = {(seed, adjacency) for seed in seeds for adjacency in run_metrics}
+    if seen != expected_pairs:
+        return {"available": False, "error": "Training metrics report does not contain one run per seed and adjacency."}
+
+    aggregates = {}
+    for adjacency, rows in run_metrics.items():
+        rows.sort(key=lambda item: seeds.index(item[0]))
+        metric_rows = [metrics for _, metrics in rows]
+        samples = {metrics["samples"] for metrics in metric_rows}
+        attack_samples = {metrics["attack_samples"] for metrics in metric_rows}
+        if len(samples) != 1 or len(attack_samples) != 1:
+            return {"available": False, "error": f"Run sample counts are inconsistent for {adjacency}."}
+        aggregate = {
+            "available": True,
+            "adjacency": adjacency,
+            "seed_count": len(rows),
+            "seeds": [seed for seed, _ in rows],
+            "samples": next(iter(samples)),
+            "attack_samples": next(iter(attack_samples)),
+            "confusion_matrix": {
+                key: sum(metrics["confusion_matrix"][key] for metrics in metric_rows)
+                for key in ("TN", "FP", "FN", "TP")
+            },
+        }
+        for name in required_metrics:
+            values = [metrics[name] for metrics in metric_rows if metrics[name] is not None]
+            aggregate[name] = float(np.mean(values)) if values else None
+        aggregates[adjacency] = aggregate
+
+    primary = dict(aggregates["A_CTOWN"])
+    primary["adjacency_metrics"] = aggregates
+    return primary
+
+
 @st.cache_data
 def load_dashboard_data() -> Tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, dict, dict]:
     """Load all corrected test inference and validation artifacts cleanly."""
@@ -100,11 +224,7 @@ def load_dashboard_data() -> Tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, dic
     if SUMMARY_FILE.exists():
         with open(SUMMARY_FILE, "r") as f:
             summary_data = json.load(f)
-    summary_data["training_validation_metrics"] = (
-        json.loads(TRAINING_METRICS_FILE.read_text(encoding="utf-8"))
-        if TRAINING_METRICS_FILE.is_file()
-        else {}
-    )
+    summary_data["training_validation_metrics"] = _load_training_metrics_report()
 
     # Load component map
     component_map = {}
@@ -272,13 +392,16 @@ def main():
 
         st.markdown("---")
         st.info(
-            "**Data Isolation Status**: Evaluation performed completely unsupervised on "
-            "`BATADAL_test_dataset.csv`. Zero test labels accessed. Threshold "
+            "**Data Isolation Status**: Model inference uses sensor values without labels. "
+            "`BATADAL_test_dataset.csv` has no ATT_FLAG column; attack intervals are consulted "
+            "only by offline scoring, not by inference. Threshold "
             f"τ={THRESHOLD_TAU:.6f} calibrated on floored Dataset03 normal scores."
         )
 
-        st.subheader("Dataset04 Training-Run Validation Metrics")
+        st.subheader("Dataset04 Five-Seed Validation Metrics (C-Town adjacency)")
         val_metrics = summary_data.get("training_validation_metrics", {})
+        if not val_metrics.get("available", False):
+            st.warning(f"Dataset04 training metrics unavailable: {val_metrics.get('error', 'invalid report')}")
         confusion = val_metrics.get("confusion_matrix", {})
         val_accuracy = _calculate_validation_accuracy(val_metrics)
         has_labeled_normals = (confusion.get("TN", 0) + confusion.get("FP", 0)) > 0
@@ -305,8 +428,9 @@ def main():
             help="N/A when there are no labeled normal windows.",
         )
         st.caption(
-            f"Source: latest training run on Dataset04; {val_metrics.get('samples', 0)} labeled windows, "
-            f"{val_metrics.get('attack_samples', 0)} attacks. Unlabelled -999 rows are excluded."
+            f"Source: {val_metrics.get('seed_count', 0)} C-Town runs in multiseed_detection_report.json; "
+            f"{val_metrics.get('samples', 0)} labeled windows per seed, "
+            f"{val_metrics.get('attack_samples', 0)} attacks per seed."
         )
 
     # TAB 2: ANOMALY TIMELINE
@@ -522,6 +646,11 @@ def main():
         st.subheader("Dataset04 Ground-Truth Validation Benchmarking")
 
         training_metrics = summary_data.get("training_validation_metrics", {})
+        if not training_metrics.get("available", False):
+            st.warning(
+                f"Dataset04 training metrics unavailable: "
+                f"{training_metrics.get('error', 'invalid report')}"
+            )
         training_confusion = training_metrics.get("confusion_matrix", {})
         training_has_labeled_normals = (
             training_confusion.get("TN", 0) + training_confusion.get("FP", 0)
@@ -532,10 +661,10 @@ def main():
             else None
         )
         st.markdown(
-            "Validation scores below come from the **latest training run** on Dataset04. "
-            f"They use {training_metrics.get('samples', 0)} labeled windows, including "
-            f"{training_metrics.get('attack_samples', 0)} attacks. Unlabelled -999 hours are excluded; "
-            "no test-set labels were accessed or inferred."
+            "Validation scores below are means across the five **C-Town adjacency** seeds on Dataset04. "
+            f"Each seed uses {training_metrics.get('samples', 0)} labeled windows, including "
+            f"{training_metrics.get('attack_samples', 0)} attacks. Test labels are not model inputs; "
+            "offline test scoring uses the available attack-interval fallback."
         )
 
         localization_path = ROOT_DIR / "results" / "localization_benchmark_report.json"
