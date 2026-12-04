@@ -6,15 +6,20 @@ and save one checkpoint per seed for the fair localization benchmark.
 Usage (from the repository root):
     python scratch/run_detection_multiseed.py                  # precision-harmonised (recommended)
     python scratch/run_detection_multiseed.py --no-harmonise   # reproduce the old data handling
+    python scratch/run_detection_multiseed.py --training-data data/sim-dataset03/sim-dataset03.csv --output-dir results/method_e_generalization/detector --adjacencies A_CTOWN
 Outputs:
     models/seeds/detection_gnn_<adjacency>_seed<seed>.pt
     results/multiseed_detection_report.json
     results/multiseed_detection_table.csv
 Runtime: about 1-2 minutes per model on a laptop CPU (10 models).
+
+Custom training data still uses the chronological 80/20 normal training/calibration
+split; simulator-trained checkpoints are written beneath the specified output directory.
 """
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import sys
 from pathlib import Path
@@ -29,8 +34,9 @@ ROOT_DIR = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT_DIR))
 
 from src.detection.graph_model import SpatioTemporalGNN, build_adjacency_matrix_from_graph
+from src.detection.dataset_loader import BATADALDatasetLoader
 from src.evaluation.data_prep import build_splits
-from src.evaluation.detection_eval import evaluate_detection, summarise_seeds
+from src.evaluation.detection_eval import calibrate, evaluate_detection, summarise_seeds
 from src.network.ctown_loader import load_ctown_network
 from src.network.graph_builder import build_network_graph
 
@@ -43,21 +49,39 @@ def set_seed(seed: int) -> None:
     torch.manual_seed(seed)
 
 
-def train(seed: int, adjacency: torch.Tensor, x: np.ndarray, y: np.ndarray, n_sensors: int) -> SpatioTemporalGNN:
+def _sha256_file(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def train(
+    seed: int,
+    adjacency: torch.Tensor,
+    x: np.ndarray,
+    y: np.ndarray,
+    n_sensors: int,
+) -> tuple[SpatioTemporalGNN, list[float]]:
     set_seed(seed)
     model = SpatioTemporalGNN(in_features=n_sensors, window_size=12, hidden_dim=64, dropout=0.2, forecast_horizon=12)
     loader = DataLoader(TensorDataset(torch.from_numpy(x), torch.from_numpy(y)), batch_size=BATCH_SIZE, shuffle=True)
     optimizer = torch.optim.Adam(model.parameters(), lr=LR)
     criterion = nn.MSELoss()
+    epoch_losses = []
     for _ in range(EPOCHS):
         model.train()
+        batch_losses = []
         for batch_x, batch_y in loader:
             optimizer.zero_grad()
             loss = criterion(model(batch_x, adj_matrix=adjacency), batch_y)
             loss.backward()
             optimizer.step()
+            batch_losses.append(float(loss.detach()))
+        epoch_losses.append(float(np.mean(batch_losses)))
     model.eval()
-    return model
+    return model, epoch_losses
 
 
 def make_predict_fn(model: SpatioTemporalGNN, adjacency: torch.Tensor):
@@ -75,33 +99,109 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--no-harmonise", action="store_true")
     parser.add_argument("--seeds", default=",".join(map(str, SEEDS)))
+    parser.add_argument("--training-data", type=Path, default=None,
+                        help="Optional simulator-generated normal dataset03 CSV.")
+    parser.add_argument("--output-dir", type=Path, default=ROOT_DIR / "results",
+                        help="Directory for model checkpoints and reports.")
+    parser.add_argument("--checkpoint-dir", type=Path, default=None,
+                        help="Optional checkpoint directory; custom training data defaults beneath output-dir.")
+    parser.add_argument("--adjacencies", default="A_CTOWN,Identity",
+                        help="Comma-separated adjacency variants to train.")
     args = parser.parse_args()
     seeds = [int(s) for s in args.seeds.split(",")]
 
     attacks = pd.read_csv(ROOT_DIR / "data" / "ground_truth_attacks.csv")
-    splits = build_splits(ROOT_DIR, attacks, harmonise=not args.no_harmonise)
+    splits = build_splits(
+        ROOT_DIR,
+        attacks,
+        harmonise=not args.no_harmonise,
+        dataset03_path=args.training_data,
+    )
+    training_path = (
+        args.training_data
+        if args.training_data is not None
+        else ROOT_DIR / "data" / "raw" / "BATADAL_dataset03.csv"
+    )
+    training_frame, _, training_label = BATADALDatasetLoader().load_csv(training_path)
+    if training_label and training_frame[training_label].dropna().eq(1).any():
+        raise ValueError("Normal-only detector training data contains positive attack labels.")
     graph = build_network_graph(load_ctown_network(ROOT_DIR / "data" / "raw" / "CTOWN.INP"))
     a_ctown = build_adjacency_matrix_from_graph(graph, splits.sensors, max_hops=3)
-    adjacencies = {"A_CTOWN": a_ctown, "Identity": torch.eye(len(splits.sensors), dtype=a_ctown.dtype)}
+    all_adjacencies = {
+        "A_CTOWN": a_ctown,
+        "Identity": torch.eye(len(splits.sensors), dtype=a_ctown.dtype),
+    }
+    requested_adjacencies = [name.strip() for name in args.adjacencies.split(",") if name.strip()]
+    if not requested_adjacencies or any(name not in all_adjacencies for name in requested_adjacencies):
+        parser.error("--adjacencies must contain A_CTOWN and/or Identity.")
+    adjacencies = {name: all_adjacencies[name] for name in requested_adjacencies}
 
-    (ROOT_DIR / "models" / "seeds").mkdir(parents=True, exist_ok=True)
+    output_dir = args.output_dir if args.output_dir.is_absolute() else ROOT_DIR / args.output_dir
+    if args.checkpoint_dir is not None:
+        checkpoint_dir = (
+            args.checkpoint_dir
+            if args.checkpoint_dir.is_absolute()
+            else ROOT_DIR / args.checkpoint_dir
+        )
+    elif args.training_data is None:
+        checkpoint_dir = ROOT_DIR / "models" / "seeds"
+    else:
+        checkpoint_dir = output_dir / "models" / "seeds"
+    checkpoint_dir.mkdir(parents=True, exist_ok=True)
     runs = []
     for seed in seeds:
         for name, adjacency in adjacencies.items():
-            model = train(seed, adjacency, *splits.train, n_sensors=len(splits.sensors))
-            torch.save(model.state_dict(), ROOT_DIR / "models" / "seeds" / f"detection_gnn_{name}_seed{seed}.pt")
+            model, epoch_losses = train(seed, adjacency, *splits.train, n_sensors=len(splits.sensors))
+            torch.save(model.state_dict(), checkpoint_dir / f"detection_gnn_{name}_seed{seed}.pt")
             report = evaluate_detection(make_predict_fn(model, adjacency), splits, attacks)
+            variance, threshold = calibrate(make_predict_fn(model, adjacency), splits)
             report.pop("variance")
-            runs.append({"seed": seed, "adjacency": name, "report": report})
+            runs.append({
+                "seed": seed,
+                "adjacency": name,
+                "training_loss_first_epoch": epoch_losses[0],
+                "training_loss_last_epoch": epoch_losses[-1],
+                "training_loss_by_epoch": epoch_losses,
+                "calibration_threshold": threshold,
+                "calibration_variance_min": float(np.min(variance)),
+                "calibration_variance_max": float(np.max(variance)),
+                "report": report,
+            })
             d04, test = report["Dataset04"]["metrics"], report["Test Dataset"]["metrics"]
             print(f"seed {seed} {name:8s} | D04 F1 {d04['f1_score']:.3f} AUC {d04['roc_auc']:.3f} "
                   f"| TEST F1 {test['f1_score']:.3f} AUC {test['roc_auc']:.3f}", flush=True)
 
     table = summarise_seeds(runs)
     print(table.to_string(index=False))
-    table.to_csv(ROOT_DIR / "results" / "multiseed_detection_table.csv", index=False)
-    (ROOT_DIR / "results" / "multiseed_detection_report.json").write_text(
-        json.dumps({"harmonised_precision": not args.no_harmonise, "seeds": seeds, "runs": runs},
+    output_dir.mkdir(parents=True, exist_ok=True)
+    table.to_csv(output_dir / "multiseed_detection_table.csv", index=False)
+    (output_dir / "multiseed_detection_report.json").write_text(
+        json.dumps({
+            "harmonised_precision": not args.no_harmonise,
+            "training_data": str(args.training_data) if args.training_data else "data/raw/BATADAL_dataset03.csv",
+            "training_data_sha256": _sha256_file(training_path),
+            "training_rows": int(len(training_frame)),
+            "train_windows": int(len(splits.train[0])),
+            "calibration_windows": int(len(splits.calibration[0])),
+            "sensors": splits.sensors,
+            "seeds": seeds,
+            "adjacencies": requested_adjacencies,
+            "threshold_stability": {
+                name: {
+                    "mean": float(np.mean(values)),
+                    "std": float(np.std(values, ddof=1)) if len(values) > 1 else 0.0,
+                    "min": float(np.min(values)),
+                    "max": float(np.max(values)),
+                }
+                for name in requested_adjacencies
+                for values in [[
+                    run["calibration_threshold"]
+                    for run in runs
+                    if run["adjacency"] == name
+                ]]
+            },
+            "runs": runs,
+        },
                    indent=2, default=float) + "\n", encoding="utf-8")
 
 

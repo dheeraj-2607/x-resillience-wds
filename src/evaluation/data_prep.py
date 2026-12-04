@@ -42,12 +42,26 @@ class Splits:
     labels: dict[str, np.ndarray] = field(default_factory=dict)
 
 
-def build_splits(root: str | Path, attacks: pd.DataFrame, harmonise: bool = True) -> Splits:
+def build_splits(
+    root: str | Path,
+    attacks: pd.DataFrame,
+    harmonise: bool = True,
+    dataset03_path: str | Path | None = None,
+) -> Splits:
     """Dataset03: first 80% train, last 20% calibration (normal only).
-    Dataset04 and test labels use attack intervals unless test ATTACK_FLAG exists."""
+    Dataset04 and test labels use attack intervals unless test ATTACK_FLAG exists.
+
+    ``dataset03_path`` can supply a simulator-matched normal dataset while retaining
+    the standard evaluation inputs and chronological 80/20 split.
+    """
     root = Path(root)
     loader = BATADALDatasetLoader()
-    d03, sensors03, _ = loader.load_csv(root / "data/raw/BATADAL_dataset03.csv")
+    training_path = (
+        Path(dataset03_path)
+        if dataset03_path is not None
+        else root / "data/raw/BATADAL_dataset03.csv"
+    )
+    d03, sensors03, _ = loader.load_csv(training_path)
     frames = {name: loader.load_csv(root / "data/raw" / f)[0] for name, f in DATASET_FILES.items()}
     sensors = [s for s in sensors03 if all(s in f.columns for f in frames.values())]
     if harmonise:

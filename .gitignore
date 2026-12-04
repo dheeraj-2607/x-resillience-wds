@@ -18,6 +18,8 @@ temp.*
 data/*
 !data/raw/**
 !data/ground_truth_attacks.csv
+!data/sim-dataset03/
+!data/sim-dataset03/**
 
 # Model files
 *.pt

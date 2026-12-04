@@ -1,0 +1,3 @@
+adjacency,dataset,seeds,f1_score,recall,precision,roc_auc,pr_auc,false_positive_rate,attacks_detected
+A_CTOWN,Dataset04,5,0.388 ± 0.007,0.243 ± 0.006,0.957 ± 0.014,0.782 ± 0.012,0.541 ± 0.014,0.001 ± 0.000,6/6/6/6/6
+A_CTOWN,Test Dataset,5,0.248 ± 0.004,0.156 ± 0.003,0.597 ± 0.008,0.747 ± 0.008,0.509 ± 0.016,0.026 ± 0.001,3/2/3/3/4

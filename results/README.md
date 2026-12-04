@@ -29,6 +29,19 @@ This index distinguishes the verified five-seed Stage 1 benchmarks, Stage 2 phys
 - `synthetic_attacks/synthetic_attack_pipeline_report.json`: 5-seed detection, Method E localization, PDA CPIS, recovery outcomes, and scenario-bootstrap 95% confidence intervals.
 - Generated scenario families: actuator manipulation, tank control-threshold tampering, and tank-level concealment; durations span 6–72 hours.
 
+## Step 4: Independent Method E Generalization
+
+- `../configs/method_e_generalization.json`: frozen signature hash, scenario and demand seeds, detector protocol, bootstrap seed, and the preregistered success criterion.
+- `../scripts/generate_method_e_generalization_data.py`: WNTR normal-year and seen/unseen scenario generator. The generated simulator training CSV and its metadata are in `../data/sim-dataset03/`.
+- `method_e_generalization/frozen_signature_manifest.json`: signature contents and SHA-256 verified before and after the evaluation; the original `sensitivity_signatures.npz` is not rebuilt or changed.
+- `method_e_generalization/synthetic_attack_ground_truth.csv` and `method_e_generalization/scenario_simulation_summary.csv`: scenario parameters, targets, timing, random seed, and simulation status, including failures.
+- `method_e_generalization/detector/multiseed_detection_report.json`: five-seed simulator-trained detector report, training convergence, calibration thresholds, and Dataset04/test metrics for context.
+- `method_e_generalization/localization_records.json` and `method_e_generalization/localization_evaluation.csv`: per-scenario predictions and strict/lenient Top-1/Top-3 results, split by seen/unseen, actuator, tank threshold, concealment, and timing.
+- `method_e_generalization/bootstrap_report.json`: paired scenario-level confidence intervals for E vs B, A vs B, and E2 vs B, using 10,000 resamples.
+- `method_e_generalization/final_summary.json` and `method_e_generalization/final_research_summary.md`: preregistered criterion and complete measured findings.
+- Reproduce with `scripts/generate_method_e_generalization_data.py`, `scratch/run_detection_multiseed.py --training-data ... --adjacencies A_CTOWN`, and `scratch/run_method_e_generalization.py`. The primary success criterion uses unseen detector-timed Top-3; oracle timing is separately labeled as an evaluation upper bound.
+- This run evaluated 73 valid unseen scenarios across all 22 assets. The detector alarmed in at least one of five seeds for 7/73 unseen scenarios (35/365 scenario-seed runs; 9.6%); detector-timed localization counts non-detections as failures. The preregistered detector-timed unseen Top-3 E-vs-B difference was 0.00 percentage points [0.00, 0.00], so the criterion was not met. See the final summary for full coverage and subgroup results.
+
 ## Held-Out Test Inference
 
 `test_inference/corrected/` contains the saved test scores, contiguous episodes, sensor attribution, and calibrated threshold. The current threshold is 2.943899. Test inference is unsupervised; ground-truth intervals are used only in separate offline benchmarks.

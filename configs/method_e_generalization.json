@@ -1,0 +1,88 @@
+{
+  "experiment": "Independent synthetic generalization evaluation of Method E",
+  "preregistered_success_criterion": "Method E beats Method B on Top-3 localization for unseen faults, with a 95% bootstrap confidence interval excluding zero.",
+  "primary_outcome": {
+    "comparison": "E_hydraulic_signature vs B_shap_direct_no_graph",
+    "family_variant": "unseen",
+    "timing": "detector",
+    "metric": "top3",
+    "success_requires_ci_lower_greater_than_zero": true
+  },
+  "signature_freeze": {
+    "path": "results/sensitivity_signatures.npz",
+    "sha256": "df7286be503d30ee28295d2c85e4138790c6904a48e77cf98c2f9bae8f700501",
+    "shape": [
+      22,
+      43
+    ],
+    "assets": 22,
+    "sensors": 43,
+    "calibration_source": "BATADAL Dataset03 final 20%, with physical variance floors",
+    "fault_forms": {
+      "pump": [
+        "force_on",
+        "force_off"
+      ],
+      "valve": [
+        "force_open",
+        "force_closed"
+      ],
+      "tank": [
+        "raise_low_thresholds",
+        "lower_high_thresholds"
+      ]
+    },
+    "start_offsets_hours": [
+      0,
+      21,
+      42,
+      63,
+      84,
+      105,
+      126,
+      147
+    ],
+    "duration_hours": 24,
+    "aggregation": "mean absolute standardized sensor deviation across fault modes and start offsets"
+  },
+  "scenario_seed": 20261204,
+  "demand_noise_seed": 20261205,
+  "demand_noise_fraction": [
+    0.05,
+    0.1
+  ],
+  "normal_year_hours": 8760,
+  "unseen_scenario_minimum": 50,
+  "unseen_scenario_design": "Three distinct variants per candidate asset (speed/intermittency, throttling, or threshold-offset variants) plus tank sensor-concealment scenarios.",
+  "bootstrap": {
+    "n_resamples": 10000,
+    "seed": 20261206,
+    "confidence_level": 0.95,
+    "unit": "scenario_id, with model-seed outcomes averaged within scenario before resampling"
+  },
+  "detector": {
+    "seeds": [
+      42,
+      123,
+      2024,
+      3407,
+      9999
+    ],
+    "training_fraction": 0.8,
+    "calibration_fraction": 0.2,
+    "chronological_split": true,
+    "epochs": 50,
+    "adjacency": "A_CTOWN"
+  },
+  "localization": {
+    "evidence_windows": 3,
+    "shap_permutations": 50,
+    "methods": [
+      "A_raw_residual",
+      "B_shap_direct_no_graph",
+      "E_hydraulic_signature",
+      "E2_signature_own_masked"
+    ],
+    "ground_truth_masking": false
+  }
+}

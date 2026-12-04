@@ -1,0 +1,2453 @@
+{
+  "path": "results\\sensitivity_signatures.npz",
+  "sha256": "df7286be503d30ee28295d2c85e4138790c6904a48e77cf98c2f9bae8f700501",
+  "shape": [
+    22,
+    43
+  ],
+  "asset_labels": [
+    "Tank T1",
+    "Tank T2",
+    "Tank T3",
+    "Tank T4",
+    "Tank T5",
+    "Tank T6",
+    "Tank T7",
+    "Pump PU1",
+    "Pump PU10",
+    "Pump PU11",
+    "Pump PU2",
+    "Pump PU3",
+    "Pump PU4",
+    "Pump PU5",
+    "Pump PU6",
+    "Pump PU7",
+    "Pump PU8",
+    "Pump PU9",
+    "Valve V2",
+    "Valve V45",
+    "Valve V47",
+    "Valve v1"
+  ],
+  "sensors": [
+    "L_T1",
+    "L_T2",
+    "L_T3",
+    "L_T4",
+    "L_T5",
+    "L_T6",
+    "L_T7",
+    "F_PU1",
+    "S_PU1",
+    "F_PU2",
+    "S_PU2",
+    "F_PU3",
+    "S_PU3",
+    "F_PU4",
+    "S_PU4",
+    "F_PU5",
+    "S_PU5",
+    "F_PU6",
+    "S_PU6",
+    "F_PU7",
+    "S_PU7",
+    "F_PU8",
+    "S_PU8",
+    "F_PU9",
+    "S_PU9",
+    "F_PU10",
+    "S_PU10",
+    "F_PU11",
+    "S_PU11",
+    "F_V2",
+    "S_V2",
+    "P_J280",
+    "P_J269",
+    "P_J300",
+    "P_J256",
+    "P_J289",
+    "P_J415",
+    "P_J302",
+    "P_J306",
+    "P_J307",
+    "P_J317",
+    "P_J14",
+    "P_J422"
+  ],
+  "sigma_calib": [
+    1.1888834740789758,
+    1.4680417935716827,
+    0.6765699610745166,
+    0.5130459984916066,
+    0.7382265859175005,
+    0.17684912751142942,
+    0.8099132129337293,
+    9.963846885853078,
+    0.1,
+    41.871840734847474,
+    0.43994284827353025,
+    0.5,
+    0.1,
+    17.03926265575262,
+    0.4936267447788795,
+    0.5,
+    0.1,
+    1.2320517490796195,
+    0.1,
+    17.80811670078484,
+    0.36042190217035586,
+    17.4337897646275,
+    0.49111527886409767,
+    0.5,
+    0.1,
+    12.097618395022451,
+    0.39045503501049567,
+    0.5,
+    0.1,
+    36.19908566264411,
+    0.4456260337014039,
+    0.05,
+    5.509729323721674,
+    2.733780267682774,
+    8.444274794634062,
+    2.713371286034371,
+    7.40585106417979,
+    4.39060998631195,
+    10.00648950598677,
+    4.413048337477128,
+    5.276445242063338,
+    4.240965462139494,
+    2.654433995791842
+  ],
+  "start_offsets_hours": [
+    0,
+    21,
+    42,
+    63,
+    84,
+    105,
+    126,
+    147
+  ],
+  "simulation_horizon_hours": 24,
+  "aggregation": "mean absolute standardized response across fault modes and starts",
+  "fault_metadata": {
+    "Tank T1": [
+      {
+        "mode": "raise_low_thresholds",
+        "changed_controls": [
+          "control 1",
+          "control 3"
+        ],
+        "threshold_shift": 0.65
+      },
+      {
+        "mode": "raise_low_thresholds",
+        "changed_controls": [
+          "control 1",
+          "control 3"
+        ],
+        "threshold_shift": 0.65
+      },
+      {
+        "mode": "raise_low_thresholds",
+        "changed_controls": [
+          "control 1",
+          "control 3"
+        ],
+        "threshold_shift": 0.65
+      },
+      {
+        "mode": "raise_low_thresholds",
+        "changed_controls": [
+          "control 1",
+          "control 3"
+        ],
+        "threshold_shift": 0.65
+      },
+      {
+        "mode": "raise_low_thresholds",
+        "changed_controls": [
+          "control 1",
+          "control 3"
+        ],
+        "threshold_shift": 0.65
+      },
+      {
+        "mode": "raise_low_thresholds",
+        "changed_controls": [
+          "control 1",
+          "control 3"
+        ],
+        "threshold_shift": 0.65
+      },
+      {
+        "mode": "raise_low_thresholds",
+        "changed_controls": [
+          "control 1",
+          "control 3"
+        ],
+        "threshold_shift": 0.65
+      },
+      {
+        "mode": "raise_low_thresholds",
+        "changed_controls": [
+          "control 1",
+          "control 3"
+        ],
+        "threshold_shift": 0.65
+      },
+      {
+        "mode": "lower_high_thresholds",
+        "changed_controls": [
+          "control 2",
+          "control 4"
+        ],
+        "threshold_shift": 0.65
+      },
+      {
+        "mode": "lower_high_thresholds",
+        "changed_controls": [
+          "control 2",
+          "control 4"
+        ],
+        "threshold_shift": 0.65
+      },
+      {
+        "mode": "lower_high_thresholds",
+        "changed_controls": [
+          "control 2",
+          "control 4"
+        ],
+        "threshold_shift": 0.65
+      },
+      {
+        "mode": "lower_high_thresholds",
+        "changed_controls": [
+          "control 2",
+          "control 4"
+        ],
+        "threshold_shift": 0.65
+      },
+      {
+        "mode": "lower_high_thresholds",
+        "changed_controls": [
+          "control 2",
+          "control 4"
+        ],
+        "threshold_shift": 0.65
+      },
+      {
+        "mode": "lower_high_thresholds",
+        "changed_controls": [
+          "control 2",
+          "control 4"
+        ],
+        "threshold_shift": 0.65
+      },
+      {
+        "mode": "lower_high_thresholds",
+        "changed_controls": [
+          "control 2",
+          "control 4"
+        ],
+        "threshold_shift": 0.65
+      },
+      {
+        "mode": "lower_high_thresholds",
+        "changed_controls": [
+          "control 2",
+          "control 4"
+        ],
+        "threshold_shift": 0.65
+      }
+    ],
+    "Tank T2": [
+      {
+        "mode": "raise_low_thresholds",
+        "changed_controls": [
+          "control 5"
+        ],
+        "threshold_shift": 0.5900000000000001
+      },
+      {
+        "mode": "raise_low_thresholds",
+        "changed_controls": [
+          "control 5"
+        ],
+        "threshold_shift": 0.5900000000000001
+      },
+      {
+        "mode": "raise_low_thresholds",
+        "changed_controls": [
+          "control 5"
+        ],
+        "threshold_shift": 0.5900000000000001
+      },
+      {
+        "mode": "raise_low_thresholds",
+        "changed_controls": [
+          "control 5"
+        ],
+        "threshold_shift": 0.5900000000000001
+      },
+      {
+        "mode": "raise_low_thresholds",
+        "changed_controls": [
+          "control 5"
+        ],
+        "threshold_shift": 0.5900000000000001
+      },
+      {
+        "mode": "raise_low_thresholds",
+        "changed_controls": [
+          "control 5"
+        ],
+        "threshold_shift": 0.5900000000000001
+      },
+      {
+        "mode": "raise_low_thresholds",
+        "changed_controls": [
+          "control 5"
+        ],
+        "threshold_shift": 0.5900000000000001
+      },
+      {
+        "mode": "raise_low_thresholds",
+        "changed_controls": [
+          "control 5"
+        ],
+        "threshold_shift": 0.5900000000000001
+      },
+      {
+        "mode": "lower_high_thresholds",
+        "changed_controls": [
+          "control 6"
+        ],
+        "threshold_shift": 0.5900000000000001
+      },
+      {
+        "mode": "lower_high_thresholds",
+        "changed_controls": [
+          "control 6"
+        ],
+        "threshold_shift": 0.5900000000000001
+      },
+      {
+        "mode": "lower_high_thresholds",
+        "changed_controls": [
+          "control 6"
+        ],
+        "threshold_shift": 0.5900000000000001
+      },
+      {
+        "mode": "lower_high_thresholds",
+        "changed_controls": [
+          "control 6"
+        ],
+        "threshold_shift": 0.5900000000000001
+      },
+      {
+        "mode": "lower_high_thresholds",
+        "changed_controls": [
+          "control 6"
+        ],
+        "threshold_shift": 0.5900000000000001
+      },
+      {
+        "mode": "lower_high_thresholds",
+        "changed_controls": [
+          "control 6"
+        ],
+        "threshold_shift": 0.5900000000000001
+      },
+      {
+        "mode": "lower_high_thresholds",
+        "changed_controls": [
+          "control 6"
+        ],
+        "threshold_shift": 0.5900000000000001
+      },
+      {
+        "mode": "lower_high_thresholds",
+        "changed_controls": [
+          "control 6"
+        ],
+        "threshold_shift": 0.5900000000000001
+      }
+    ],
+    "Tank T3": [
+      {
+        "mode": "raise_low_thresholds",
+        "changed_controls": [
+          "control 7",
+          "control 9"
+        ],
+        "threshold_shift": 0.675
+      },
+      {
+        "mode": "raise_low_thresholds",
+        "changed_controls": [
+          "control 7",
+          "control 9"
+        ],
+        "threshold_shift": 0.675
+      },
+      {
+        "mode": "raise_low_thresholds",
+        "changed_controls": [
+          "control 7",
+          "control 9"
+        ],
+        "threshold_shift": 0.675
+      },
+      {
+        "mode": "raise_low_thresholds",
+        "changed_controls": [
+          "control 7",
+          "control 9"
+        ],
+        "threshold_shift": 0.675
+      },
+      {
+        "mode": "raise_low_thresholds",
+        "changed_controls": [
+          "control 7",
+          "control 9"
+        ],
+        "threshold_shift": 0.675
+      },
+      {
+        "mode": "raise_low_thresholds",
+        "changed_controls": [
+          "control 7",
+          "control 9"
+        ],
+        "threshold_shift": 0.675
+      },
+      {
+        "mode": "raise_low_thresholds",
+        "changed_controls": [
+          "control 7",
+          "control 9"
+        ],
+        "threshold_shift": 0.675
+      },
+      {
+        "mode": "raise_low_thresholds",
+        "changed_controls": [
+          "control 7",
+          "control 9"
+        ],
+        "threshold_shift": 0.675
+      },
+      {
+        "mode": "lower_high_thresholds",
+        "changed_controls": [
+          "control 8",
+          "control 10"
+        ],
+        "threshold_shift": 0.675
+      },
+      {
+        "mode": "lower_high_thresholds",
+        "changed_controls": [
+          "control 8",
+          "control 10"
+        ],
+        "threshold_shift": 0.675
+      },
+      {
+        "mode": "lower_high_thresholds",
+        "changed_controls": [
+          "control 8",
+          "control 10"
+        ],
+        "threshold_shift": 0.675
+      },
+      {
+        "mode": "lower_high_thresholds",
+        "changed_controls": [
+          "control 8",
+          "control 10"
+        ],
+        "threshold_shift": 0.675
+      },
+      {
+        "mode": "lower_high_thresholds",
+        "changed_controls": [
+          "control 8",
+          "control 10"
+        ],
+        "threshold_shift": 0.675
+      },
+      {
+        "mode": "lower_high_thresholds",
+        "changed_controls": [
+          "control 8",
+          "control 10"
+        ],
+        "threshold_shift": 0.675
+      },
+      {
+        "mode": "lower_high_thresholds",
+        "changed_controls": [
+          "control 8",
+          "control 10"
+        ],
+        "threshold_shift": 0.675
+      },
+      {
+        "mode": "lower_high_thresholds",
+        "changed_controls": [
+          "control 8",
+          "control 10"
+        ],
+        "threshold_shift": 0.675
+      }
+    ],
+    "Tank T4": [
+      {
+        "mode": "raise_low_thresholds",
+        "changed_controls": [
+          "control 11",
+          "control 13"
+        ],
+        "threshold_shift": 0.47000000000000003
+      },
+      {
+        "mode": "raise_low_thresholds",
+        "changed_controls": [
+          "control 11",
+          "control 13"
+        ],
+        "threshold_shift": 0.47000000000000003
+      },
+      {
+        "mode": "raise_low_thresholds",
+        "changed_controls": [
+          "control 11",
+          "control 13"
+        ],
+        "threshold_shift": 0.47000000000000003
+      },
+      {
+        "mode": "raise_low_thresholds",
+        "changed_controls": [
+          "control 11",
+          "control 13"
+        ],
+        "threshold_shift": 0.47000000000000003
+      },
+      {
+        "mode": "raise_low_thresholds",
+        "changed_controls": [
+          "control 11",
+          "control 13"
+        ],
+        "threshold_shift": 0.47000000000000003
+      },
+      {
+        "mode": "raise_low_thresholds",
+        "changed_controls": [
+          "control 11",
+          "control 13"
+        ],
+        "threshold_shift": 0.47000000000000003
+      },
+      {
+        "mode": "raise_low_thresholds",
+        "changed_controls": [
+          "control 11",
+          "control 13"
+        ],
+        "threshold_shift": 0.47000000000000003
+      },
+      {
+        "mode": "raise_low_thresholds",
+        "changed_controls": [
+          "control 11",
+          "control 13"
+        ],
+        "threshold_shift": 0.47000000000000003
+      },
+      {
+        "mode": "lower_high_thresholds",
+        "changed_controls": [
+          "control 12",
+          "control 14"
+        ],
+        "threshold_shift": 0.47000000000000003
+      },
+      {
+        "mode": "lower_high_thresholds",
+        "changed_controls": [
+          "control 12",
+          "control 14"
+        ],
+        "threshold_shift": 0.47000000000000003
+      },
+      {
+        "mode": "lower_high_thresholds",
+        "changed_controls": [
+          "control 12",
+          "control 14"
+        ],
+        "threshold_shift": 0.47000000000000003
+      },
+      {
+        "mode": "lower_high_thresholds",
+        "changed_controls": [
+          "control 12",
+          "control 14"
+        ],
+        "threshold_shift": 0.47000000000000003
+      },
+      {
+        "mode": "lower_high_thresholds",
+        "changed_controls": [
+          "control 12",
+          "control 14"
+        ],
+        "threshold_shift": 0.47000000000000003
+      },
+      {
+        "mode": "lower_high_thresholds",
+        "changed_controls": [
+          "control 12",
+          "control 14"
+        ],
+        "threshold_shift": 0.47000000000000003
+      },
+      {
+        "mode": "lower_high_thresholds",
+        "changed_controls": [
+          "control 12",
+          "control 14"
+        ],
+        "threshold_shift": 0.47000000000000003
+      },
+      {
+        "mode": "lower_high_thresholds",
+        "changed_controls": [
+          "control 12",
+          "control 14"
+        ],
+        "threshold_shift": 0.47000000000000003
+      }
+    ],
+    "Tank T5": [
+      {
+        "mode": "raise_low_thresholds",
+        "changed_controls": [
+          "control 15"
+        ],
+        "threshold_shift": 0.45
+      },
+      {
+        "mode": "raise_low_thresholds",
+        "changed_controls": [
+          "control 15"
+        ],
+        "threshold_shift": 0.45
+      },
+      {
+        "mode": "raise_low_thresholds",
+        "changed_controls": [
+          "control 15"
+        ],
+        "threshold_shift": 0.45
+      },
+      {
+        "mode": "raise_low_thresholds",
+        "changed_controls": [
+          "control 15"
+        ],
+        "threshold_shift": 0.45
+      },
+      {
+        "mode": "raise_low_thresholds",
+        "changed_controls": [
+          "control 15"
+        ],
+        "threshold_shift": 0.45
+      },
+      {
+        "mode": "raise_low_thresholds",
+        "changed_controls": [
+          "control 15"
+        ],
+        "threshold_shift": 0.45
+      },
+      {
+        "mode": "raise_low_thresholds",
+        "changed_controls": [
+          "control 15"
+        ],
+        "threshold_shift": 0.45
+      },
+      {
+        "mode": "raise_low_thresholds",
+        "changed_controls": [
+          "control 15"
+        ],
+        "threshold_shift": 0.45
+      },
+      {
+        "mode": "lower_high_thresholds",
+        "changed_controls": [
+          "control 16"
+        ],
+        "threshold_shift": 0.45
+      },
+      {
+        "mode": "lower_high_thresholds",
+        "changed_controls": [
+          "control 16"
+        ],
+        "threshold_shift": 0.45
+      },
+      {
+        "mode": "lower_high_thresholds",
+        "changed_controls": [
+          "control 16"
+        ],
+        "threshold_shift": 0.45
+      },
+      {
+        "mode": "lower_high_thresholds",
+        "changed_controls": [
+          "control 16"
+        ],
+        "threshold_shift": 0.45
+      },
+      {
+        "mode": "lower_high_thresholds",
+        "changed_controls": [
+          "control 16"
+        ],
+        "threshold_shift": 0.45
+      },
+      {
+        "mode": "lower_high_thresholds",
+        "changed_controls": [
+          "control 16"
+        ],
+        "threshold_shift": 0.45
+      },
+      {
+        "mode": "lower_high_thresholds",
+        "changed_controls": [
+          "control 16"
+        ],
+        "threshold_shift": 0.45
+      },
+      {
+        "mode": "lower_high_thresholds",
+        "changed_controls": [
+          "control 16"
+        ],
+        "threshold_shift": 0.45
+      }
+    ],
+    "Tank T6": [
+      {
+        "mode": "raise_low_thresholds",
+        "fallback": "initial tank level; no PLC rule references this tank",
+        "initial_level_before": 5.2,
+        "initial_level_after": 5.5
+      },
+      {
+        "mode": "raise_low_thresholds",
+        "fallback": "initial tank level; no PLC rule references this tank",
+        "initial_level_before": 5.2,
+        "initial_level_after": 5.5
+      },
+      {
+        "mode": "raise_low_thresholds",
+        "fallback": "initial tank level; no PLC rule references this tank",
+        "initial_level_before": 5.2,
+        "initial_level_after": 5.5
+      },
+      {
+        "mode": "raise_low_thresholds",
+        "fallback": "initial tank level; no PLC rule references this tank",
+        "initial_level_before": 5.2,
+        "initial_level_after": 5.5
+      },
+      {
+        "mode": "raise_low_thresholds",
+        "fallback": "initial tank level; no PLC rule references this tank",
+        "initial_level_before": 5.2,
+        "initial_level_after": 5.5
+      },
+      {
+        "mode": "raise_low_thresholds",
+        "fallback": "initial tank level; no PLC rule references this tank",
+        "initial_level_before": 5.2,
+        "initial_level_after": 5.5
+      },
+      {
+        "mode": "raise_low_thresholds",
+        "fallback": "initial tank level; no PLC rule references this tank",
+        "initial_level_before": 5.2,
+        "initial_level_after": 5.5
+      },
+      {
+        "mode": "raise_low_thresholds",
+        "fallback": "initial tank level; no PLC rule references this tank",
+        "initial_level_before": 5.2,
+        "initial_level_after": 5.5
+      },
+      {
+        "mode": "lower_high_thresholds",
+        "fallback": "initial tank level; no PLC rule references this tank",
+        "initial_level_before": 5.2,
+        "initial_level_after": 4.65
+      },
+      {
+        "mode": "lower_high_thresholds",
+        "fallback": "initial tank level; no PLC rule references this tank",
+        "initial_level_before": 5.2,
+        "initial_level_after": 4.65
+      },
+      {
+        "mode": "lower_high_thresholds",
+        "fallback": "initial tank level; no PLC rule references this tank",
+        "initial_level_before": 5.2,
+        "initial_level_after": 4.65
+      },
+      {
+        "mode": "lower_high_thresholds",
+        "fallback": "initial tank level; no PLC rule references this tank",
+        "initial_level_before": 5.2,
+        "initial_level_after": 4.65
+      },
+      {
+        "mode": "lower_high_thresholds",
+        "fallback": "initial tank level; no PLC rule references this tank",
+        "initial_level_before": 5.2,
+        "initial_level_after": 4.65
+      },
+      {
+        "mode": "lower_high_thresholds",
+        "fallback": "initial tank level; no PLC rule references this tank",
+        "initial_level_before": 5.2,
+        "initial_level_after": 4.65
+      },
+      {
+        "mode": "lower_high_thresholds",
+        "fallback": "initial tank level; no PLC rule references this tank",
+        "initial_level_before": 5.2,
+        "initial_level_after": 4.65
+      },
+      {
+        "mode": "lower_high_thresholds",
+        "fallback": "initial tank level; no PLC rule references this tank",
+        "initial_level_before": 5.2,
+        "initial_level_after": 4.65
+      }
+    ],
+    "Tank T7": [
+      {
+        "mode": "raise_low_thresholds",
+        "changed_controls": [
+          "control 17",
+          "control 19"
+        ],
+        "threshold_shift": 0.5
+      },
+      {
+        "mode": "raise_low_thresholds",
+        "changed_controls": [
+          "control 17",
+          "control 19"
+        ],
+        "threshold_shift": 0.5
+      },
+      {
+        "mode": "raise_low_thresholds",
+        "changed_controls": [
+          "control 17",
+          "control 19"
+        ],
+        "threshold_shift": 0.5
+      },
+      {
+        "mode": "raise_low_thresholds",
+        "changed_controls": [
+          "control 17",
+          "control 19"
+        ],
+        "threshold_shift": 0.5
+      },
+      {
+        "mode": "raise_low_thresholds",
+        "changed_controls": [
+          "control 17",
+          "control 19"
+        ],
+        "threshold_shift": 0.5
+      },
+      {
+        "mode": "raise_low_thresholds",
+        "changed_controls": [
+          "control 17",
+          "control 19"
+        ],
+        "threshold_shift": 0.5
+      },
+      {
+        "mode": "raise_low_thresholds",
+        "changed_controls": [
+          "control 17",
+          "control 19"
+        ],
+        "threshold_shift": 0.5
+      },
+      {
+        "mode": "raise_low_thresholds",
+        "changed_controls": [
+          "control 17",
+          "control 19"
+        ],
+        "threshold_shift": 0.5
+      },
+      {
+        "mode": "lower_high_thresholds",
+        "changed_controls": [
+          "control 18",
+          "control 20"
+        ],
+        "threshold_shift": 0.5
+      },
+      {
+        "mode": "lower_high_thresholds",
+        "changed_controls": [
+          "control 18",
+          "control 20"
+        ],
+        "threshold_shift": 0.5
+      },
+      {
+        "mode": "lower_high_thresholds",
+        "changed_controls": [
+          "control 18",
+          "control 20"
+        ],
+        "threshold_shift": 0.5
+      },
+      {
+        "mode": "lower_high_thresholds",
+        "changed_controls": [
+          "control 18",
+          "control 20"
+        ],
+        "threshold_shift": 0.5
+      },
+      {
+        "mode": "lower_high_thresholds",
+        "changed_controls": [
+          "control 18",
+          "control 20"
+        ],
+        "threshold_shift": 0.5
+      },
+      {
+        "mode": "lower_high_thresholds",
+        "changed_controls": [
+          "control 18",
+          "control 20"
+        ],
+        "threshold_shift": 0.5
+      },
+      {
+        "mode": "lower_high_thresholds",
+        "changed_controls": [
+          "control 18",
+          "control 20"
+        ],
+        "threshold_shift": 0.5
+      },
+      {
+        "mode": "lower_high_thresholds",
+        "changed_controls": [
+          "control 18",
+          "control 20"
+        ],
+        "threshold_shift": 0.5
+      }
+    ],
+    "Pump PU1": [
+      {
+        "mode": "force_on",
+        "removed_controls": [
+          "control 1",
+          "control 2"
+        ]
+      },
+      {
+        "mode": "force_on",
+        "removed_controls": [
+          "control 1",
+          "control 2"
+        ]
+      },
+      {
+        "mode": "force_on",
+        "removed_controls": [
+          "control 1",
+          "control 2"
+        ]
+      },
+      {
+        "mode": "force_on",
+        "removed_controls": [
+          "control 1",
+          "control 2"
+        ]
+      },
+      {
+        "mode": "force_on",
+        "removed_controls": [
+          "control 1",
+          "control 2"
+        ]
+      },
+      {
+        "mode": "force_on",
+        "removed_controls": [
+          "control 1",
+          "control 2"
+        ]
+      },
+      {
+        "mode": "force_on",
+        "removed_controls": [
+          "control 1",
+          "control 2"
+        ]
+      },
+      {
+        "mode": "force_on",
+        "removed_controls": [
+          "control 1",
+          "control 2"
+        ]
+      },
+      {
+        "mode": "force_off",
+        "removed_controls": [
+          "control 1",
+          "control 2"
+        ]
+      },
+      {
+        "mode": "force_off",
+        "removed_controls": [
+          "control 1",
+          "control 2"
+        ]
+      },
+      {
+        "mode": "force_off",
+        "removed_controls": [
+          "control 1",
+          "control 2"
+        ]
+      },
+      {
+        "mode": "force_off",
+        "removed_controls": [
+          "control 1",
+          "control 2"
+        ]
+      },
+      {
+        "mode": "force_off",
+        "removed_controls": [
+          "control 1",
+          "control 2"
+        ]
+      },
+      {
+        "mode": "force_off",
+        "removed_controls": [
+          "control 1",
+          "control 2"
+        ]
+      },
+      {
+        "mode": "force_off",
+        "removed_controls": [
+          "control 1",
+          "control 2"
+        ]
+      },
+      {
+        "mode": "force_off",
+        "removed_controls": [
+          "control 1",
+          "control 2"
+        ]
+      }
+    ],
+    "Pump PU10": [
+      {
+        "mode": "force_on",
+        "removed_controls": [
+          "control 17",
+          "control 18"
+        ]
+      },
+      {
+        "mode": "force_on",
+        "removed_controls": [
+          "control 17",
+          "control 18"
+        ]
+      },
+      {
+        "mode": "force_on",
+        "removed_controls": [
+          "control 17",
+          "control 18"
+        ]
+      },
+      {
+        "mode": "force_on",
+        "removed_controls": [
+          "control 17",
+          "control 18"
+        ]
+      },
+      {
+        "mode": "force_on",
+        "removed_controls": [
+          "control 17",
+          "control 18"
+        ]
+      },
+      {
+        "mode": "force_on",
+        "removed_controls": [
+          "control 17",
+          "control 18"
+        ]
+      },
+      {
+        "mode": "force_on",
+        "removed_controls": [
+          "control 17",
+          "control 18"
+        ]
+      },
+      {
+        "mode": "force_on",
+        "removed_controls": [
+          "control 17",
+          "control 18"
+        ]
+      },
+      {
+        "mode": "force_off",
+        "removed_controls": [
+          "control 17",
+          "control 18"
+        ]
+      },
+      {
+        "mode": "force_off",
+        "removed_controls": [
+          "control 17",
+          "control 18"
+        ]
+      },
+      {
+        "mode": "force_off",
+        "removed_controls": [
+          "control 17",
+          "control 18"
+        ]
+      },
+      {
+        "mode": "force_off",
+        "removed_controls": [
+          "control 17",
+          "control 18"
+        ]
+      },
+      {
+        "mode": "force_off",
+        "removed_controls": [
+          "control 17",
+          "control 18"
+        ]
+      },
+      {
+        "mode": "force_off",
+        "removed_controls": [
+          "control 17",
+          "control 18"
+        ]
+      },
+      {
+        "mode": "force_off",
+        "removed_controls": [
+          "control 17",
+          "control 18"
+        ]
+      },
+      {
+        "mode": "force_off",
+        "removed_controls": [
+          "control 17",
+          "control 18"
+        ]
+      }
+    ],
+    "Pump PU11": [
+      {
+        "mode": "force_on",
+        "removed_controls": [
+          "control 19",
+          "control 20"
+        ]
+      },
+      {
+        "mode": "force_on",
+        "removed_controls": [
+          "control 19",
+          "control 20"
+        ]
+      },
+      {
+        "mode": "force_on",
+        "removed_controls": [
+          "control 19",
+          "control 20"
+        ]
+      },
+      {
+        "mode": "force_on",
+        "removed_controls": [
+          "control 19",
+          "control 20"
+        ]
+      },
+      {
+        "mode": "force_on",
+        "removed_controls": [
+          "control 19",
+          "control 20"
+        ]
+      },
+      {
+        "mode": "force_on",
+        "removed_controls": [
+          "control 19",
+          "control 20"
+        ]
+      },
+      {
+        "mode": "force_on",
+        "removed_controls": [
+          "control 19",
+          "control 20"
+        ]
+      },
+      {
+        "mode": "force_on",
+        "removed_controls": [
+          "control 19",
+          "control 20"
+        ]
+      },
+      {
+        "mode": "force_off",
+        "removed_controls": [
+          "control 19",
+          "control 20"
+        ]
+      },
+      {
+        "mode": "force_off",
+        "removed_controls": [
+          "control 19",
+          "control 20"
+        ]
+      },
+      {
+        "mode": "force_off",
+        "removed_controls": [
+          "control 19",
+          "control 20"
+        ]
+      },
+      {
+        "mode": "force_off",
+        "removed_controls": [
+          "control 19",
+          "control 20"
+        ]
+      },
+      {
+        "mode": "force_off",
+        "removed_controls": [
+          "control 19",
+          "control 20"
+        ]
+      },
+      {
+        "mode": "force_off",
+        "removed_controls": [
+          "control 19",
+          "control 20"
+        ]
+      },
+      {
+        "mode": "force_off",
+        "removed_controls": [
+          "control 19",
+          "control 20"
+        ]
+      },
+      {
+        "mode": "force_off",
+        "removed_controls": [
+          "control 19",
+          "control 20"
+        ]
+      }
+    ],
+    "Pump PU2": [
+      {
+        "mode": "force_on",
+        "removed_controls": [
+          "control 3",
+          "control 4"
+        ]
+      },
+      {
+        "mode": "force_on",
+        "removed_controls": [
+          "control 3",
+          "control 4"
+        ]
+      },
+      {
+        "mode": "force_on",
+        "removed_controls": [
+          "control 3",
+          "control 4"
+        ]
+      },
+      {
+        "mode": "force_on",
+        "removed_controls": [
+          "control 3",
+          "control 4"
+        ]
+      },
+      {
+        "mode": "force_on",
+        "removed_controls": [
+          "control 3",
+          "control 4"
+        ]
+      },
+      {
+        "mode": "force_on",
+        "removed_controls": [
+          "control 3",
+          "control 4"
+        ]
+      },
+      {
+        "mode": "force_on",
+        "removed_controls": [
+          "control 3",
+          "control 4"
+        ]
+      },
+      {
+        "mode": "force_on",
+        "removed_controls": [
+          "control 3",
+          "control 4"
+        ]
+      },
+      {
+        "mode": "force_off",
+        "removed_controls": [
+          "control 3",
+          "control 4"
+        ]
+      },
+      {
+        "mode": "force_off",
+        "removed_controls": [
+          "control 3",
+          "control 4"
+        ]
+      },
+      {
+        "mode": "force_off",
+        "removed_controls": [
+          "control 3",
+          "control 4"
+        ]
+      },
+      {
+        "mode": "force_off",
+        "removed_controls": [
+          "control 3",
+          "control 4"
+        ]
+      },
+      {
+        "mode": "force_off",
+        "removed_controls": [
+          "control 3",
+          "control 4"
+        ]
+      },
+      {
+        "mode": "force_off",
+        "removed_controls": [
+          "control 3",
+          "control 4"
+        ]
+      },
+      {
+        "mode": "force_off",
+        "removed_controls": [
+          "control 3",
+          "control 4"
+        ]
+      },
+      {
+        "mode": "force_off",
+        "removed_controls": [
+          "control 3",
+          "control 4"
+        ]
+      }
+    ],
+    "Pump PU3": [
+      {
+        "mode": "force_on",
+        "removed_controls": []
+      },
+      {
+        "mode": "force_on",
+        "removed_controls": []
+      },
+      {
+        "mode": "force_on",
+        "removed_controls": []
+      },
+      {
+        "mode": "force_on",
+        "removed_controls": []
+      },
+      {
+        "mode": "force_on",
+        "removed_controls": []
+      },
+      {
+        "mode": "force_on",
+        "removed_controls": []
+      },
+      {
+        "mode": "force_on",
+        "removed_controls": []
+      },
+      {
+        "mode": "force_on",
+        "removed_controls": []
+      },
+      {
+        "mode": "force_off",
+        "removed_controls": []
+      },
+      {
+        "mode": "force_off",
+        "removed_controls": []
+      },
+      {
+        "mode": "force_off",
+        "removed_controls": []
+      },
+      {
+        "mode": "force_off",
+        "removed_controls": []
+      },
+      {
+        "mode": "force_off",
+        "removed_controls": []
+      },
+      {
+        "mode": "force_off",
+        "removed_controls": []
+      },
+      {
+        "mode": "force_off",
+        "removed_controls": []
+      },
+      {
+        "mode": "force_off",
+        "removed_controls": []
+      }
+    ],
+    "Pump PU4": [
+      {
+        "mode": "force_on",
+        "removed_controls": [
+          "control 7",
+          "control 8"
+        ]
+      },
+      {
+        "mode": "force_on",
+        "removed_controls": [
+          "control 7",
+          "control 8"
+        ]
+      },
+      {
+        "mode": "force_on",
+        "removed_controls": [
+          "control 7",
+          "control 8"
+        ]
+      },
+      {
+        "mode": "force_on",
+        "removed_controls": [
+          "control 7",
+          "control 8"
+        ]
+      },
+      {
+        "mode": "force_on",
+        "removed_controls": [
+          "control 7",
+          "control 8"
+        ]
+      },
+      {
+        "mode": "force_on",
+        "removed_controls": [
+          "control 7",
+          "control 8"
+        ]
+      },
+      {
+        "mode": "force_on",
+        "removed_controls": [
+          "control 7",
+          "control 8"
+        ]
+      },
+      {
+        "mode": "force_on",
+        "removed_controls": [
+          "control 7",
+          "control 8"
+        ]
+      },
+      {
+        "mode": "force_off",
+        "removed_controls": [
+          "control 7",
+          "control 8"
+        ]
+      },
+      {
+        "mode": "force_off",
+        "removed_controls": [
+          "control 7",
+          "control 8"
+        ]
+      },
+      {
+        "mode": "force_off",
+        "removed_controls": [
+          "control 7",
+          "control 8"
+        ]
+      },
+      {
+        "mode": "force_off",
+        "removed_controls": [
+          "control 7",
+          "control 8"
+        ]
+      },
+      {
+        "mode": "force_off",
+        "removed_controls": [
+          "control 7",
+          "control 8"
+        ]
+      },
+      {
+        "mode": "force_off",
+        "removed_controls": [
+          "control 7",
+          "control 8"
+        ]
+      },
+      {
+        "mode": "force_off",
+        "removed_controls": [
+          "control 7",
+          "control 8"
+        ]
+      },
+      {
+        "mode": "force_off",
+        "removed_controls": [
+          "control 7",
+          "control 8"
+        ]
+      }
+    ],
+    "Pump PU5": [
+      {
+        "mode": "force_on",
+        "removed_controls": [
+          "control 9",
+          "control 10"
+        ]
+      },
+      {
+        "mode": "force_on",
+        "removed_controls": [
+          "control 9",
+          "control 10"
+        ]
+      },
+      {
+        "mode": "force_on",
+        "removed_controls": [
+          "control 9",
+          "control 10"
+        ]
+      },
+      {
+        "mode": "force_on",
+        "removed_controls": [
+          "control 9",
+          "control 10"
+        ]
+      },
+      {
+        "mode": "force_on",
+        "removed_controls": [
+          "control 9",
+          "control 10"
+        ]
+      },
+      {
+        "mode": "force_on",
+        "removed_controls": [
+          "control 9",
+          "control 10"
+        ]
+      },
+      {
+        "mode": "force_on",
+        "removed_controls": [
+          "control 9",
+          "control 10"
+        ]
+      },
+      {
+        "mode": "force_on",
+        "removed_controls": [
+          "control 9",
+          "control 10"
+        ]
+      },
+      {
+        "mode": "force_off",
+        "removed_controls": [
+          "control 9",
+          "control 10"
+        ]
+      },
+      {
+        "mode": "force_off",
+        "removed_controls": [
+          "control 9",
+          "control 10"
+        ]
+      },
+      {
+        "mode": "force_off",
+        "removed_controls": [
+          "control 9",
+          "control 10"
+        ]
+      },
+      {
+        "mode": "force_off",
+        "removed_controls": [
+          "control 9",
+          "control 10"
+        ]
+      },
+      {
+        "mode": "force_off",
+        "removed_controls": [
+          "control 9",
+          "control 10"
+        ]
+      },
+      {
+        "mode": "force_off",
+        "removed_controls": [
+          "control 9",
+          "control 10"
+        ]
+      },
+      {
+        "mode": "force_off",
+        "removed_controls": [
+          "control 9",
+          "control 10"
+        ]
+      },
+      {
+        "mode": "force_off",
+        "removed_controls": [
+          "control 9",
+          "control 10"
+        ]
+      }
+    ],
+    "Pump PU6": [
+      {
+        "mode": "force_on",
+        "removed_controls": [
+          "control 11",
+          "control 12"
+        ]
+      },
+      {
+        "mode": "force_on",
+        "removed_controls": [
+          "control 11",
+          "control 12"
+        ]
+      },
+      {
+        "mode": "force_on",
+        "removed_controls": [
+          "control 11",
+          "control 12"
+        ]
+      },
+      {
+        "mode": "force_on",
+        "removed_controls": [
+          "control 11",
+          "control 12"
+        ]
+      },
+      {
+        "mode": "force_on",
+        "removed_controls": [
+          "control 11",
+          "control 12"
+        ]
+      },
+      {
+        "mode": "force_on",
+        "removed_controls": [
+          "control 11",
+          "control 12"
+        ]
+      },
+      {
+        "mode": "force_on",
+        "removed_controls": [
+          "control 11",
+          "control 12"
+        ]
+      },
+      {
+        "mode": "force_on",
+        "removed_controls": [
+          "control 11",
+          "control 12"
+        ]
+      },
+      {
+        "mode": "force_off",
+        "removed_controls": [
+          "control 11",
+          "control 12"
+        ]
+      },
+      {
+        "mode": "force_off",
+        "removed_controls": [
+          "control 11",
+          "control 12"
+        ]
+      },
+      {
+        "mode": "force_off",
+        "removed_controls": [
+          "control 11",
+          "control 12"
+        ]
+      },
+      {
+        "mode": "force_off",
+        "removed_controls": [
+          "control 11",
+          "control 12"
+        ]
+      },
+      {
+        "mode": "force_off",
+        "removed_controls": [
+          "control 11",
+          "control 12"
+        ]
+      },
+      {
+        "mode": "force_off",
+        "removed_controls": [
+          "control 11",
+          "control 12"
+        ]
+      },
+      {
+        "mode": "force_off",
+        "removed_controls": [
+          "control 11",
+          "control 12"
+        ]
+      },
+      {
+        "mode": "force_off",
+        "removed_controls": [
+          "control 11",
+          "control 12"
+        ]
+      }
+    ],
+    "Pump PU7": [
+      {
+        "mode": "force_on",
+        "removed_controls": [
+          "control 13",
+          "control 14"
+        ]
+      },
+      {
+        "mode": "force_on",
+        "removed_controls": [
+          "control 13",
+          "control 14"
+        ]
+      },
+      {
+        "mode": "force_on",
+        "removed_controls": [
+          "control 13",
+          "control 14"
+        ]
+      },
+      {
+        "mode": "force_on",
+        "removed_controls": [
+          "control 13",
+          "control 14"
+        ]
+      },
+      {
+        "mode": "force_on",
+        "removed_controls": [
+          "control 13",
+          "control 14"
+        ]
+      },
+      {
+        "mode": "force_on",
+        "removed_controls": [
+          "control 13",
+          "control 14"
+        ]
+      },
+      {
+        "mode": "force_on",
+        "removed_controls": [
+          "control 13",
+          "control 14"
+        ]
+      },
+      {
+        "mode": "force_on",
+        "removed_controls": [
+          "control 13",
+          "control 14"
+        ]
+      },
+      {
+        "mode": "force_off",
+        "removed_controls": [
+          "control 13",
+          "control 14"
+        ]
+      },
+      {
+        "mode": "force_off",
+        "removed_controls": [
+          "control 13",
+          "control 14"
+        ]
+      },
+      {
+        "mode": "force_off",
+        "removed_controls": [
+          "control 13",
+          "control 14"
+        ]
+      },
+      {
+        "mode": "force_off",
+        "removed_controls": [
+          "control 13",
+          "control 14"
+        ]
+      },
+      {
+        "mode": "force_off",
+        "removed_controls": [
+          "control 13",
+          "control 14"
+        ]
+      },
+      {
+        "mode": "force_off",
+        "removed_controls": [
+          "control 13",
+          "control 14"
+        ]
+      },
+      {
+        "mode": "force_off",
+        "removed_controls": [
+          "control 13",
+          "control 14"
+        ]
+      },
+      {
+        "mode": "force_off",
+        "removed_controls": [
+          "control 13",
+          "control 14"
+        ]
+      }
+    ],
+    "Pump PU8": [
+      {
+        "mode": "force_on",
+        "removed_controls": [
+          "control 15",
+          "control 16"
+        ]
+      },
+      {
+        "mode": "force_on",
+        "removed_controls": [
+          "control 15",
+          "control 16"
+        ]
+      },
+      {
+        "mode": "force_on",
+        "removed_controls": [
+          "control 15",
+          "control 16"
+        ]
+      },
+      {
+        "mode": "force_on",
+        "removed_controls": [
+          "control 15",
+          "control 16"
+        ]
+      },
+      {
+        "mode": "force_on",
+        "removed_controls": [
+          "control 15",
+          "control 16"
+        ]
+      },
+      {
+        "mode": "force_on",
+        "removed_controls": [
+          "control 15",
+          "control 16"
+        ]
+      },
+      {
+        "mode": "force_on",
+        "removed_controls": [
+          "control 15",
+          "control 16"
+        ]
+      },
+      {
+        "mode": "force_on",
+        "removed_controls": [
+          "control 15",
+          "control 16"
+        ]
+      },
+      {
+        "mode": "force_off",
+        "removed_controls": [
+          "control 15",
+          "control 16"
+        ]
+      },
+      {
+        "mode": "force_off",
+        "removed_controls": [
+          "control 15",
+          "control 16"
+        ]
+      },
+      {
+        "mode": "force_off",
+        "removed_controls": [
+          "control 15",
+          "control 16"
+        ]
+      },
+      {
+        "mode": "force_off",
+        "removed_controls": [
+          "control 15",
+          "control 16"
+        ]
+      },
+      {
+        "mode": "force_off",
+        "removed_controls": [
+          "control 15",
+          "control 16"
+        ]
+      },
+      {
+        "mode": "force_off",
+        "removed_controls": [
+          "control 15",
+          "control 16"
+        ]
+      },
+      {
+        "mode": "force_off",
+        "removed_controls": [
+          "control 15",
+          "control 16"
+        ]
+      },
+      {
+        "mode": "force_off",
+        "removed_controls": [
+          "control 15",
+          "control 16"
+        ]
+      }
+    ],
+    "Pump PU9": [
+      {
+        "mode": "force_on",
+        "removed_controls": []
+      },
+      {
+        "mode": "force_on",
+        "removed_controls": []
+      },
+      {
+        "mode": "force_on",
+        "removed_controls": []
+      },
+      {
+        "mode": "force_on",
+        "removed_controls": []
+      },
+      {
+        "mode": "force_on",
+        "removed_controls": []
+      },
+      {
+        "mode": "force_on",
+        "removed_controls": []
+      },
+      {
+        "mode": "force_on",
+        "removed_controls": []
+      },
+      {
+        "mode": "force_on",
+        "removed_controls": []
+      },
+      {
+        "mode": "force_off",
+        "removed_controls": []
+      },
+      {
+        "mode": "force_off",
+        "removed_controls": []
+      },
+      {
+        "mode": "force_off",
+        "removed_controls": []
+      },
+      {
+        "mode": "force_off",
+        "removed_controls": []
+      },
+      {
+        "mode": "force_off",
+        "removed_controls": []
+      },
+      {
+        "mode": "force_off",
+        "removed_controls": []
+      },
+      {
+        "mode": "force_off",
+        "removed_controls": []
+      },
+      {
+        "mode": "force_off",
+        "removed_controls": []
+      }
+    ],
+    "Valve V2": [
+      {
+        "mode": "force_open",
+        "removed_controls": [
+          "control 5",
+          "control 6"
+        ]
+      },
+      {
+        "mode": "force_open",
+        "removed_controls": [
+          "control 5",
+          "control 6"
+        ]
+      },
+      {
+        "mode": "force_open",
+        "removed_controls": [
+          "control 5",
+          "control 6"
+        ]
+      },
+      {
+        "mode": "force_open",
+        "removed_controls": [
+          "control 5",
+          "control 6"
+        ]
+      },
+      {
+        "mode": "force_open",
+        "removed_controls": [
+          "control 5",
+          "control 6"
+        ]
+      },
+      {
+        "mode": "force_open",
+        "removed_controls": [
+          "control 5",
+          "control 6"
+        ]
+      },
+      {
+        "mode": "force_open",
+        "removed_controls": [
+          "control 5",
+          "control 6"
+        ]
+      },
+      {
+        "mode": "force_open",
+        "removed_controls": [
+          "control 5",
+          "control 6"
+        ]
+      },
+      {
+        "mode": "force_closed",
+        "removed_controls": [
+          "control 5",
+          "control 6"
+        ]
+      },
+      {
+        "mode": "force_closed",
+        "removed_controls": [
+          "control 5",
+          "control 6"
+        ]
+      },
+      {
+        "mode": "force_closed",
+        "removed_controls": [
+          "control 5",
+          "control 6"
+        ]
+      },
+      {
+        "mode": "force_closed",
+        "removed_controls": [
+          "control 5",
+          "control 6"
+        ]
+      },
+      {
+        "mode": "force_closed",
+        "removed_controls": [
+          "control 5",
+          "control 6"
+        ]
+      },
+      {
+        "mode": "force_closed",
+        "removed_controls": [
+          "control 5",
+          "control 6"
+        ]
+      },
+      {
+        "mode": "force_closed",
+        "removed_controls": [
+          "control 5",
+          "control 6"
+        ]
+      },
+      {
+        "mode": "force_closed",
+        "removed_controls": [
+          "control 5",
+          "control 6"
+        ]
+      }
+    ],
+    "Valve V45": [
+      {
+        "mode": "force_open",
+        "removed_controls": []
+      },
+      {
+        "mode": "force_open",
+        "removed_controls": []
+      },
+      {
+        "mode": "force_open",
+        "removed_controls": []
+      },
+      {
+        "mode": "force_open",
+        "removed_controls": []
+      },
+      {
+        "mode": "force_open",
+        "removed_controls": []
+      },
+      {
+        "mode": "force_open",
+        "removed_controls": []
+      },
+      {
+        "mode": "force_open",
+        "removed_controls": []
+      },
+      {
+        "mode": "force_open",
+        "removed_controls": []
+      },
+      {
+        "mode": "force_closed",
+        "removed_controls": []
+      },
+      {
+        "mode": "force_closed",
+        "removed_controls": []
+      },
+      {
+        "mode": "force_closed",
+        "removed_controls": []
+      },
+      {
+        "mode": "force_closed",
+        "removed_controls": []
+      },
+      {
+        "mode": "force_closed",
+        "removed_controls": []
+      },
+      {
+        "mode": "force_closed",
+        "removed_controls": []
+      },
+      {
+        "mode": "force_closed",
+        "removed_controls": []
+      },
+      {
+        "mode": "force_closed",
+        "removed_controls": []
+      }
+    ],
+    "Valve V47": [
+      {
+        "mode": "force_open",
+        "removed_controls": []
+      },
+      {
+        "mode": "force_open",
+        "removed_controls": []
+      },
+      {
+        "mode": "force_open",
+        "removed_controls": []
+      },
+      {
+        "mode": "force_open",
+        "removed_controls": []
+      },
+      {
+        "mode": "force_open",
+        "removed_controls": []
+      },
+      {
+        "mode": "force_open",
+        "removed_controls": []
+      },
+      {
+        "mode": "force_open",
+        "removed_controls": []
+      },
+      {
+        "mode": "force_open",
+        "removed_controls": []
+      },
+      {
+        "mode": "force_closed",
+        "removed_controls": []
+      },
+      {
+        "mode": "force_closed",
+        "removed_controls": []
+      },
+      {
+        "mode": "force_closed",
+        "removed_controls": []
+      },
+      {
+        "mode": "force_closed",
+        "removed_controls": []
+      },
+      {
+        "mode": "force_closed",
+        "removed_controls": []
+      },
+      {
+        "mode": "force_closed",
+        "removed_controls": []
+      },
+      {
+        "mode": "force_closed",
+        "removed_controls": []
+      },
+      {
+        "mode": "force_closed",
+        "removed_controls": []
+      }
+    ],
+    "Valve v1": [
+      {
+        "mode": "force_open",
+        "removed_controls": []
+      },
+      {
+        "mode": "force_open",
+        "removed_controls": []
+      },
+      {
+        "mode": "force_open",
+        "removed_controls": []
+      },
+      {
+        "mode": "force_open",
+        "removed_controls": []
+      },
+      {
+        "mode": "force_open",
+        "removed_controls": []
+      },
+      {
+        "mode": "force_open",
+        "removed_controls": []
+      },
+      {
+        "mode": "force_open",
+        "removed_controls": []
+      },
+      {
+        "mode": "force_open",
+        "removed_controls": []
+      },
+      {
+        "mode": "force_closed",
+        "removed_controls": []
+      },
+      {
+        "mode": "force_closed",
+        "removed_controls": []
+      },
+      {
+        "mode": "force_closed",
+        "removed_controls": []
+      },
+      {
+        "mode": "force_closed",
+        "removed_controls": []
+      },
+      {
+        "mode": "force_closed",
+        "removed_controls": []
+      },
+      {
+        "mode": "force_closed",
+        "removed_controls": []
+      },
+      {
+        "mode": "force_closed",
+        "removed_controls": []
+      },
+      {
+        "mode": "force_closed",
+        "removed_controls": []
+      }
+    ]
+  },
+  "ctown_sha256": "9198b0bb43f551b29bfb550e206ff95f1df220118fc0068c7f130cec78d58d9e"
+}
