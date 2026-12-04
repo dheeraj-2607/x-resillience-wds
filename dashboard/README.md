@@ -1,75 +1,49 @@
-# X-Resilience-WDS Operational Anomaly Dashboard
+# X-Resilience-WDS research dashboard
 
-The `dashboard/app.py` Streamlit application provides an interactive research and operational interface for inspecting spatio-temporal GNN anomaly detection results on the C-Town Water Distribution System (BATADAL benchmark).
+The Streamlit dashboard presents saved BATADAL/C-Town inference and benchmark artifacts,
+plus a separately labeled in-memory what-if demonstration. It is a research interface,
+not a live monitoring service or field-validated operational alert system.
 
----
+## Launch
 
-## Quick Start
+From the repository root on Windows:
 
-Launch the Streamlit dashboard using the virtual environment Python executable:
-
-```bash
-.venv\Scripts\python.exe -m streamlit run dashboard/app.py
+```powershell
+.\.venv\Scripts\python.exe -m streamlit run dashboard\app.py --server.port 8501
 ```
 
-Or directly via streamlit if PATH is configured:
+## Views
 
-```bash
-streamlit run dashboard/app.py
-```
+1. **Executive Overview** — saved test-inference counts, calibrated threshold, and the
+   five-seed labeled validation metrics.
+2. **Anomaly Timeline** — test-set anomaly scores and threshold; displayed scores are
+   explicitly distinguished from the raw statistical score.
+3. **Episode Explorer & Severity** — saved contiguous episodes with derived severity and
+   residual-based CPIS estimates.
+4. **Sensor Attribution & PU3 Warning** — saved sensor attribution, including limitations
+   around inactive actuator channels.
+5. **Topology & Region Mapping** — network-associated sensors and zones; a mapping is not
+   proof of physical cause.
+6. **Ground-Truth Validation** — the labeled Dataset04 detection benchmark, kept separate
+   from unlabeled test inference and root-cause rankings.
+7. **R4–R6 Research Results** — saved fair-localization reports, paired bootstrap results,
+   independent seen/unseen Method E metrics, CPIS replay results, recovery comparisons,
+   and explanation-quality metrics. Detector-time rankings are loaded from saved
+   inference records; target labels appear only in a clearly separated post-hoc scoring
+   expander.
+8. **Live Demonstration / What-If Simulation** — an explicitly synthetic, in-memory
+   presentation demo. User-selected simulated changes are not ground-truth attack labels
+   from the evaluation data and do not modify saved artifacts.
 
----
+## Data and interpretation
 
-## Data Sources
+The main views load corrected inference files under `results/test_inference/corrected/`,
+the calibrated threshold from `test_inference_report.json`, and five-seed metrics from
+`results/multiseed_detection_report.json`. The R4–R6 view reads the current reports under
+`results/`; see `results/STAGE2_RESULTS.md` for exact sources and measured findings.
 
-The dashboard loads pre-computed, verified test inference artifacts from the repository:
-
-- `results/test_inference/corrected/test_anomaly_scores.csv`: Per-window anomaly scores, flags, and top sensor drivers across $2,066$ evaluated test windows.
-- `results/test_inference/corrected/test_anomaly_episodes.csv`: $17$ contiguous anomaly episodes with timestamps, durations, peak/mean scores, and severity metrics.
-- `results/test_inference/corrected/test_sensor_attribution.csv`: Per-timestep residual scores and sensor-to-topology mappings.
-- `results/final_results_summary.json`: Ground-truth Dataset04 validation metrics.
-- `data/processed/component_sensor_map.json`: EPANET node/link component mapping for C-Town topology.
-
-In the synthetic demonstration, zone localization ranks C-Town DMAs using sensor SHAP/LIME attribution pooled into topology-aware zone vectors. Link sensors are fractionally assigned to the DMAs at their endpoints. These are project-generated attribution embeddings, not pretrained LightEdge-IDS embeddings or calibrated probabilities; the repository contains no LightEdge-IDS embedding model or zone-level attack labels.
-
----
-
-## Ground-Truth Validation vs. Unlabeled Test Data Distinction
-
-To maintain complete scientific integrity, the dashboard strictly distinguishes between:
-
-1. **Dataset04 Ground-Truth Validation**: Labeled benchmark performance metrics (Precision = $0.5635$, Recall = $0.7900$, F1 = $0.6578$, ROC-AUC = $0.9685$, PR-AUC = $0.6769$). Supervised metrics were computed **only** on Dataset04.
-2. **Unlabeled Test Set Evaluation**: Inferred on `BATADAL_test_dataset.csv` ($2,089$ raw timesteps, $2,066$ evaluated $H=12$ forecasting windows, $156$ anomalous windows across $17$ contiguous episodes). Zero test set labels were accessed or inferred.
-
----
-
-## Dual Score & Severity Definitions
-
-### 1. Anomaly Scores
-- **Raw Statistical Anomaly Score**: Sum of normalized forecasting residuals across $H=12$ steps and $43$ sensors.
-- **Log-Scaled Display Score**: $\text{UI\_Log\_Score} = \log_{10}(1 + \text{Raw Anomaly Score})$. Recommended for UI display due to pump PU3 score amplification.
-
-### 2. Operational Severity Metrics
-- **Raw Statistical Severity**:
-  $$\text{Severity}_{\text{Raw}} = \text{Mean Score} \times \sqrt{\text{Duration (hours)}} \times \left(1 + \frac{\text{Peak Score}}{\tau}\right)$$
-- **Operational Display Severity (Log-Scaled Bounded)**:
-  $$\text{Severity}_{\text{Log}} = \log_{10}(1 + \text{Mean Score}) \times \sqrt{\text{Duration (hours)}} \times \left(1 + \log_{10}\left(1 + \frac{\text{Peak Score}}{\tau}\right)\right)$$
-
-The dashboard uses **Operational Display Severity** for ranking episodes by default to prevent single pump state transitions from dominating UI rankings.
-
----
-
-## Instrument-Calibrated Variance Floors
-
-Calibration residual variances are bounded below by sensor-class instrument precision, transformed into the fitted scaler's feature space.
-
-The flow floor prevents inactive pump `PU3` from producing unbounded normalized residuals when its operational state changes. Held-out inference recalibrates its threshold from the same floored Dataset03 scores.
-
----
-
-## Scientific Terminology Policy
-
-The dashboard strictly enforces non-alarmist terminology:
-
-- **FORBIDDEN TERMS**: "Confirmed Cyberattack", "Confirmed Attack", "Attacker Identified", "Malicious Intrusion Confirmed", "Attack Mechanism Confirmed".
-- **REQUIRED OPERATIONAL TERMS**: "Statistical Anomaly Detected", "Operational State Transition", "Affected Sensor Group", "Topology-Associated Region", "Persistent Anomaly", "Forecasting Deviation".
+If the threshold or required test artifacts are unavailable, the dashboard displays an
+error instead of substituting a hard-coded threshold or fabricated episode values. A
+missing optional benchmark report is reported as unavailable. All physical impact and
+recovery results are WNTR simulations. CPIS is a prioritization score, and model
+attribution/localization is not causal or malicious-intent confirmation.

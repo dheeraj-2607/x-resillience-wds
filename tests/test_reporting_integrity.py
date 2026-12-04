@@ -68,3 +68,31 @@ def test_release_readme_metrics_match_result_artifacts():
     )
     assert case["detection"]["mean_recall"] > 0.0
     assert case["recovery"]["status"] != "NOT_DETECTED"
+
+
+def test_stage2_report_and_figures_match_current_artifacts():
+    results = ROOT_DIR / "results"
+    report_text = (results / "STAGE2_RESULTS.md").read_text(encoding="utf-8")
+    cpis = json.loads((results / "cpis_simulation_report.json").read_text(encoding="utf-8"))
+    recovery = json.loads((results / "recovery_benchmark_report.json").read_text(encoding="utf-8"))
+    generalization = json.loads(
+        (results / "method_e_generalization" / "final_summary.json").read_text(encoding="utf-8")
+    )
+
+    assert f"{recovery['summary']['mean_optimizer_unmet_demand_reduction_pct']:.3f}%" in report_text
+    assert f"{recovery['summary']['mean_optimizer_pressure_violation_hours_reduction_pct']:.3f}%" in report_text
+    assert f"{cpis['weight_sensitivity']['kendall_tau_vs_default_mean']:.4f}" in report_text
+    assert generalization["preregistered_success_criterion"] in report_text
+    assert ("MET." if generalization["success_criterion_met"] else "NOT MET.") in report_text
+
+    figure_dir = results / "final_figures"
+    expected_figures = (
+        "F4_r4_localization",
+        "F5_method_e_generalization",
+        "F6_r5_cpis",
+        "F7_r6_recovery",
+        "F8_explanation_quality",
+    )
+    for stem in expected_figures:
+        assert (figure_dir / f"{stem}.png").is_file()
+        assert (figure_dir / f"{stem}.pdf").is_file()

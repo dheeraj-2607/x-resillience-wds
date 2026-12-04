@@ -89,17 +89,19 @@ def test_config_keeps_batadal_training_validation_and_test_files_separate():
     }
 
 
-def test_localization_accuracy_report_is_available_to_validation_dashboard():
-    report_path = ROOT_DIR / "results" / "localization_benchmark_report.json"
+def test_corrected_localization_report_is_available_to_dashboard():
+    report_path = ROOT_DIR / "results" / "fair_localization_report.json"
     report = json.loads(report_path.read_text(encoding="utf-8"))
-    proposed = report["metrics"]["proposed_shap_reversed_flow_ppr"]
+    oracle = report["timing"]["oracle"]
+    proposed = oracle["methods"]["E_hydraulic_signature"]
     app_source = (ROOT_DIR / "dashboard" / "app.py").read_text(encoding="utf-8")
 
-    assert proposed["attacks"] == 14
-    assert 0.0 <= proposed["top1_component_accuracy_pct"] <= 100.0
-    assert 0.0 <= proposed["top3_component_accuracy_pct"] <= 100.0
-    assert "Dataset04 Component Localization (7 Attacks)" in app_source
-    assert "Combined 14-Attack Component Localization" in app_source
+    assert oracle["attack_runs"] == 70
+    assert 0.0 <= proposed["top1"]["mean"] <= 100.0
+    assert 0.0 <= proposed["top3"]["mean"] <= 100.0
+    assert "fair_localization_report.json" in app_source
+    assert "localization_benchmark_report.json" not in app_source
+    assert "E2_signature_own_masked" in app_source
 
 
 def test_dashboard_uses_multiseed_training_metrics_and_formats_validation_values():
@@ -129,11 +131,15 @@ def test_dashboard_uses_multiseed_training_metrics_and_formats_validation_values
 
 
 def test_dashboard_handles_missing_or_malformed_multiseed_metrics(tmp_path):
-    from dashboard.app import _load_training_metrics_report
+    from dashboard.app import _load_training_metrics_report, _load_operational_threshold, _load_optional_json_report
 
     missing = _load_training_metrics_report(tmp_path / "missing.json")
     assert missing["available"] is False
     assert "not found" in missing["error"]
+
+    threshold, error = _load_operational_threshold(tmp_path / "missing_threshold.json")
+    assert threshold is None
+    assert "not found" in error
 
     malformed_path = tmp_path / "malformed.json"
     malformed_path.write_text('{"seeds": [42], "runs": []}', encoding="utf-8")
@@ -146,6 +152,13 @@ def test_dashboard_handles_missing_or_malformed_multiseed_metrics(tmp_path):
     invalid_json = _load_training_metrics_report(invalid_json_path)
     assert invalid_json["available"] is False
     assert "Could not read" in invalid_json["error"]
+
+    invalid_report, report_error = _load_optional_json_report(
+        malformed_path,
+        ("simulation", "table_r5"),
+    )
+    assert invalid_report is None
+    assert "missing required fields" in report_error
 
 
 class TestDashboardDataIntegrity:

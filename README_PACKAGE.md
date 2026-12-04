@@ -1,34 +1,59 @@
-# X-Resilience-WDS evaluation package (review of 19 Oct 2026)
+# X-Resilience-WDS research package
 
-Copy the contents of this folder into the root of the repository
-(github.com/dheeraj-2607/x-resillience-wds). It adds files and replaces one data file:
+This repository is a simulation-based research framework for normal-only anomaly
+detection, sensor attribution, hydraulic root-cause localization, impact prioritization,
+and recovery comparisons on BATADAL/C-Town data. It is not a field-validated operational
+monitoring or response product.
 
-| Path | What it is |
-|---|---|
-| src/evaluation/labels.py | ground-truth labels, official test labels, sensor -> component mapping |
-| src/evaluation/shapley.py | permutation Shapley (same estimator as shap.PermutationExplainer), 50 permutations by default |
-| src/evaluation/data_prep.py | builds all splits in one place; fixes the dataset03 precision mismatch |
-| src/evaluation/detection_eval.py | model-agnostic detection scoring, multi-seed table |
-| src/evaluation/fair_localization.py | fair localization benchmark (4 methods, same candidates, same evidence, top-1/top-3, lenient, random) |
-| scratch/run_detection_multiseed.py | trains 5 seeds x {C-Town, identity}, saves checkpoints, writes tables |
-| scratch/run_fair_localization.py | runs the fair benchmark on the saved checkpoints |
-| tests/test_evaluation_package.py | 8 correctness tests |
-| data/ground_truth_attacks.csv | attack 12 end corrected to 2017-02-28 08:00 (matches official labels) |
-| reference/ | NumPy re-implementation used in the review + its result files, for comparison only |
+## Current verified artifacts
 
-Requirements: the existing requirements.txt. Data: data/raw/ must contain
-BATADAL_dataset03.csv, BATADAL_dataset04.csv, CTOWN.INP and the LABELLED test file
-BATADAL_test_dataset.csv (has an ATTACK_FLAG column;
-SHA-256 8a786183003ed3fe0fcec287ab4c585c5ec9c32adadc79586720070583c2e59c).
+- Five-seed C-Town and Identity detection results: `results/multiseed_detection_report.json`
+  and `results/multiseed_detection_table.csv`.
+- Corrected fair localization and paired attack bootstrap:
+  `results/fair_localization_report.json`, `results/fair_localization_records.json`, and
+  `results/fair_localization_bootstrap.csv`. Method E inference does not use attack labels,
+  concealed-sensor identities, or target-aware sensor masks.
+- Independent seen/unseen Method E evaluation:
+  `results/method_e_generalization/final_summary.json`,
+  `results/method_e_generalization/localization_evaluation.csv`, and
+  `results/method_e_generalization/bootstrap_report.json`. The preregistered unseen
+  detector-timed Top-3 criterion was not met.
+- Concealment-aware CPIS replays: `results/cpis_simulation_report.json`,
+  `results/cpis_simulation_table.csv`, `results/cpis_concealment_control_mapping.csv`, and
+  `results/cpis_pda_timeseries.csv`.
+- Detection-timed recovery and explanation quality:
+  `results/recovery_benchmark_report.json` and
+  `results/explanation_quality_report.json`.
+- Artifact-generated Stage 2 report and figures:
+  `results/STAGE2_RESULTS.md` and `results/final_figures/`.
 
-Run, from the repository root:
-    python -m pytest tests/test_evaluation_package.py -q
-    python scratch/run_detection_multiseed.py
-    python scratch/run_fair_localization.py
+The Stage 2 report and figure captions state the data provenance, timing conventions,
+uncertainty definitions, paired-simulation assumptions, and limitations. Historical
+reports and figures remain identified as such and are not substituted for current outputs.
 
-Expected ranges (from the review's NumPy replication; PyTorch numbers will differ
-slightly, compare as ranges):
-  Detection, C-Town graph, harmonised precision: Dataset04 F1 ~0.46, ROC-AUC ~0.79;
-  test set F1 ~0.30, ROC-AUC ~0.73.
-  Localization (oracle timing): all four methods top-1 ~21%, top-3 ~30-36%; random 4.5% / 13.6%.
-If your numbers fall far outside these ranges, stop and investigate before writing.
+## Reproduce and validate
+
+Use the project environment from the repository root on Windows:
+
+```powershell
+.\.venv\Scripts\python.exe scratch\run_fair_localization.py
+.\.venv\Scripts\python.exe -m src.impact.cpis
+.\.venv\Scripts\python.exe -m src.recovery.optimizer
+.\.venv\Scripts\python.exe -m src.explainability.evaluate_explanations
+.\.venv\Scripts\python.exe scratch\generate_stage2_artifacts.py
+.\.venv\Scripts\python.exe -m pytest tests\ -v
+```
+
+The independent Method E scenario generation/training workflow is documented in
+`results/README.md` and `results/method_e_generalization/final_research_summary.md`.
+Existing verified detector checkpoints may be reused when the saved experiment
+configuration and hashes match; retraining is not needed to render summaries or figures.
+
+## Interpretation limits
+
+All reported hydraulic outcomes are WNTR simulations. CPIS is a dimensionless
+prioritization score, not an attack probability. Oracle localization uses labeled
+intervals only as a separate evaluation upper bound. Scenario bootstrap resampling uses
+scenario IDs, and attack bootstrap resampling uses attack IDs; model seeds are not treated
+as independent incidents. No result establishes field accuracy, confirmed malicious
+attribution, or validated operational recovery.

@@ -576,7 +576,12 @@ def run_dynamic_recovery_benchmark(
 ) -> dict[str, Any]:
     """Compare optimized actions and mandatory baselines from each attack's detected state."""
     from src.evaluation.labels import sensor_component
-    from src.impact.cpis import _apply_observed_actuator_replay, _prepare_attack_network
+    from src.impact.cpis import (
+        _apply_observed_actuator_replay,
+        _apply_spoofed_plc_replay,
+        _is_sensor_driven_plc_attack,
+        _prepare_attack_network,
+    )
     from src.network.ctown_loader import load_ctown_network
     from src.network.graph_builder import build_network_graph
     from src.network.zoning import assign_zones
@@ -594,7 +599,8 @@ def run_dynamic_recovery_benchmark(
     data_frames = {}
     for name, path in data_files.items():
         frame = pd.read_csv(path)
-        frame["DATETIME"] = pd.to_datetime(frame["DATETIME"], dayfirst=True)
+        frame.columns = frame.columns.astype(str).str.strip()
+        frame["DATETIME"] = pd.to_datetime(frame["DATETIME"], format="%d/%m/%y %H")
         data_frames[name] = frame
 
     metadata = load_ctown_network(root / "data" / "raw" / "CTOWN.INP")
@@ -630,14 +636,23 @@ def run_dynamic_recovery_benchmark(
         detection_time = start_time + pd.to_timedelta(delay_hours, unit="h")
         elapsed_seconds = max(0.0, (detection_time - start_time).total_seconds())
         frame = data_frames[dataset_name]
-        baseline_start, _, _ = _prepare_attack_network(
+        baseline_start, _, _, baseline_initial_state = _prepare_attack_network(
             root / "data" / "raw" / "CTOWN.INP", attack, frame, start_time, end_time,
             replay_actuators=False, timestep_minutes=int(configured["hydraulic_timestep_minutes"]),
         )
-        incident_start, _, replayed_sensors = _prepare_attack_network(
+        incident_start, _, incident_replay_info, incident_initial_state = _prepare_attack_network(
             root / "data" / "raw" / "CTOWN.INP", attack, frame, start_time, end_time,
             replay_actuators=True, timestep_minutes=int(configured["hydraulic_timestep_minutes"]),
         )
+        if baseline_initial_state != incident_initial_state:
+            raise RuntimeError(f"Attack {attack.attack_id} recovery runs have different initial states.")
+        if incident_replay_info.get("concealment_plc_replay"):
+            replayed_sensors = sorted({
+                decision["sensor"]
+                for decision in incident_replay_info["concealment_plc_replay"]["actuator_decisions"]
+            })
+        else:
+            replayed_sensors = incident_replay_info["actuator_status_sensors_replayed"]
 
         if elapsed_seconds > 0:
             pre_config = {**configured, "simulation_duration_hours": max(1, int(math.ceil(delay_hours)))}
@@ -652,7 +667,7 @@ def run_dynamic_recovery_benchmark(
             incident_state = copy.deepcopy(incident_start)
 
         for control_name in list(incident_state.control_name_list):
-            if control_name.startswith("attack_replay_"):
+            if control_name.startswith(("attack_replay_", "spoofed_plc_")):
                 incident_state.remove_control(control_name)
         remaining_hours = max(1, int(math.ceil((end_time - detection_time).total_seconds() / 3600.0)))
         sim_config = {
@@ -665,9 +680,30 @@ def run_dynamic_recovery_benchmark(
         }
         _configure_network_time(baseline_state, detection_time, remaining_hours, 15)
         _configure_network_time(incident_state, detection_time, remaining_hours, 15)
-        replayed_after_detection = _apply_observed_actuator_replay(
-            incident_state, attack, frame, detection_time, end_time
-        )
+        if _is_sensor_driven_plc_attack(attack):
+            original_controls = wntr.network.WaterNetworkModel(
+                str(root / "data" / "raw" / "CTOWN.INP")
+            )
+            post_detection_replay = _apply_spoofed_plc_replay(
+                incident_state,
+                attack,
+                frame,
+                detection_time,
+                end_time,
+                control_source_network=original_controls,
+            )
+            replayed_after_detection = post_detection_replay["actuator_ids_replayed"]
+            post_detection_mechanism = "spoofed_sensor_drives_original_plc_rules"
+        else:
+            replayed_after_detection = _apply_observed_actuator_replay(
+                incident_state, attack, frame, detection_time, end_time
+            )
+            post_detection_replay = None
+            post_detection_mechanism = (
+                "observed_actuator_status_replay"
+                if replayed_after_detection
+                else "no_post_detection_actuator_status_trace"
+            )
         anchor_link = _attack_anchor_link(incident_state, attack)
         if anchor_link is None:
             rows.append({**base_row, "status": "NO_CONTROLLABLE_LINK", "detection_seed": detection_seed,
@@ -752,7 +788,10 @@ def run_dynamic_recovery_benchmark(
             "detection_delay_hours": delay_hours,
             "detection_timestamp": detection_time.isoformat(),
             "simulation_horizon_after_detection_hours": remaining_hours,
+            "simulation_mechanism": incident_replay_info["simulation_mechanism"],
+            "post_detection_simulation_mechanism": post_detection_mechanism,
             "actuator_sensors_replayed": sorted(set(replayed_sensors + replayed_after_detection)),
+            "post_detection_plc_replay": post_detection_replay,
             "shap_top5_sensors": top_shap_sensors,
             "naive_isolation_sensor": top_shap_sensor or None,
             "naive_isolated_link": naive_link,

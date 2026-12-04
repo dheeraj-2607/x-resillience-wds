@@ -30,12 +30,11 @@ import src.root_cause.assessment as root_cause_assessment_module
 ROOT_DIR = Path(__file__).resolve().parents[1]
 CORRECTED_DIR = ROOT_DIR / "results" / "test_inference" / "corrected"
 PROCESSED_DIR = ROOT_DIR / "data" / "processed"
-SUMMARY_FILE = ROOT_DIR / "results" / "final_results_summary.json"
 TRAINING_METRICS_FILE = ROOT_DIR / "results" / "multiseed_detection_report.json"
 CONFIG_FILE = ROOT_DIR / "configs" / "config.yaml"
 
 st.set_page_config(
-    page_title="X-Resilience-WDS Operational Dashboard",
+    page_title="X-Resilience-WDS Research Dashboard",
     layout="wide",
     initial_sidebar_state="expanded",
 )
@@ -48,11 +47,30 @@ TERMINOLOGY_POLICY_NOTICE = (
 )
 
 _threshold_report = CORRECTED_DIR / "test_inference_report.json"
-THRESHOLD_TAU = (
-    float(json.loads(_threshold_report.read_text(encoding="utf-8"))["operational_threshold"])
-    if _threshold_report.exists()
-    else 3.013382
-)
+
+
+def _load_operational_threshold(path: Path = _threshold_report) -> tuple[float | None, str | None]:
+    path = Path(path)
+    if not path.is_file():
+        return None, f"Calibrated threshold report not found: {path}"
+    try:
+        report = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+        return None, f"Could not read calibrated threshold report {path}: {exc}"
+    if not isinstance(report, dict):
+        return None, "Calibrated threshold report must be a JSON object."
+    value = report.get("operational_threshold")
+    if (
+        isinstance(value, bool)
+        or not isinstance(value, (int, float))
+        or not np.isfinite(float(value))
+        or float(value) <= 0.0
+    ):
+        return None, "Calibrated threshold report has an invalid operational_threshold."
+    return float(value), None
+
+
+THRESHOLD_TAU, THRESHOLD_TAU_ERROR = _load_operational_threshold()
 
 
 def _get_root_cause_assessor():
@@ -69,6 +87,23 @@ def _format_validation_metric(value: float | None) -> str:
     if value is None or not np.isfinite(float(value)):
         return "N/A"
     return f"{float(value):.4f}"
+
+
+def _format_mean_std(metric: dict) -> str:
+    if not isinstance(metric, dict):
+        return "N/A"
+    mean = metric.get("mean")
+    std = metric.get("std")
+    if (
+        isinstance(mean, bool)
+        or isinstance(std, bool)
+        or not isinstance(mean, (int, float))
+        or not isinstance(std, (int, float))
+        or not np.isfinite(float(mean))
+        or not np.isfinite(float(std))
+    ):
+        return "N/A"
+    return f"{float(mean):.1f} ± {float(std):.1f}%"
 
 
 def _calculate_validation_accuracy(metrics: dict) -> float | None:
@@ -206,9 +241,43 @@ def _load_training_metrics_report(report_path: Path = TRAINING_METRICS_FILE) -> 
     return primary
 
 
+def _load_optional_json_report(
+    report_path: Path,
+    required_keys: tuple[str, ...],
+) -> tuple[dict | None, str | None]:
+    report_path = Path(report_path)
+    if not report_path.is_file():
+        return None, f"Result report not found: {report_path}"
+    try:
+        report = json.loads(report_path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+        return None, f"Could not read result report {report_path}: {exc}"
+    if not isinstance(report, dict):
+        return None, f"Result report must be a JSON object: {report_path}"
+    missing = [key for key in required_keys if key not in report]
+    if missing:
+        return None, f"Result report {report_path} is missing required fields: {', '.join(missing)}."
+    return report, None
+
+
+def _load_json_records(report_path: Path) -> tuple[list[dict] | None, str | None]:
+    report_path = Path(report_path)
+    if not report_path.is_file():
+        return None, f"Result records not found: {report_path}"
+    try:
+        records = json.loads(report_path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+        return None, f"Could not read result records {report_path}: {exc}"
+    if not isinstance(records, list) or any(not isinstance(record, dict) for record in records):
+        return None, f"Result records must be a JSON array of objects: {report_path}"
+    return records, None
+
+
 @st.cache_data
 def load_dashboard_data() -> Tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, dict, dict]:
     """Load all corrected test inference and validation artifacts cleanly."""
+    if THRESHOLD_TAU is None:
+        raise ValueError(THRESHOLD_TAU_ERROR or "Calibrated threshold is unavailable.")
     scores_path = CORRECTED_DIR / "test_anomaly_scores.csv"
     episodes_path = CORRECTED_DIR / "test_anomaly_episodes.csv"
     attribution_path = CORRECTED_DIR / "test_sensor_attribution.csv"
@@ -221,9 +290,6 @@ def load_dashboard_data() -> Tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, dic
 
     # Load summary metrics
     summary_data = {}
-    if SUMMARY_FILE.exists():
-        with open(SUMMARY_FILE, "r") as f:
-            summary_data = json.load(f)
     summary_data["training_validation_metrics"] = _load_training_metrics_report()
 
     # Load component map
@@ -245,13 +311,6 @@ def load_dashboard_data() -> Tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, dic
     }
     df_episodes = df_episodes.rename(columns=col_map)
 
-    # Restrict to the 17 authoritative contiguous episodes documented in corrected test inference
-    target_episodes_count = summary_data.get("unsupervised_test_set_observations", {}).get("contiguous_episodes_count", 17)
-    if "severity_rank" in df_episodes.columns:
-        df_episodes = df_episodes[df_episodes["severity_rank"] <= target_episodes_count].copy()
-    else:
-        df_episodes = df_episodes.iloc[:target_episodes_count].copy()
-
     df_episodes["start_time"] = pd.to_datetime(df_episodes["start_time"])
     df_episodes["end_time"] = pd.to_datetime(df_episodes["end_time"])
 
@@ -269,6 +328,7 @@ def load_dashboard_data() -> Tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, dic
             else:
                 return "Isolated"
         df_episodes["persistence_classification"] = df_episodes.apply(classify_ep, axis=1)
+    summary_data["operational_threshold"] = THRESHOLD_TAU
 
     # Compute both severities
     df_episodes["raw_severity"] = (
@@ -327,16 +387,17 @@ def load_dashboard_data() -> Tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, dic
 
 
 def main():
-    st.title("X-Resilience-WDS: SpatioTemporalGNN Anomaly Dashboard")
+    st.title("X-Resilience-WDS: SpatioTemporalGNN Research Dashboard")
     st.caption(TERMINOLOGY_POLICY_NOTICE)
 
     try:
         df_scores, df_episodes, df_attribution, summary_data, component_map = load_dashboard_data()
     except Exception as e:
         st.error(f"Failed to load dataset artifacts: {e}")
-        st.info("Ensure test inference results exist under `results/test_inference/corrected/`.")
+        st.info("Check the corrected test-inference files and calibrated threshold under `results/test_inference/corrected/`.")
         return
 
+    threshold_tau = float(summary_data["operational_threshold"])
     # Sidebar Navigation & Filters
     st.sidebar.header("Dashboard Controls")
     display_mode = st.sidebar.radio(
@@ -359,7 +420,7 @@ def main():
     ].sort_values(by="cpis_score", ascending=False)
 
     # Tabs Layout
-    tab_overview, tab_timeline, tab_episodes, tab_attribution, tab_topology, tab_val, tab_case, tab_demo = st.tabs(
+    tab_overview, tab_timeline, tab_episodes, tab_attribution, tab_topology, tab_val, tab_research, tab_demo = st.tabs(
         [
             "Executive Overview",
             "Anomaly Timeline",
@@ -367,7 +428,7 @@ def main():
             "Sensor Attribution & PU3 Warning",
             "Topology & Region Mapping",
             "Ground-Truth Validation",
-            "Stage 2 Case Study",
+            "R4–R6 Research Results",
             "Live Demonstration / What-If Simulation",
         ]
     )
@@ -379,7 +440,7 @@ def main():
         col1, col2, col3, col4 = st.columns(4)
         col1.metric("Detector Model", "H=12 SpatioTemporalGNN")
         col2.metric("Evaluated Sensors", "43 WDS Sensors")
-        col3.metric("Normal Threshold (τ99.8)", f"{THRESHOLD_TAU:.6f}")
+        col3.metric("Normal Threshold (τ99.8)", f"{threshold_tau:.6f}")
         col4.metric("Test Time Windows", f"{len(df_scores):,} H12 Windows")
 
         col5, col6, col7, col8 = st.columns(4)
@@ -395,7 +456,7 @@ def main():
             "**Data Isolation Status**: Model inference uses sensor values without labels. "
             "`BATADAL_test_dataset.csv` has no ATT_FLAG column; attack intervals are consulted "
             "only by offline scoring, not by inference. Threshold "
-            f"τ={THRESHOLD_TAU:.6f} calibrated on floored Dataset03 normal scores."
+            f"τ={threshold_tau:.6f} calibrated on floored Dataset03 normal scores."
         )
 
         st.subheader("Dataset04 Five-Seed Validation Metrics (C-Town adjacency)")
@@ -439,7 +500,7 @@ def main():
 
         use_log = "Log10" in display_mode
         y_col = "ui_log_score" if use_log else "anomaly_score"
-        thresh_val = np.log10(1.0 + THRESHOLD_TAU) if use_log else THRESHOLD_TAU
+        thresh_val = np.log10(1.0 + threshold_tau) if use_log else threshold_tau
         y_title = "Log10(1 + Anomaly Score)" if use_log else "Raw Statistical Anomaly Score"
 
         fig = px.line(
@@ -454,7 +515,7 @@ def main():
             y=thresh_val,
             line_dash="dash",
             line_color="red",
-            annotation_text=f"Operational Threshold τ = {THRESHOLD_TAU:.4f}",
+            annotation_text=f"Operational Threshold τ = {threshold_tau:.4f}",
             annotation_position="top left",
         )
 
@@ -490,9 +551,9 @@ def main():
             "(bounded scale for operational UI ranking)."
         )
         st.markdown(
-            "**Cyber-Physical Impact Score (CPIS, 0-1)** is the configured weighted score of pressure impact, "
-            "flow impact, service disruption, and infrastructure criticality. Severity cutoffs are configurable; "
-            "asset criticality priors are provisional and CPIS is not a probability."
+            "**Episode-level CPIS-like score (0-1)** is derived from sensor residuals for dashboard triage. "
+            "It is not the WNTR physical CPIS reported in R5, is not a probability, and uses provisional "
+            "asset-criticality priors."
         )
 
         st.dataframe(
@@ -667,18 +728,6 @@ def main():
             "offline test scoring uses the available attack-interval fallback."
         )
 
-        localization_path = ROOT_DIR / "results" / "localization_benchmark_report.json"
-        localization_report = (
-            json.loads(localization_path.read_text(encoding="utf-8"))
-            if localization_path.is_file()
-            else {}
-        )
-        dataset04_localization = localization_report.get("by_dataset", {}).get("Dataset04", {})
-        method_labels = {
-            "baseline_a_raw_deviation": "Baseline A: Raw Sensor Deviation",
-            "baseline_b_top1_shap": "Baseline B: Top-1 SHAP Sensor",
-            "proposed_shap_reversed_flow_ppr": "Proposed: SHAP + Reversed-Flow PPR",
-        }
         validation_rows = [
             {
                 "Metric": "Accuracy",
@@ -716,219 +765,329 @@ def main():
                 "Description": "N/A when no labeled normal windows are available",
             },
         ]
-        for method, label in method_labels.items():
-            metrics = dataset04_localization.get(method)
-            if metrics is None:
-                continue
-            for metric_key, metric_label, description in (
-                (
-                    "top1_component_accuracy_pct",
-                    "Top-1 Component Accuracy",
-                    "Exact target component ranked first across the 7 Dataset04 attacks.",
-                ),
-                (
-                    "top3_component_accuracy_pct",
-                    "Top-3 Component Accuracy",
-                    "Exact target component appears in the top three across the 7 Dataset04 attacks.",
-                ),
-                (
-                    "dma_zone_accuracy_pct",
-                    "DMA Zone Accuracy",
-                    "Predicted DMA matches the target DMA across the 7 Dataset04 attacks.",
-                ),
-            ):
-                validation_rows.append(
-                    {
-                        "Metric": f"{label} — {metric_label}",
-                        "Score": f"{metrics[metric_key]:.1f}%",
-                        "Description": description,
-                    }
-                )
         val_df = pd.DataFrame(validation_rows)
         st.table(val_df)
+        st.caption(
+            "Ground truth is used only for this labeled Dataset04 detection validation. "
+            "Root-cause benchmark metrics and attack-interval matching are shown separately in the R4 results tab."
+        )
+
+    # TAB 7: RESEARCH RESULTS FROM REGENERATED ARTIFACTS
+    with tab_research:
+        localization_records, localization_records_error = _load_json_records(
+            ROOT_DIR / "results" / "fair_localization_records.json"
+        )
+        st.subheader("R4 — Root-cause localization")
+        st.caption(
+            "Detector-time rankings are produced from model-positive evidence before attack matching. "
+            "Oracle timing uses attack intervals only as an explicitly evaluation-only upper bound."
+        )
+        r4_path = ROOT_DIR / "results" / "fair_localization_report.json"
+        r4_report, r4_error = _load_optional_json_report(r4_path, ("timing",))
+        method_labels = {
+            "A_raw_residual": "A · Raw residual",
+            "B_shap_direct_no_graph": "B · SHAP",
+            "D_proposed_ppr_plus_shap": "D · PPR + SHAP",
+            "E_hydraulic_signature": "E · Hydraulic signature",
+            "E2_signature_own_masked": "E2 · Candidate-own masked",
+        }
+        if r4_error:
+            st.warning(r4_error)
+        else:
+            r4_rows = []
+            for timing in ("oracle", "detector"):
+                timing_report = r4_report["timing"].get(timing, {})
+                methods = timing_report.get("methods", {})
+                for method, label in method_labels.items():
+                    metrics = methods.get(method)
+                    if not isinstance(metrics, dict):
+                        continue
+                    r4_rows.append({
+                        "Timing": timing.title(),
+                        "Method": label,
+                        "Strict Top-1": _format_mean_std(metrics.get("top1", {})),
+                        "Strict Top-3": _format_mean_std(metrics.get("top3", {})),
+                        "Lenient Top-1": _format_mean_std(metrics.get("lenient_top1", {})),
+                        "Lenient Top-3": _format_mean_std(metrics.get("lenient_top3", {})),
+                        "Attack-seed runs": timing_report.get("attack_runs", "N/A"),
+                    })
+            if r4_rows:
+                st.dataframe(pd.DataFrame(r4_rows), use_container_width=True, hide_index=True)
+            else:
+                st.warning("Localization report has no recognized method metrics.")
+
+        bootstrap_path = ROOT_DIR / "results" / "fair_localization_bootstrap.csv"
+        if bootstrap_path.is_file():
+            try:
+                bootstrap_frame = pd.read_csv(bootstrap_path)
+                required = {
+                    "comparison", "timing", "metric", "point_difference_pct",
+                    "ci95_lower_pct", "ci95_upper_pct", "n_attacks", "n_resamples",
+                }
+                if not required.issubset(bootstrap_frame.columns):
+                    st.warning("Localization bootstrap table has an invalid schema.")
+                else:
+                    selected = bootstrap_frame[
+                        bootstrap_frame["comparison"].isin(["A_vs_B", "E_vs_B"])
+                    ]
+                    st.dataframe(
+                        selected[
+                            [
+                                "comparison", "timing", "metric", "point_difference_pct",
+                                "ci95_lower_pct", "ci95_upper_pct", "n_attacks",
+                                "n_resamples", "bootstrap_seed",
+                            ]
+                        ],
+                        use_container_width=True,
+                        hide_index=True,
+                    )
+            except (OSError, UnicodeDecodeError, pd.errors.ParserError) as exc:
+                st.warning(f"Could not read localization bootstrap table: {exc}")
 
         st.markdown("---")
-        if localization_path.is_file():
-            localization_metrics = localization_report.get("metrics", {})
-
-            st.subheader("Dataset04 Component Localization (7 Attacks)")
-            dataset04_rows = []
-            for method, label in method_labels.items():
-                metrics = dataset04_localization.get(method)
-                if metrics is None:
-                    continue
-                dataset04_rows.append(
-                    {
-                        "Method": label,
-                        "Top-1 Component Accuracy": f"{metrics['top1_component_accuracy_pct']:.1f}%",
-                        "Top-3 Component Accuracy": f"{metrics['top3_component_accuracy_pct']:.1f}%",
-                        "DMA Zone Accuracy": f"{metrics['dma_zone_accuracy_pct']:.1f}%",
-                        "Mean Hop Distance": f"{metrics['mean_topological_hop_distance']:.2f}",
-                        "Attacks": metrics["attacks"],
-                    }
-                )
-            st.dataframe(pd.DataFrame(dataset04_rows), use_container_width=True, hide_index=True)
-
-            st.subheader("Combined 14-Attack Component Localization")
-            localization_rows = []
-            for method, label in method_labels.items():
-                metrics = localization_metrics.get(method)
-                if metrics is None:
-                    continue
-                localization_rows.append(
-                    {
-                        "Method": label,
-                        "Top-1 Component Accuracy": f"{metrics['top1_component_accuracy_pct']:.1f}%",
-                        "Top-3 Component Accuracy": f"{metrics['top3_component_accuracy_pct']:.1f}%",
-                        "DMA Zone Accuracy": f"{metrics['dma_zone_accuracy_pct']:.1f}%",
-                        "Mean Hop Distance": f"{metrics['mean_topological_hop_distance']:.2f}",
-                        "Attacks": metrics["attacks"],
-                    }
-                )
-            st.dataframe(pd.DataFrame(localization_rows), use_container_width=True, hide_index=True)
-
-            proposed = localization_metrics.get("proposed_shap_reversed_flow_ppr", {})
-            baselines = [
-                localization_metrics.get("baseline_a_raw_deviation", {}),
-                localization_metrics.get("baseline_b_top1_shap", {}),
-            ]
-            exit_passed = bool(baselines) and all(
-                proposed.get("top1_component_accuracy_pct", 0)
-                > baseline.get("top1_component_accuracy_pct", float("inf"))
-                and proposed.get("top3_component_accuracy_pct", 0)
-                > baseline.get("top3_component_accuracy_pct", float("inf"))
-                for baseline in baselines
+        st.subheader("Independent Method E seen/unseen evaluation")
+        generalization_path = ROOT_DIR / "results" / "method_e_generalization" / "final_summary.json"
+        generalization, generalization_error = _load_optional_json_report(
+            generalization_path,
+            ("success_criterion_met", "primary_result", "preregistered_success_criterion"),
+        )
+        if generalization_error:
+            st.warning(generalization_error)
+        else:
+            primary = generalization["primary_result"]
+            primary_ci = primary.get("ci95", [])
+            ci_text = (
+                f"[{float(primary_ci[0]):.2f}, {float(primary_ci[1]):.2f}] pp"
+                if len(primary_ci) == 2
+                else "N/A"
             )
-            if exit_passed:
-                st.success("Phase 1 localization exit check: PASSED")
-            else:
-                st.warning(
-                    "Phase 1 localization exit check: NOT PASSED. Combined 14-attack accuracy must exceed both "
-                    "baselines on Top-1 and Top-3 component accuracy."
-                )
+            outcome = "MET" if generalization["success_criterion_met"] else "NOT MET"
+            st.metric(
+                "Preregistered criterion",
+                outcome,
+                delta=f"Top-3 difference {float(primary.get('point_difference_pct', 0.0)):.2f} pp; 95% CI {ci_text}",
+                delta_color="normal" if generalization["success_criterion_met"] else "off",
+            )
+            st.caption(generalization["preregistered_success_criterion"])
 
-            attack_type_rows = []
-            for method, label in method_labels.items():
-                method_metrics = localization_metrics.get(method, {})
-                for attack_type, metrics in method_metrics.get("by_attack_type", {}).items():
-                    attack_type_rows.append(
-                        {
-                            "Method": label,
-                            "Attack Type": attack_type,
-                            "Top-1 Accuracy": f"{metrics['top1_component_accuracy_pct']:.1f}%",
-                            "Top-3 Accuracy": f"{metrics['top3_component_accuracy_pct']:.1f}%",
-                            "Attacks": metrics["attacks"],
-                        }
-                    )
-            st.caption("Localization accuracy by attack mechanism")
-            st.dataframe(pd.DataFrame(attack_type_rows), use_container_width=True, hide_index=True)
+            generalization_table_path = (
+                ROOT_DIR / "results" / "method_e_generalization" / "localization_evaluation.csv"
+            )
+            if generalization_table_path.is_file():
+                try:
+                    generalization_frame = pd.read_csv(generalization_table_path)
+                    required = {"scenario_group", "timing", "method", "metric", "mean_pct", "n_scenarios"}
+                    if not required.issubset(generalization_frame.columns):
+                        st.warning("Seen/unseen localization table has an invalid schema.")
+                    else:
+                        selected = generalization_frame[
+                            generalization_frame["scenario_group"].isin(["seen", "unseen"])
+                            & generalization_frame["method"].isin(
+                                ["B_shap_direct_no_graph", "E_hydraulic_signature", "E2_signature_own_masked"]
+                            )
+                            & generalization_frame["metric"].isin(["top1", "top3", "lenient_top1", "lenient_top3"])
+                        ]
+                        st.dataframe(selected, use_container_width=True, hide_index=True)
+                except (OSError, UnicodeDecodeError, pd.errors.ParserError) as exc:
+                    st.warning(f"Could not read seen/unseen localization table: {exc}")
+
+        st.markdown("---")
+        st.subheader("R5 — Hydraulic impact and CPIS")
+        cpis_path = ROOT_DIR / "results" / "cpis_simulation_report.json"
+        cpis_report, cpis_error = _load_optional_json_report(
+            cpis_path,
+            ("simulation", "weight_sensitivity", "table_r5"),
+        )
+        if cpis_error:
+            st.warning(cpis_error)
         else:
-            st.info("Localization results are not available. Run `python -m src.root_cause.evaluate_localization` to generate them.")
-
-    # TAB 7: STAGE 2 SYNTHETIC CASE STUDY
-    with tab_case:
-        st.subheader("Synthetic Incident Walkthrough")
-        pipeline_report_path = ROOT_DIR / "results" / "synthetic_attacks" / "synthetic_attack_pipeline_report.json"
-        master_path = ROOT_DIR / "results" / "synthetic_attack_ground_truth.csv"
-        if not pipeline_report_path.is_file() or not master_path.is_file():
-            st.info("Stage 2 synthetic attack outputs are not available. Run `scripts/generate_synthetic_attacks.py` to create them.")
-        else:
-            pipeline_report = json.loads(pipeline_report_path.read_text(encoding="utf-8"))
-            synthetic_scenarios = pipeline_report.get("scenarios", [])
-            master_attacks = pd.read_csv(master_path)
-            if not synthetic_scenarios:
-                st.info("The Stage 2 pipeline report contains no scenarios.")
-            else:
-                recommended_id = pipeline_report.get("recommended_case_study")
-                scenarios_by_id = {scenario["scenario_id"]: scenario for scenario in synthetic_scenarios}
-                scenario_ids = list(scenarios_by_id)
-                default_index = scenario_ids.index(recommended_id) if recommended_id in scenarios_by_id else 0
-                selected_scenario_id = st.selectbox(
-                    "Synthetic incident",
-                    options=scenario_ids,
-                    index=default_index,
-                    format_func=lambda scenario_id: (
-                        f"{scenario_id} · {scenarios_by_id[scenario_id]['attack_type']} · "
-                        f"{scenarios_by_id[scenario_id]['target']}"
-                    ),
-                )
-                selected_case = scenarios_by_id[selected_scenario_id]
-                scenario_id = selected_case["scenario_id"]
-                attack_details = master_attacks[master_attacks["scenario_id"] == scenario_id]
-                attack_details = attack_details.iloc[0].to_dict() if not attack_details.empty else {}
-
-                st.markdown("### Alert Raised")
-                detection = selected_case["detection"]
-                alert_cols = st.columns(4)
-                alert_cols[0].metric("Mean F1", f"{detection['mean_f1']:.3f}")
-                alert_cols[1].metric("Mean precision", f"{detection['mean_precision']:.3f}")
-                alert_cols[2].metric("Mean recall", f"{detection['mean_recall']:.3f}")
-                alert_cols[3].metric("Attack duration", f"{selected_case['duration_hours']} h")
+            simulation = cpis_report["simulation"]
+            sensitivity = cpis_report["weight_sensitivity"]
+            score_cols = st.columns(4)
+            score_cols[0].metric("Successful replays", f"{simulation.get('successful_attack_count', 'N/A')}/{simulation.get('attack_count', 'N/A')}")
+            score_cols[1].metric("Distinct CPIS", str(sensitivity.get("distinct_cpis_value_count", "N/A")))
+            score_cols[2].metric("Tied groups", str(sensitivity.get("tied_cpis_value_group_count", "N/A")))
+            score_cols[3].metric(
+                "Mean Kendall tau-b",
+                _format_validation_metric(sensitivity.get("kendall_tau_vs_default_mean")),
+            )
+            st.caption(
+                f"DMA threshold: pressure < {simulation.get('required_pressure_m', 'N/A')} m or unmet demand "
+                f"> {simulation.get('unmet_demand_detection_epsilon_m3_s', 'N/A')} m³/s, newly present "
+                "relative to the paired normal run. Sensor concealment replays spoof-driven PLC decisions; "
+                "physical tank levels remain simulated."
+            )
+            cpis_rows = []
+            for row in cpis_report["table_r5"]:
+                factors = row.get("impact_factors") or {}
+                cpis_rows.append({
+                    "Attack ID": row.get("attack_id"),
+                    "Category": row.get("attack_category"),
+                    "Mechanism": row.get("simulation_mechanism"),
+                    "Success": row.get("simulation_success"),
+                    "CPIS": row.get("cpis_score"),
+                    "Pressure": factors.get("pressure_impact"),
+                    "Flow/storage": factors.get("flow_impact"),
+                    "Service": factors.get("service_disruption"),
+                    "Impacted DMAs": ", ".join(map(str, row.get("impacted_dma_zones", []))),
+                })
+            if cpis_rows:
+                st.dataframe(pd.DataFrame(cpis_rows), use_container_width=True, hide_index=True)
+            correlation = sensitivity.get("spearman_cpis_vs_excess_unmet_demand", {})
+            if correlation.get("status") == "available":
                 st.caption(
-                    f"{selected_case['attack_type']} · {selected_case['start_time']} · "
-                    f"{attack_details.get('mode', 'scenario mode unavailable')}"
+                    f"CPIS vs normalized excess unmet-demand factor: Spearman ρ="
+                    f"{float(correlation['spearman_rho']):.3f} "
+                    f"(n={correlation.get('n_attacks', 'N/A')}; "
+                    f"{correlation.get('distinct_service_disruption_values', 'N/A')} distinct factor values)."
                 )
+            else:
+                st.caption(f"Unmet-demand correlation unavailable: {correlation.get('reason', 'not reported')}")
 
-                scenario_csv = ROOT_DIR / "results" / "synthetic_attacks" / "scenarios" / f"{scenario_id}.csv"
-                if scenario_csv.is_file():
-                    scenario_frame = pd.read_csv(scenario_csv)
-                    scenario_frame["DATETIME"] = pd.to_datetime(scenario_frame["DATETIME"], dayfirst=True)
-                    affected_sensors = [
-                        sensor for sensor in str(attack_details.get("affected_sensors", "")).split(";")
-                        if sensor in scenario_frame.columns
+        st.markdown("---")
+        st.subheader("R6 — Recovery benchmark")
+        recovery_path = ROOT_DIR / "results" / "recovery_benchmark_report.json"
+        recovery_report, recovery_error = _load_optional_json_report(
+            recovery_path,
+            ("summary", "table_r6", "simulation"),
+        )
+        if recovery_error:
+            st.warning(recovery_error)
+        else:
+            recovery_summary = recovery_report["summary"]
+            recovery_cols = st.columns(4)
+            recovery_cols[0].metric("Attacks evaluated", str(recovery_summary.get("evaluated_attack_count", "N/A")))
+            recovery_cols[1].metric("Not detected", str(recovery_summary.get("not_detected_attack_count", "N/A")))
+            recovery_cols[2].metric(
+                "Mean unmet-demand reduction",
+                _format_validation_metric(recovery_summary.get("mean_optimizer_unmet_demand_reduction_pct")),
+            )
+            recovery_cols[3].metric(
+                "Mean pressure-violation reduction",
+                _format_validation_metric(recovery_summary.get("mean_optimizer_pressure_violation_hours_reduction_pct")),
+            )
+            st.caption(
+                "Reductions are relative to the no-action incident continuation; negative values mean the "
+                "candidate action worsened the measured outcome. This is a simulated response comparison."
+            )
+            recovery_rows = []
+            for row in recovery_report["table_r6"]:
+                optimizer = row.get("optimizer_best") or {}
+                recovery_rows.append({
+                    "Attack ID": row.get("attack_id"),
+                    "Status": row.get("status"),
+                    "Replay": row.get("simulation_mechanism", "N/A"),
+                    "Action": row.get("optimizer_best_action_id"),
+                    "Unmet-demand reduction (%)": optimizer.get("unmet_demand_reduction_pct_vs_no_action"),
+                    "Pressure-hour reduction (%)": optimizer.get("pressure_violation_hours_reduction_pct_vs_no_action"),
+                })
+            st.dataframe(pd.DataFrame(recovery_rows), use_container_width=True, hide_index=True)
+
+        st.markdown("---")
+        st.subheader("Explanation quality")
+        explanation_path = ROOT_DIR / "results" / "explanation_quality_report.json"
+        explanation_report, explanation_error = _load_optional_json_report(
+            explanation_path,
+            ("fidelity", "stability", "agreement", "records"),
+        )
+        if explanation_error:
+            st.warning(explanation_error)
+        else:
+            fidelity = explanation_report["fidelity"]
+            stability = explanation_report["stability"]
+            agreement = explanation_report["agreement"]
+            explanation_cols = st.columns(4)
+            explanation_cols[0].metric(
+                "SHAP top-5 score drop",
+                _format_validation_metric(fidelity.get("top5_shap_mean_score_drop")),
+            )
+            explanation_cols[1].metric(
+                "Random top-5 score drop",
+                _format_validation_metric(fidelity.get("random5_mean_score_drop")),
+            )
+            explanation_cols[2].metric(
+                "SHAP seed stability (Jaccard)",
+                _format_validation_metric(stability.get("mean_pairwise_jaccard")),
+            )
+            explanation_cols[3].metric(
+                "SHAP/LIME agreement (Jaccard)",
+                _format_validation_metric(agreement.get("mean_jaccard")),
+            )
+            st.caption(
+                f"Source: {explanation_report.get('attack_count', 'N/A')} held-out attack intervals, "
+                f"{len(explanation_report.get('seeds', []))} seeds, "
+                f"{explanation_report.get('n_permutations', 'N/A')} SHAP permutations. "
+                "These are simulation-benchmark explanations, not causal proof."
+            )
+
+        st.markdown("---")
+        st.subheader("Historical incident summary")
+        st.caption(
+            "The detector-time candidate rankings below are saved inference outputs. Ground-truth target "
+            "metadata is shown only in the collapsed post-hoc scoring section."
+        )
+        if not cpis_error and cpis_report["table_r5"]:
+            available_ids = sorted(int(row["attack_id"]) for row in cpis_report["table_r5"])
+            selected_attack_id = st.selectbox("Benchmark incident ID", available_ids)
+            incident_impact = next(
+                row for row in cpis_report["table_r5"] if int(row["attack_id"]) == selected_attack_id
+            )
+            incident_recovery = (
+                next(
+                    (row for row in recovery_report["table_r6"]
+                     if int(row["attack_id"]) == selected_attack_id),
+                    None,
+                )
+                if not recovery_error
+                else None
+            )
+            incident_cols = st.columns(4)
+            incident_cols[0].metric("Simulation mechanism", incident_impact.get("simulation_mechanism", "N/A"))
+            incident_cols[1].metric("Physical CPIS", _format_validation_metric(incident_impact.get("cpis_score")))
+            incident_cols[2].metric(
+                "Excess unmet demand",
+                f"{float(incident_impact.get('excess_unmet_demand_volume_m3', 0.0)):.3f} m³",
+            )
+            incident_cols[3].metric(
+                "Recovery status",
+                incident_recovery.get("status", "Unavailable") if incident_recovery else "Unavailable",
+            )
+            if localization_records_error:
+                st.warning(localization_records_error)
+            else:
+                detector_records = [
+                    record for record in localization_records
+                    if int(record.get("attack_id", -1)) == selected_attack_id
+                    and record.get("timing") == "detector"
+                ]
+                if detector_records:
+                    selected_seed = st.selectbox(
+                        "Prediction seed",
+                        sorted(int(record["seed"]) for record in detector_records),
+                    )
+                    prediction = next(
+                        record for record in detector_records if int(record["seed"]) == selected_seed
+                    )
+                    ranking_rows = [
+                        {"Method": method, "Detector-time top three": " → ".join(prediction.get(key, []))}
+                        for method, key in (
+                            ("B · SHAP", "B_shap_direct_no_graph_top3_list"),
+                            ("E · Hydraulic signature", "E_hydraulic_signature_top3_list"),
+                            ("E2 · Candidate-own masked", "E2_signature_own_masked_top3_list"),
+                        )
                     ]
-                    if affected_sensors:
-                        selected_sensor = st.selectbox("Signal to inspect", affected_sensors, key="stage2_case_sensor")
-                        st.line_chart(scenario_frame, x="DATETIME", y=selected_sensor, height=250)
-
-                st.markdown("### Asset Inferred")
-                localization = selected_case["sensitivity_localization"]
-                local_cols = st.columns(3)
-                local_cols[0].metric("Top-1 asset", localization["top3_assets"][0])
-                local_cols[1].metric("Target", selected_case["target"])
-                local_cols[2].metric("Top-1 hit", "Yes" if localization["top1"] else "No")
-                st.write("**Method E top-three:** " + " → ".join(localization["top3_assets"]))
-                masked = localization.get("masked_sensors", [])
-                if masked:
-                    st.caption("Concealment masking applied to: " + ", ".join(masked))
-
-                st.markdown("### Hydraulic Impact Assessed")
-                cpis = selected_case["cpis"]
-                incident = cpis["incident"]
-                impact_cols = st.columns(4)
-                impact_cols[0].metric("Physical CPIS", f"{cpis['cpis_score']:.3f} · {cpis['cpis_severity']}")
-                impact_cols[1].metric("Excess unmet demand", f"{cpis['excess_unmet_demand_volume_m3']:.2f} m³")
-                impact_cols[2].metric("Mean head deficit", f"{incident['mean_pressure_head_deficit_m']:.2f} m")
-                impact_cols[3].metric("Storage loss", f"{cpis['excess_tank_storage_loss_m3']:.2f} m³")
-                factor_frame = pd.DataFrame(
-                    [{"Impact factor": name.replace("_", " ").title(), "Value": value}
-                     for name, value in cpis["impact_factors"].items()]
-                )
-                st.dataframe(factor_frame, use_container_width=True, hide_index=True)
-
-                st.markdown("### Recovery Action Deployed")
-                recovery = selected_case["recovery"]
-                if recovery.get("status") == "NOT_DETECTED":
-                    st.warning("No seed detected this scenario; a detection-triggered response is not claimed.")
-                elif recovery.get("ranked_actions"):
-                    st.caption(
-                        f"Detection timestamp: {recovery['detection_timestamp']} · "
-                        f"Optimizer status: {recovery['status']} · Anchor: {recovery['anchor_link']}"
-                    )
-                    ranked = pd.DataFrame(recovery["ranked_actions"])
-                    st.dataframe(ranked, use_container_width=True, hide_index=True)
-                    base0 = recovery.get("baseline_0_no_action", {})
-                    best = recovery.get("optimizer_best", {})
-                    summary_cols = st.columns(3)
-                    summary_cols[0].metric("No-action unmet demand", f"{base0.get('unmet_demand_volume_m3', 0):.2f} m³")
-                    summary_cols[1].metric("Best action", best.get("action_id", "Unavailable"))
-                    summary_cols[2].metric(
-                        "Unmet-demand reduction",
-                        f"{best['unmet_demand_reduction_pct']:.2f}%"
-                        if best.get("unmet_demand_reduction_pct") is not None else "N/A",
-                    )
+                    st.dataframe(pd.DataFrame(ranking_rows), use_container_width=True, hide_index=True)
+                    st.write("Top SHAP-attributed sensors:", ", ".join(prediction.get("shap_top5_sensors", [])))
+                    with st.expander("Ground-truth labels used only for post-hoc scoring"):
+                        st.write({
+                            "attack category": incident_impact.get("attack_category"),
+                            "target": prediction.get("target"),
+                            "attacked components": prediction.get("attacked_components", []),
+                        })
                 else:
-                    st.info("No recovery ranking is available for this scenario.")
+                    st.info("No detector-time localization record is available for this incident.")
+        else:
+            st.info("Incident summary is unavailable until a valid CPIS report is generated.")
 
     # TAB 8: LIVE DEMONSTRATION / WHAT-IF SIMULATION
     with tab_demo:
@@ -1602,7 +1761,7 @@ def main():
 
 @st.cache_resource
 def load_demo_pipeline():
-    """Load production GNN model, preprocessing scaler, and CTown topology for Demo Mode."""
+    """Load the default GNN checkpoint, preprocessing scaler, and CTown topology for Demo Mode."""
     import torch
     import yaml
     from src.detection.dataset_loader import BATADALDatasetLoader
