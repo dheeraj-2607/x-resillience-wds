@@ -38,11 +38,20 @@ Detailed tables, uncertainty definitions, per-attack results, and assumptions ar
 
 From the repository root in PowerShell, with the project virtual environment installed:
 
+Prerequisites:
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -e .
+```
+
 ```powershell
 .\.venv\Scripts\python.exe scratch\run_fair_localization.py --seeds 42,123,2024,3407,9999 --permutations 50 --bootstrap-resamples 10000 --bootstrap-seed 20261203
-.\.venv\Scripts\python.exe scripts\generate_method_e_generalization_data.py
-.\.venv\Scripts\python.exe scratch\run_detection_multiseed.py --training-data data\sim-dataset03\sim-dataset03.csv --adjacencies A_CTOWN
-.\.venv\Scripts\python.exe scratch\run_method_e_generalization.py
+ $audit = Join-Path $env:TEMP "wds-step4-reproduction"
+ New-Item -ItemType Directory -Path $audit -Force | Out-Null
+ .\.venv\Scripts\python.exe scripts\generate_method_e_generalization_data.py --output-dir $audit --normal-dataset (Join-Path $audit "normal.csv")
+ .\.venv\Scripts\python.exe scratch\run_detection_multiseed.py --training-data (Join-Path $audit "normal.csv") --output-dir (Join-Path $audit "detector") --adjacencies A_CTOWN --seeds 42,123,2024,3407,9999
+ .\.venv\Scripts\python.exe scratch\run_method_e_generalization.py --output-dir $audit --scenario-data-dir $audit --training-data (Join-Path $audit "normal.csv") --detector-dir (Join-Path $audit "detector")
 .\.venv\Scripts\python.exe -m src.impact.cpis --weight-samples 1000 --seed 42 --timestep-minutes 15
 .\.venv\Scripts\python.exe -m src.recovery.optimizer
 .\.venv\Scripts\python.exe -m src.explainability.evaluate_explanations
@@ -57,6 +66,7 @@ These commands regenerate research outputs; review the target paths and preserve
 
 - C-Town, BATADAL, attack traces, and demand variability are simulated or benchmark data; they do not represent a field-validated water utility.
 - Concealment replay assumes the PLC observed the same spoofed tank-level value recorded in the attack dataset. PLC execution was not reconstructed from field telemetry.
+- Explanation-quality metrics are interval-conditioned and evaluation-only. Ground-truth attack intervals select candidate windows; the analysis does not establish unlabeled or detector-timed explanation performance.
 - Hydraulic simulation, attack timings, DMA definitions, component mappings, and recovery action feasibility are model-dependent.
 - Detector alarms covered only 7 of 73 unseen scenarios in at least one of five seeds; detector-timed localization counts non-detections as failures.
 - Scenario-bootstrap intervals use scenarios as independent units and average five seed outcomes within each scenario. They do not establish broad external generalization.

@@ -28,7 +28,9 @@ From the repository root on Windows:
    from unlabeled test inference and root-cause rankings.
 7. **R4–R6 Research Results** — saved fair-localization reports, paired bootstrap results,
    independent seen/unseen Method E metrics, CPIS replay results, recovery comparisons,
-   and explanation-quality metrics. Detector-time rankings are loaded from saved
+   and interval-conditioned, evaluation-only explanation-quality metrics. Ground-truth
+   attack intervals select candidate windows and are not used for unlabeled or detector-timed
+   explanation evaluation. Detector-time rankings are loaded from saved
    inference records; target labels appear only in a clearly separated post-hoc scoring
    expander.
 8. **Live Demonstration / What-If Simulation** — an explicitly synthetic, in-memory

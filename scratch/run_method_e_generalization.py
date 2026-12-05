@@ -39,6 +39,15 @@ from src.network.graph_builder import (  # noqa: E402
 from src.network.zoning import assign_zones  # noqa: E402
 from src.root_cause.sensitivity_signatures import load_sensitivity_signatures  # noqa: E402
 
+
+def _portable_path(path: Path) -> str:
+    """Render repository-relative paths when possible; preserve absolute external paths."""
+    resolved = path.resolve()
+    try:
+        return str(resolved.relative_to(ROOT))
+    except ValueError:
+        return str(resolved)
+
 ACTUATOR_FAMILIES = {
     "pump_status",
     "valve_status",
@@ -590,6 +599,7 @@ def main() -> None:
     )
     detector_dir = args.detector_dir if args.detector_dir.is_absolute() else ROOT / args.detector_dir
     if args.render_summary_only:
+        training_data = args.training_data if args.training_data.is_absolute() else ROOT / args.training_data
         summary = json.loads((output_dir / "final_summary.json").read_text(encoding="utf-8"))
         ground_truth = pd.read_csv(scenario_data_dir / "synthetic_attack_ground_truth.csv")
         records = json.loads((output_dir / "localization_records.json").read_text(encoding="utf-8"))
@@ -606,7 +616,7 @@ def main() -> None:
             encoding="utf-8",
         )
         normal_metadata = json.loads(
-            (ROOT / "data" / "sim-dataset03" / "metadata.json").read_text(encoding="utf-8")
+            training_data.with_name("metadata.json").read_text(encoding="utf-8")
         )
         detector_report = json.loads(
             (detector_dir / "multiseed_detection_report.json").read_text(encoding="utf-8")
@@ -771,7 +781,7 @@ def main() -> None:
         (detector_dir / "multiseed_detection_report.json").read_text(encoding="utf-8")
     )
     normal_metadata = json.loads(
-        (ROOT / "data" / "sim-dataset03" / "metadata.json").read_text(encoding="utf-8")
+        (training_data.with_name("metadata.json")).read_text(encoding="utf-8")
     )
     simulation_report = json.loads(
         (scenario_data_dir / "scenario_simulation_summary.json").read_text(encoding="utf-8")
@@ -825,9 +835,7 @@ def main() -> None:
             "demand_seed": int(config["demand_noise_seed"]),
         },
         "detector_training": {
-            "report": str(
-                (detector_dir / "multiseed_detection_report.json").resolve().relative_to(ROOT)
-            ),
+            "report": _portable_path(detector_dir / "multiseed_detection_report.json"),
             "training_data_sha256": detector_report["training_data_sha256"],
             "training_rows": detector_report["training_rows"],
             "train_windows": detector_report["train_windows"],
