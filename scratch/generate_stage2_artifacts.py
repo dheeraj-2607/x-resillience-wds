@@ -12,6 +12,7 @@ import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+from matplotlib.patches import Patch
 import numpy as np
 
 
@@ -607,12 +608,23 @@ def generate_recovery_figure() -> None:
         axis.set_yticks(np.arange(len(values)), labels)
         axis.grid(axis="x", alpha=0.25)
     not_detected = int(report["summary"]["not_detected_attack_count"])
+    outcome_handles = [
+        Patch(color="#228833", label="Green: simulated reduction (improvement)"),
+        Patch(color="#cc3311", label="Red: simulated increase (worse outcome)"),
+    ]
     fig.suptitle(
         f"R6 recovery outcomes: {len(included)} evaluated attacks; {not_detected} not detected",
         y=0.98,
     )
-    fig.text(0.5, 0.01, "Positive values indicate reduction; negative values indicate worse simulated outcomes.", ha="center", fontsize=9)
-    fig.tight_layout(rect=(0, 0.05, 1, 0.92))
+    fig.legend(
+        handles=outcome_handles,
+        loc="lower center",
+        bbox_to_anchor=(0.5, 0.055),
+        ncol=2,
+        frameon=True,
+    )
+    fig.text(0.5, 0.012, "Positive values indicate reduction; negative values indicate worse simulated outcomes.", ha="center", fontsize=9)
+    fig.tight_layout(rect=(0, 0.10, 1, 0.92))
     save_figure(fig, "F7_r6_recovery")
 
 
@@ -638,7 +650,7 @@ def generate_explanation_figure() -> None:
     axes[1].set_title("Explanation stability and agreement")
     axes[1].grid(axis="y", alpha=0.25)
     fig.suptitle(
-        f"Explanation quality on simulated benchmark incidents "
+        f"Interval-conditioned explanation quality on simulated benchmark incidents "
         f"(n={report.get('attack_count', 'N/A')} attack intervals)"
     )
     fig.text(0.5, 0.01, "Error bars show reported standard deviations, not confidence intervals.", ha="center", fontsize=9)

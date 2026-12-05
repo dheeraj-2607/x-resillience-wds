@@ -42,7 +42,20 @@ from src.evaluation.fair_localization import (
 from src.network.ctown_loader import load_ctown_network
 from src.network.graph_builder import build_directed_hydraulic_graph, build_network_graph
 from src.network.zoning import assign_zones
-from src.root_cause.sensitivity_signatures import build_sensitivity_signatures, load_sensitivity_signatures
+from src.root_cause.sensitivity_signatures import load_sensitivity_signatures
+
+
+def resolve_signature_path(value: str | Path | None) -> Path:
+    """Resolve a signature path relative to the repository root."""
+    if value is None:
+        return ROOT_DIR / "results" / "sensitivity_signatures.npz"
+    path = Path(value)
+    if not path.is_absolute():
+        path = ROOT_DIR / path
+    path = path.resolve(strict=False)
+    if not path.is_file():
+        raise FileNotFoundError(f"Hydraulic sensitivity signature file does not exist: {path}")
+    return path
 
 
 def main() -> None:
@@ -52,20 +65,14 @@ def main() -> None:
     parser.add_argument("--permutations", type=int, default=50)
     parser.add_argument("--bootstrap-resamples", type=int, default=10000)
     parser.add_argument("--bootstrap-seed", type=int, default=20261203)
-    parser.add_argument("--signatures", type=Path, default=ROOT_DIR / "results" / "sensitivity_signatures.npz")
+    parser.add_argument("--signatures", type=Path, default=None)
     parser.add_argument("--output-dir", type=Path, default=ROOT_DIR / "results")
     args = parser.parse_args()
 
     attacks = pd.read_csv(ROOT_DIR / "data" / "ground_truth_attacks.csv")
     splits = build_splits(ROOT_DIR, attacks, harmonise=not args.no_harmonise)
-    if not args.signatures.exists():
-        print(f"Building hydraulic sensitivity signatures at {args.signatures}", flush=True)
-        build_sensitivity_signatures(
-            ROOT_DIR / "data" / "raw" / "CTOWN.INP",
-            ROOT_DIR / "data" / "raw" / "BATADAL_dataset03.csv",
-            args.signatures,
-        )
-    hydraulic_signatures = load_sensitivity_signatures(args.signatures)
+    signature_path = resolve_signature_path(args.signatures)
+    hydraulic_signatures = load_sensitivity_signatures(signature_path)
     if hydraulic_signatures["sensors"] != splits.sensors:
         raise ValueError("Sensitivity signature sensors do not match the benchmark datasets.")
 
@@ -103,7 +110,7 @@ def main() -> None:
     summary.update({
         "harmonised_precision": not args.no_harmonise,
         "shap_permutations": args.permutations,
-        "hydraulic_signature_file": str(args.signatures.relative_to(ROOT_DIR)),
+        "hydraulic_signature_file": str(signature_path.relative_to(ROOT_DIR)) if signature_path.is_relative_to(ROOT_DIR) else str(signature_path),
         "hydraulic_signature_shape": list(hydraulic_signatures["signatures"].shape),
         "method_e_evidence": "absolute permutation-SHAP mass; all channels retained regardless of attack metadata",
         "method_e2_evidence": "absolute permutation-SHAP mass; each candidate is scored after excluding only its own sensor channels",

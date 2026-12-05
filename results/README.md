@@ -22,7 +22,7 @@ This index distinguishes the verified five-seed Stage 1 benchmarks, corrected St
 - `cpis_pda_timeseries.csv`: 15-minute paired aggregate pressure and demand records for the normal and incident simulations.
 - CPIS weight sensitivity uses 1,000 Dirichlet draws (seed 42); tied reported scores remain ties under Kendall tau-b, with no attack-ID tie-break. `STAGE2_RESULTS.md` documents the revised DMA rule and replay assumption.
 - `recovery_benchmark_report.json`: dynamic recovery at observed detection time, comparing no action, top-SHAP naive isolation, random feasible response, and optimizer ranking. Two of 14 attacks were not detected; the regenerated mean optimizer reductions are 2.877% for unmet-demand volume and 5.763% for pressure-violation junction-hours versus no action.
-- `explanation_quality_report.json`: SHAP top-five fidelity versus random masking, five-seed Jaccard stability, and SHAP/LIME agreement.
+- `explanation_quality_report.json`: interval-conditioned, evaluation-only SHAP top-five fidelity versus random masking, five-seed Jaccard stability, and SHAP/LIME agreement. Ground-truth attack intervals select candidate windows; this does not establish unlabeled or detector-timed explanation performance.
 - `STAGE2_RESULTS.md`: artifact-generated R4–R6 results, independent seen/unseen evaluation, explanation quality, limitations, and reproduction commands.
 - `scratch/generate_stage2_artifacts.py`: reads the generated JSON/CSV benchmark outputs and rebuilds the Stage 2 report and five publication-quality figure pairs (PNG/PDF).
 - `final_figures/F4_r4_localization` through `F8_explanation_quality`: current R4, generalization, R5, R6, and explanation figures. `final_figures/README.md` documents sources and uncertainty.
@@ -44,7 +44,24 @@ This index distinguishes the verified five-seed Stage 1 benchmarks, corrected St
 - `method_e_generalization/localization_records.json` and `method_e_generalization/localization_evaluation.csv`: per-scenario predictions and strict/lenient Top-1/Top-3 results, split by seen/unseen, actuator, tank threshold, concealment, and timing.
 - `method_e_generalization/bootstrap_report.json`: paired scenario-level confidence intervals for E vs B, A vs B, and E2 vs B, using 10,000 resamples.
 - `method_e_generalization/final_summary.json` and `method_e_generalization/final_research_summary.md`: preregistered criterion and complete measured findings.
-- Reproduce with `scripts/generate_method_e_generalization_data.py`, `scratch/run_detection_multiseed.py --training-data ... --adjacencies A_CTOWN`, and `scratch/run_method_e_generalization.py`. The primary success criterion uses unseen detector-timed Top-3; oracle timing is separately labeled as an evaluation upper bound.
+- For a fresh, isolated Step 4 reproduction, use a temporary directory outside `results/`. All paths below are explicit and preserve the release artifacts:
+
+  Prerequisites: create `.venv`, install the package, and run commands from the repository root:
+
+  ```powershell
+  python -m venv .venv
+  .\.venv\Scripts\python.exe -m pip install -e .
+  ```
+
+  ```powershell
+  $audit = Join-Path $env:TEMP "wds-step4-reproduction"
+  New-Item -ItemType Directory -Path $audit -Force | Out-Null
+  .\.venv\Scripts\python.exe scripts\generate_method_e_generalization_data.py --output-dir $audit --normal-dataset (Join-Path $audit "normal.csv")
+  .\.venv\Scripts\python.exe scratch\run_detection_multiseed.py --training-data (Join-Path $audit "normal.csv") --output-dir (Join-Path $audit "detector") --adjacencies A_CTOWN --seeds 42,123,2024,3407,9999
+  .\.venv\Scripts\python.exe scratch\run_method_e_generalization.py --output-dir $audit --scenario-data-dir $audit --training-data (Join-Path $audit "normal.csv") --detector-dir (Join-Path $audit "detector")
+  ```
+
+  The detector checkpoints and report must be under `<temp>\detector\models\seeds\` and `<temp>\detector\multiseed_detection_report.json`. Evaluation reports are written under `<temp>`. Expected outputs include `synthetic_attack_ground_truth.csv`, `scenario_simulation_summary.json`, `localization_records.json`, `localization_evaluation.csv`, `bootstrap_report.json`, and `final_summary.json`. Reuse a released normal dataset with `--normal-dataset` only if its hash is intentionally frozen; for a fresh run, remove only the exact temporary directory first. Omit `--force` for the first run and add `--force` only to intentionally replace every named generated target in that exact output directory.
 - This run evaluated 73 valid unseen scenarios across all 22 assets. The detector alarmed in at least one of five seeds for 7/73 unseen scenarios (35/365 scenario-seed runs; 9.6%); detector-timed localization counts non-detections as failures. The preregistered detector-timed unseen Top-3 E-vs-B difference was 0.00 percentage points [0.00, 0.00], so the criterion was not met. See the final summary for full coverage and subgroup results.
 
 ## Held-Out Test Inference

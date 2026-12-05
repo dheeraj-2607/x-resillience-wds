@@ -152,7 +152,7 @@ Source: `recovery_benchmark_report.json`. Recovery began at the saved observed d
 
 ### Explanation quality
 
-Source: `explanation_quality_report.json`, regenerated with the saved five-seed detector protocol and 50 SHAP permutations. The top-five SHAP restoration-mask score drop was 207.44 ± 479.85 anomaly-score units; the random-five drop was 16.93 ± 155.40 units. Mean SHAP gain over random was 190.51 units. Cross-seed top-five SHAP Jaccard was 0.470 (70 pairs). SHAP/LIME top-five Jaccard was 0.220, with mean intersection 1.69 of five sensors. Attribution is not causal proof; score-drop variation is high and the two explanation methods show limited overlap.
+Source: `explanation_quality_report.json`, regenerated with the saved five-seed detector protocol and 50 SHAP permutations. This is an **interval-conditioned, evaluation-only** analysis: ground-truth attack intervals select candidate test windows, and the ensemble-peak residual window within each interval is scored across seeds. The intervals are not model inputs and this analysis does not establish unlabeled explanation performance or detector-timed explanation performance. The top-five SHAP restoration-mask score drop was 207.44 ± 479.85 anomaly-score units; the random-five drop was 16.93 ± 155.40 units. Mean SHAP gain over random was 190.51 units. Cross-seed top-five SHAP Jaccard was 0.470 (70 pairs). SHAP/LIME top-five Jaccard was 0.220, with mean intersection 1.69 of five sensors. Attribution is not causal proof; score-drop variation is high and the two explanation methods show limited overlap.
 
 ## Dashboard and integration
 

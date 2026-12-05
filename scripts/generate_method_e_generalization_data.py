@@ -21,6 +21,48 @@ from src.evaluation.method_e_generalization import (  # noqa: E402
 from src.root_cause.sensitivity_signatures import load_sensitivity_signatures  # noqa: E402
 
 
+def resolve_step4_paths(
+    *,
+    output_dir: Path,
+    normal_dataset: Path,
+) -> dict[str, Path]:
+    """Resolve every repository artifact written by the Step 4 data workflow."""
+    output_dir = output_dir if output_dir.is_absolute() else ROOT / output_dir
+    normal_dataset = normal_dataset if normal_dataset.is_absolute() else ROOT / normal_dataset
+    return {
+        "output_dir": output_dir,
+        "scenarios_dir": output_dir / "scenarios",
+        "ground_truth": output_dir / "synthetic_attack_ground_truth.csv",
+        "summary": output_dir / "scenario_simulation_summary.csv",
+        "summary_json": output_dir / "scenario_simulation_summary.json",
+        "config": output_dir / "scenario_generation_config.json",
+        "manifest": output_dir / "frozen_signature_manifest.json",
+        "normal_dataset": normal_dataset,
+        "normal_metadata": normal_dataset.with_name("metadata.json"),
+    }
+
+
+def preflight_step4_outputs(paths: dict[str, Path], *, force: bool) -> None:
+    """Stop before generation writes if an intended output already exists."""
+    intended = [
+        paths["scenarios_dir"],
+        paths["ground_truth"],
+        paths["summary"],
+        paths["summary_json"],
+        paths["config"],
+        paths["manifest"],
+        paths["normal_dataset"],
+        paths["normal_metadata"],
+    ]
+    existing = sorted({path for path in intended if path.exists()}, key=str)
+    if existing and not force:
+        names = ", ".join(str(path) for path in existing)
+        raise FileExistsError(
+            "Refusing to overwrite existing Step 4 generated outputs before generation: "
+            f"{names}. Pass --force only after reviewing these outputs."
+        )
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument(
@@ -60,17 +102,11 @@ def main() -> None:
         raise ValueError("Frozen signature shape differs from the preregistered shape.")
 
     inp_path = ROOT / "data" / "raw" / "CTOWN.INP"
-    output_dir = args.output_dir if args.output_dir.is_absolute() else ROOT / args.output_dir
-    normal_dataset = (
-        args.normal_dataset
-        if args.normal_dataset.is_absolute()
-        else ROOT / args.normal_dataset
-    )
+    paths = resolve_step4_paths(output_dir=args.output_dir, normal_dataset=args.normal_dataset)
+    preflight_step4_outputs(paths, force=args.force)
+    output_dir = paths["output_dir"]
+    normal_dataset = paths["normal_dataset"]
     output_dir.mkdir(parents=True, exist_ok=True)
-    (output_dir / "scenario_generation_config.json").write_text(
-        json.dumps(config, indent=2) + "\n",
-        encoding="utf-8",
-    )
     with np.load(signature_path, allow_pickle=False) as archive:
         manifest = {
             "path": str(signature_path.relative_to(ROOT)),
@@ -85,10 +121,6 @@ def main() -> None:
             "fault_metadata": json.loads(str(archive["fault_metadata_json"])),
             "ctown_sha256": sha256_file(inp_path),
         }
-    (output_dir / "frozen_signature_manifest.json").write_text(
-        json.dumps(manifest, indent=2) + "\n",
-        encoding="utf-8",
-    )
 
     normal_metadata = generate_normal_year(
         inp_path,
@@ -111,6 +143,14 @@ def main() -> None:
     scenario_report["normal_dataset"] = normal_metadata
     (output_dir / "scenario_simulation_summary.json").write_text(
         json.dumps(scenario_report, indent=2, default=float) + "\n",
+        encoding="utf-8",
+    )
+    (output_dir / "scenario_generation_config.json").write_text(
+        json.dumps(config, indent=2) + "\n",
+        encoding="utf-8",
+    )
+    (output_dir / "frozen_signature_manifest.json").write_text(
+        json.dumps(manifest, indent=2) + "\n",
         encoding="utf-8",
     )
     print(json.dumps({

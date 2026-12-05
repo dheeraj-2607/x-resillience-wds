@@ -141,7 +141,12 @@ def evaluate_explanation_quality(
     seeds: tuple[int, ...] = SEEDS,
     n_permutations: int = 50,
 ) -> dict[str, Any]:
-    """Measure explanation quality on one ensemble-peak window per test attack."""
+    """Measure interval-conditioned explanation quality on one ensemble-peak test window.
+
+    Ground-truth attack intervals select the candidate windows and are used only after
+    prediction to choose an ensemble-peak evaluation window. This is an evaluation-only
+    measurement, not unlabeled or detector-timed explanation performance.
+    """
     root = Path(root)
     splits = build_splits(root, attacks, harmonise=True)
     network = load_ctown_network(root / "data" / "raw" / "CTOWN.INP")
@@ -228,7 +233,13 @@ def evaluate_explanation_quality(
         value for record in records for value in record["random5_score_drops"]
     ], dtype=float)
     return {
-        "study": "Test Dataset ensemble-peak residual window per attack; same timestamp across model seeds",
+        "study": "Interval-conditioned, evaluation-only Test Dataset ensemble-peak residual window per attack; same timestamp across model seeds",
+        "evaluation_scope": {
+            "ground_truth_attack_intervals_select_windows": True,
+            "intervals_are_not_model_inputs": True,
+            "detector_timed_explanation_performance": False,
+            "unlabeled_explanation_performance": False,
+        },
         "seeds": list(seeds),
         "attack_count": len(by_attack),
         "n_permutations": n_permutations,

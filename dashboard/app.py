@@ -1014,9 +1014,12 @@ def main():
                 _format_validation_metric(agreement.get("mean_jaccard")),
             )
             st.caption(
-                f"Source: {explanation_report.get('attack_count', 'N/A')} held-out attack intervals, "
+                f"Source: {explanation_report.get('attack_count', 'N/A')} interval-conditioned, "
+                "evaluation-only held-out attack intervals; ground-truth intervals select candidate "
+                "test windows and are not model inputs. "
                 f"{len(explanation_report.get('seeds', []))} seeds, "
                 f"{explanation_report.get('n_permutations', 'N/A')} SHAP permutations. "
+                "This does not establish unlabeled or detector-timed explanation performance. "
                 "These are simulation-benchmark explanations, not causal proof."
             )
 
