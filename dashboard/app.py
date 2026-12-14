@@ -20,7 +20,12 @@ import plotly.graph_objects as go
 import streamlit as st
 import yaml
 from src.explainability import compute_xai_explanations
-from src.impact.cpis import calculate_cpis, derive_episode_impact_factors, parse_dominant_sensor_scores
+from src.impact.cpis import (
+    calculate_cpis,
+    derive_episode_impact_factors,
+    parse_dominant_sensor_scores,
+    read_affected_zone_fraction,
+)
 from src.impact.topology import analyze_topology_and_impact
 from src.localization import compute_zone_embeddings, resolve_sensor_component
 from src.recovery import get_operational_mitigation, get_scenario_name, optimize_component_outage
@@ -349,11 +354,18 @@ def load_dashboard_data() -> Tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, dic
         "pressure_impact",
         "flow_impact",
         "service_disruption",
-        "infrastructure_criticality",
+        "affected_zone_fraction",
     )
 
     def calculate_episode_cpis(row):
-        stored_factors = {name: row.get(f"cpis_{name}") for name in factor_names}
+        stored_factors = {
+            name: (
+                read_affected_zone_fraction(row, key_prefix="cpis_")
+                if name == "affected_zone_fraction"
+                else row.get(f"cpis_{name}")
+            )
+            for name in factor_names
+        }
         if all(pd.notna(value) for value in stored_factors.values()):
             impact_factors = stored_factors
             evidence_basis = row.get("cpis_evidence_basis", "Saved per-sensor residual factors")
@@ -568,7 +580,7 @@ def main():
                     "cpis_pressure_impact",
                     "cpis_flow_impact",
                     "cpis_service_disruption",
-                    "cpis_infrastructure_criticality",
+                    "cpis_affected_zone_fraction",
                     "cpis_evidence_basis",
                     "peak_score",
                     "mean_score",
@@ -586,7 +598,7 @@ def main():
                     "cpis_pressure_impact": "{:.2f}",
                     "cpis_flow_impact": "{:.2f}",
                     "cpis_service_disruption": "{:.2f}",
-                    "cpis_infrastructure_criticality": "{:.2f}",
+                    "cpis_affected_zone_fraction": "{:.2f}",
                     "raw_severity": "{:.2e}",
                     "duration_hours": "{:.0f}",
                 }
@@ -929,6 +941,7 @@ def main():
                     "Pressure": factors.get("pressure_impact"),
                     "Flow/storage": factors.get("flow_impact"),
                     "Service": factors.get("service_disruption"),
+                    "Affected-zone fraction": read_affected_zone_fraction(factors),
                     "Impacted DMAs": ", ".join(map(str, row.get("impacted_dma_zones", []))),
                 })
             if cpis_rows:

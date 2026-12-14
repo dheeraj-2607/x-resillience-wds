@@ -60,7 +60,7 @@ impact:
     pressure_impact: 0.3
     flow_impact: 0.3
     service_disruption: 0.25
-    infrastructure_criticality: 0.15
+    affected_zone_fraction: 0.15
   severity_thresholds:        # provisional, must be calibrated
     low: 0.25
     moderate: 0.5

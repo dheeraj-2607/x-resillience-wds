@@ -29,19 +29,30 @@ CPIS_FACTOR_NAMES = (
     "pressure_impact",
     "flow_impact",
     "service_disruption",
-    "infrastructure_criticality",
+    "affected_zone_fraction",
 )
 DEFAULT_IMPACT_CONFIG = {
     "weights": {
         "pressure_impact": 0.30,
         "flow_impact": 0.30,
         "service_disruption": 0.25,
-        "infrastructure_criticality": 0.15,
+        "affected_zone_fraction": 0.15,
     },
     "severity_thresholds": {"low": 0.25, "moderate": 0.50, "high": 0.75},
     "asset_criticality": {"pressure": 0.55, "tank": 0.75, "flow": 0.85, "status": 0.90},
 }
 UNMET_DEMAND_RATE_EPSILON_M3_S = 1e-9
+
+
+def read_affected_zone_fraction(
+    values: Mapping[str, Any],
+    key_prefix: str = "",
+) -> Any:
+    """Read the renamed factor, falling back to the legacy key in saved data."""
+    value = values.get(f"{key_prefix}affected_zone_fraction")
+    if value is not None and not pd.isna(value):
+        return value
+    return values.get(f"{key_prefix}infrastructure_criticality")
 
 
 def _saturate(value: float, reference: float) -> float:
@@ -115,13 +126,13 @@ def derive_episode_impact_factors(
         for value in values:
             if value >= threshold:
                 asset_scores.append(class_criticality * _saturate(value, threshold))
-    infrastructure_criticality = sum(asset_scores) / len(asset_scores) if asset_scores else 0.0
+    affected_zone_fraction = sum(asset_scores) / len(asset_scores) if asset_scores else 0.0
 
     return {
         "pressure_impact": pressure_impact,
         "flow_impact": flow_impact,
         "service_disruption": service_disruption,
-        "infrastructure_criticality": infrastructure_criticality,
+        "affected_zone_fraction": affected_zone_fraction,
     }
 
 
@@ -1140,7 +1151,7 @@ def run_pda_attack_replays(
             "pressure_impact": pressure_factor,
             "flow_impact": storage_factor,
             "service_disruption": service_factor,
-            "infrastructure_criticality": zone_factor,
+            "affected_zone_fraction": zone_factor,
         }
         physical_cpis = calculate_cpis(factors, impact_config)
         rows.append({

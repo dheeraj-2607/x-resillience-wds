@@ -374,9 +374,9 @@ Execution of corrected held-out test inference on `BATADAL_test_dataset.csv` sav
 
 ## Corrected Anomaly Episodes (Ranked by Severity)
 
-CPIS is the configured weighted score of pressure impact, flow impact, service disruption, and infrastructure criticality. Categories use the configured Low/Moderate/High/Critical cutoffs. Values are prioritization aids, not probabilities; this run derives factors from all per-sensor episode-average residuals.
+CPIS is the configured weighted score of pressure impact, flow impact, service disruption, and affected-zone fraction. Categories use the configured Low/Moderate/High/Critical cutoffs. Values are prioritization aids, not probabilities; this run derives factors from all per-sensor episode-average residuals.
 
-| Rank | Episode ID | Duration (h) | CPIS | Severity | Pressure | Flow | Service | Infrastructure |
+| Rank | Episode ID | Duration (h) | CPIS | Severity | Pressure | Flow | Service | Affected-zone fraction |
 | :---: | :--- | ---: | ---: | :--- | ---: | ---: | ---: | ---: |
 """
     if not df_episodes.empty:
@@ -385,7 +385,7 @@ CPIS is the configured weighted score of pressure impact, flow impact, service d
                 f"| {ep['severity_rank']} | `{ep['episode_id']}` | {ep['duration_hours']:.1f}h "
                 f"| **{ep['cpis_score']:.3f}** | {ep['cpis_severity']} "
                 f"| {ep['cpis_pressure_impact']:.3f} | {ep['cpis_flow_impact']:.3f} "
-                f"| {ep['cpis_service_disruption']:.3f} | {ep['cpis_infrastructure_criticality']:.3f} |\n"
+                f"| {ep['cpis_service_disruption']:.3f} | {ep['cpis_affected_zone_fraction']:.3f} |\n"
             )
 
     with open(out_dir / "test_inference_summary.md", "w") as f:

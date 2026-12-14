@@ -27,7 +27,7 @@ def test_cpis_is_bounded_and_responds_to_impact_inputs():
         "pressure_impact": 0.5,
         "flow_impact": 0.5,
         "service_disruption": 0.5,
-        "infrastructure_criticality": 0.5,
+        "affected_zone_fraction": 0.5,
     }
     result = calculate_cpis(factors, config)
 
@@ -44,7 +44,7 @@ def test_cpis_rejects_out_of_range_factor():
         "pressure_impact": 1.2,
         "flow_impact": 0.5,
         "service_disruption": 0.5,
-        "infrastructure_criticality": 0.5,
+        "affected_zone_fraction": 0.5,
     }
     with pytest.raises(ValueError, match="between zero and one"):
         calculate_cpis(factors)
@@ -65,12 +65,12 @@ def test_cpis_derives_all_four_roadmap_factors_from_sensor_residuals():
         "pressure_impact",
         "flow_impact",
         "service_disruption",
-        "infrastructure_criticality",
+        "affected_zone_fraction",
     }
     assert factors["pressure_impact"] == pytest.approx(2.0 / 3.0)
     assert factors["flow_impact"] == pytest.approx(0.75)
     assert factors["service_disruption"] == pytest.approx(0.7)
-    assert 0.0 <= factors["infrastructure_criticality"] <= 1.0
+    assert 0.0 <= factors["affected_zone_fraction"] <= 1.0
 
 
 def test_config_keeps_batadal_training_validation_and_test_files_separate():
@@ -181,9 +181,14 @@ class TestDashboardDataIntegrity:
             "cpis_pressure_impact",
             "cpis_flow_impact",
             "cpis_service_disruption",
-            "cpis_infrastructure_criticality",
             "cpis_evidence_basis",
         }.issubset(df_episodes.columns)
+        from src.impact.cpis import read_affected_zone_fraction
+
+        assert read_affected_zone_fraction(
+            df_episodes.iloc[0],
+            key_prefix="cpis_",
+        ) is not None
 
     def test_corrected_test_scores_monotonicity_and_counts(self):
         """Verify corrected test scores timeline monotonicity and exact window counts."""
@@ -259,7 +264,7 @@ class TestDashboardDataIntegrity:
                     "cpis_pressure_impact",
                     "cpis_flow_impact",
                     "cpis_service_disruption",
-                    "cpis_infrastructure_criticality",
+                    "cpis_affected_zone_fraction",
                     "cpis_evidence_basis",
                     "peak_score",
                     "mean_score",
@@ -277,7 +282,7 @@ class TestDashboardDataIntegrity:
                     "cpis_pressure_impact": "{:.2f}",
                     "cpis_flow_impact": "{:.2f}",
                     "cpis_service_disruption": "{:.2f}",
-                    "cpis_infrastructure_criticality": "{:.2f}",
+                    "cpis_affected_zone_fraction": "{:.2f}",
                     "raw_severity": "{:.2e}",
                     "duration_hours": "{:.0f}",
                 }

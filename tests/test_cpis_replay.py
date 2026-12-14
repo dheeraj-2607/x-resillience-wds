@@ -21,6 +21,7 @@ from src.impact.cpis import (
     _weight_sensitivity,
     _write_pda_report,
     calculate_cpis,
+    read_affected_zone_fraction,
     zone_is_affected,
 )
 
@@ -83,6 +84,19 @@ def test_zone_is_affected_uses_minimum_size_thresholds(
 def test_zone_is_affected_respects_custom_thresholds():
     assert zone_is_affected(0.25, 0.5, 0.25, 0.75) is True
     assert zone_is_affected(0.24, 0.74, 0.25, 0.75) is False
+
+
+def test_affected_zone_fraction_reader_prefers_new_key_and_falls_back():
+    assert read_affected_zone_fraction(
+        {"affected_zone_fraction": 0.25, "infrastructure_criticality": 0.75}
+    ) == 0.25
+    assert read_affected_zone_fraction(
+        {"infrastructure_criticality": 0.75}
+    ) == 0.75
+    assert read_affected_zone_fraction(
+        {"cpis_infrastructure_criticality": 0.5},
+        key_prefix="cpis_",
+    ) == 0.5
 
 
 def test_concealment_mapping_matches_ctown_rules_for_each_attack():
@@ -251,7 +265,8 @@ def test_dma_impact_requires_new_pressure_or_unmet_demand_condition():
     assert dma[1]["affected_junction_hours"] == pytest.approx(1.0)
     assert dma[1]["new_pressure_violation_hours"] == pytest.approx(1.0)
     assert dma[1]["new_unmet_demand_junction_hours"] == 0.0
-    assert dma[2]["impacted"] is True
+    assert dma[2]["impacted"] is False
+    assert dma[2]["impacted_any_new_condition"] is True
     assert dma[2]["new_pressure_violation_hours"] == 0.0
     assert dma[2]["new_unmet_demand_junction_hours"] == pytest.approx(1.0)
     assert dma[2]["new_unmet_demand_m3"] == pytest.approx(2e-6 * 3600.0)
@@ -306,7 +321,7 @@ def test_zero_impact_remains_zero_and_cpis_factors_keep_the_existing_weights():
         "pressure_impact": 0.2,
         "flow_impact": 0.4,
         "service_disruption": 0.6,
-        "infrastructure_criticality": 0.8,
+        "affected_zone_fraction": 0.8,
     }
     assert calculate_cpis(factors)["cpis_score"] == pytest.approx(0.45)
 
