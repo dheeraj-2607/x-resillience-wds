@@ -71,6 +71,8 @@ impact:
     tank: 0.75
     flow: 0.85
     status: 0.9
+  min_zone_pressure_violation_junction_hours: 1.0
+  min_zone_unmet_demand_m3: 1.0
 
 recovery:
   # Provisional WNTR scenario-optimization settings; calibrate against operational evidence.

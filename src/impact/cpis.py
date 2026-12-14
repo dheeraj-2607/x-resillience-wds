@@ -704,11 +704,26 @@ def _junction_hydraulic_arrays(network: Any, results: Any) -> dict[str, Any]:
     }
 
 
+def zone_is_affected(
+    new_pressure_violation_hours: float,
+    new_unmet_demand_m3: float,
+    min_pressure_violation_hours: float = 1.0,
+    min_unmet_demand_m3: float = 1.0,
+) -> bool:
+    """A DMA zone counts as affected only if its new pressure-violation junction-hours or new unmet demand (m3) reaches the declared minimum. See configs/preregistration.md (A2)."""
+    return (
+        new_pressure_violation_hours >= min_pressure_violation_hours
+        or new_unmet_demand_m3 >= min_unmet_demand_m3
+    )
+
+
 def _dma_impact_metrics(
     baseline: Mapping[str, Any],
     incident: Mapping[str, Any],
     zones: Mapping[str, int],
     required_pressure_m: float = 20.0,
+    min_zone_pressure_violation_junction_hours: float = 1.0,
+    min_zone_unmet_demand_m3: float = 1.0,
 ) -> dict[int, dict[str, Any]]:
     if baseline["junctions"] != incident["junctions"]:
         raise ValueError("Paired normal and incident simulations have different junction ordering.")
@@ -761,24 +776,33 @@ def _dma_impact_metrics(
         baseline_unmet_volume = float(
             np.sum(baseline["unmet_rate"][:, col_index] * step_seconds)
         )
+        new_pressure_violation_hours = float(np.sum(new_pressure * step_hours))
+        new_unmet_demand_m3 = float(
+            np.sum(incident["unmet_rate"][:, col_index] * new_unmet_zone * step_seconds)
+        )
+        impacted_any_new_condition = bool(new_condition_zone.any())
         result[zone_id] = {
             "affected_junction_count": len(affected_junction_ids),
             "affected_junction_ids": affected_junction_ids,
             "affected_junction_hours": float(np.sum(new_condition_zone * step_hours)),
             "pressure_violation_hours": float(np.sum(incident_pressure * step_hours)),
             "baseline_pressure_violation_hours": float(np.sum(base_pressure * step_hours)),
-            "new_pressure_violation_hours": float(np.sum(new_pressure * step_hours)),
+            "new_pressure_violation_hours": new_pressure_violation_hours,
             "unmet_demand_junction_hours": float(np.sum(incident_unmet_zone * step_hours)),
             "baseline_unmet_demand_junction_hours": float(np.sum(base_unmet_zone * step_hours)),
             "new_unmet_demand_junction_hours": float(np.sum(new_unmet_zone * step_hours)),
             "unmet_demand_m3": incident_unmet_volume,
             "baseline_unmet_demand_m3": baseline_unmet_volume,
             "excess_unmet_demand_m3": max(0.0, incident_unmet_volume - baseline_unmet_volume),
-            "new_unmet_demand_m3": float(
-                np.sum(incident["unmet_rate"][:, col_index] * new_unmet_zone * step_seconds)
+            "new_unmet_demand_m3": new_unmet_demand_m3,
+            "condition_new_relative_to_baseline": impacted_any_new_condition,
+            "impacted_any_new_condition": impacted_any_new_condition,
+            "impacted": zone_is_affected(
+                new_pressure_violation_hours,
+                new_unmet_demand_m3,
+                min_zone_pressure_violation_junction_hours,
+                min_zone_unmet_demand_m3,
             ),
-            "condition_new_relative_to_baseline": bool(new_condition_zone.any()),
-            "impacted": bool(new_condition_zone.any()),
         }
     return result
 
@@ -1020,6 +1044,12 @@ def run_pda_attack_replays(
     zones = assign_zones(hydraulic_graph, method="dma")
     impact_config = dict(impact_config or DEFAULT_IMPACT_CONFIG)
     weights = {**DEFAULT_IMPACT_CONFIG["weights"], **impact_config.get("weights", {})}
+    min_zone_pressure_violation_junction_hours = float(
+        impact_config.get("min_zone_pressure_violation_junction_hours", 1.0)
+    )
+    min_zone_unmet_demand_m3 = float(
+        impact_config.get("min_zone_unmet_demand_m3", 1.0)
+    )
     if any(not math.isfinite(float(weights[name])) or float(weights[name]) < 0 for name in CPIS_FACTOR_NAMES):
         raise ValueError("CPIS weights must be finite and nonnegative.")
     if sum(float(weights[name]) for name in CPIS_FACTOR_NAMES) <= 0.0:
@@ -1083,6 +1113,10 @@ def run_pda_attack_replays(
             incident_arrays,
             zones,
             required_pressure_m=20.0,
+            min_zone_pressure_violation_junction_hours=(
+                min_zone_pressure_violation_junction_hours
+            ),
+            min_zone_unmet_demand_m3=min_zone_unmet_demand_m3,
         )
 
         pressure_denominator = max(1.0, incident["junction_count"] * duration_hours)

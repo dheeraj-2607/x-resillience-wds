@@ -21,6 +21,7 @@ from src.impact.cpis import (
     _weight_sensitivity,
     _write_pda_report,
     calculate_cpis,
+    zone_is_affected,
 )
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -60,6 +61,28 @@ def _hydraulic_arrays(
         "pressure": np.asarray(pressure, dtype=float),
         "unmet_rate": np.asarray(unmet, dtype=float),
     }
+
+
+@pytest.mark.parametrize(
+    ("pressure_hours", "unmet_demand_m3", "expected"),
+    [
+        (0.25, 0.0, False),
+        (1.0, 0.0, True),
+        (0.0, 1.0, True),
+        (0.99, 0.99, False),
+    ],
+)
+def test_zone_is_affected_uses_minimum_size_thresholds(
+    pressure_hours: float,
+    unmet_demand_m3: float,
+    expected: bool,
+):
+    assert zone_is_affected(pressure_hours, unmet_demand_m3) is expected
+
+
+def test_zone_is_affected_respects_custom_thresholds():
+    assert zone_is_affected(0.25, 0.5, 0.25, 0.75) is True
+    assert zone_is_affected(0.24, 0.74, 0.25, 0.75) is False
 
 
 def test_concealment_mapping_matches_ctown_rules_for_each_attack():
