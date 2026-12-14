@@ -12,6 +12,16 @@ Module commit: d3e2790c127b06b972862c533d0e31234a159172
 
 Results commit: 063cdcc61cb82210417edff9b292fa829fe17edb
 
+## Fixed settings
+
+- Lags: (1, 2).
+- Ridge lambda: 1.0.
+- Threshold: 99.8th percentile of |residual| on Dataset03's last 20%.
+- Minimum calibration R2: 0.6.
+- Per-tank persistence: at least 2 consecutive hours, then any enabled tank.
+
+These settings were declared before the Dataset04 run and were not changed.
+
 ## Date
 
 2026-12-14
@@ -54,6 +64,13 @@ Attack 7: detected=False; hours_flagged=0/110; delay_to_first_alarm_h=; tanks_na
 
 Met: 1 additional Dataset04 attack (attack 2) detected beyond B1's 5 of 7, with 0/3685 normal-hour false alarms (criterion limit: 20).
 
+## Limitations
+
+- Attack 2 has 4 of 24 hours flagged, with the first alarm at 18 h; the named tank is T6, not the target T7.
+- Attack 7 has 0 of 110 hours flagged.
+- Attack 3 has 3 of 60 hours flagged, with a delay of 52 h.
+- Hour-of-week and non-linear models were not tried because every tank passed the R2 gate with lags.
+
 ## Full raw output
 
 ```text
@@ -85,18 +102,4 @@ OUTPUT_PATH=results/phase2/B2/per_attack_table.csv
 COMMIT_HASH=cfea8c9321c0f47f2a0b35c27aedaf2a83ec6cc5
 TODAY_DATE=2026-12-14
 COMMAND=.\.venv\Scripts\python.exe scripts\phase2_b2_results.py
-```
-
-## `git status --short`
-
-```text
- M configs/config.yaml
- M results/cpis_simulation_report.json
- M results/cpis_simulation_table.csv
- M src/detection/tank_balance.py
- M src/impact/cpis.py
- M tests/test_cpis_replay.py
- M tests/test_tank_balance.py
-?? results/phase2/B2/
-?? scripts/phase2_b2_results.py
 ```
