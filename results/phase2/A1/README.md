@@ -3,7 +3,7 @@
 - **Branch:** `phase-b/a1-archive-stale-results`
 - **Baseline commit:** `411e07f0`
 - **Date:** 2026-12-18
-- **Command:** `git mv` for the superseded artifacts; `git grep -n -E '0\.6578|3\.013382|file:///c:' -- '*.md' '*.py'`.
+- **Command:** `git mv` for the superseded artifacts, followed by repository-wide stale-value and link searches.
 - **Decision:** Complete. Superseded reports and their dependent outputs are kept under `results/historical/pre_stage2/`; current Stage 1/2 reports remain unchanged.
 
 ## Archived
@@ -18,9 +18,9 @@ The dashboard now sources its default threshold from the per-seed calibration as
 ## Verification
 
 The stale-value scan returned 52 hits across 16 files, all under
-`results/historical/pre_stage2/`. The Markdown-only scan for `file:///c:`
-returned no hits. No current-source matches were found for the stale
-“test labels unavailable” text or readers of the old calibration file.
+`results/historical/pre_stage2/`. The Markdown-only scan for machine-specific
+file URIs returned no hits. No current-source matches were found for the
+superseded test-label statement or old calibration-file readers.
 
 - Tests: `pytest tests\test_dashboard.py tests\test_reporting_integrity.py -q` —
   **24 passed**, with 2 existing WNTR curve warnings.
