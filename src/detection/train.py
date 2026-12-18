@@ -304,10 +304,12 @@ def train_model(
         json.dump(val_metrics, f, indent=2)
     with open(results_dir / "training_history.json", "w") as f:
         json.dump(history, f, indent=2)
-    with open(results_dir / "calibrated_threshold.json", "w") as f:
+    calibration_path = save_path.with_suffix(".calibration.json")
+    with open(calibration_path, "w", encoding="utf-8") as f:
         json.dump(
             {
-                "threshold": calibrated_threshold,
+                "checkpoint": save_path.name,
+                "calibration_threshold": calibrated_threshold,
                 "percentile": percentile_val,
                 "num_calibration_samples": len(calib_scores_arr),
                 "calibration_score_mean": float(np.mean(calib_scores_arr)),
@@ -329,7 +331,11 @@ def train_model(
     with open(processed_dir / "sensor_topology_info.json", "w") as f:
         json.dump(topology_export, f, indent=2)
 
-    logger.info("Saved validation metrics, calibrated threshold, and topology info to %s", results_dir)
+    logger.info(
+        "Saved validation metrics to %s and checkpoint calibration to %s",
+        results_dir,
+        calibration_path,
+    )
 
     return {
         "model": model,

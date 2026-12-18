@@ -28,9 +28,12 @@ import src.root_cause.assessment as root_cause_assessment_module
 
 # Root path configuration
 ROOT_DIR = Path(__file__).resolve().parents[1]
-CORRECTED_DIR = ROOT_DIR / "results" / "test_inference" / "corrected"
+FINAL_INFERENCE_DIR = ROOT_DIR / "results" / "test_inference" / "final"
 PROCESSED_DIR = ROOT_DIR / "data" / "processed"
 TRAINING_METRICS_FILE = ROOT_DIR / "results" / "multiseed_detection_report.json"
+MODEL_SEEDS_DIR = ROOT_DIR / "models" / "seeds"
+CALIBRATION_SEED = 42
+CALIBRATION_ADJACENCY = "A_CTOWN"
 CONFIG_FILE = ROOT_DIR / "configs" / "config.yaml"
 
 st.set_page_config(
@@ -46,27 +49,60 @@ TERMINOLOGY_POLICY_NOTICE = (
     "No unverified attribution to cyberattack mechanisms is asserted."
 )
 
-_threshold_report = CORRECTED_DIR / "test_inference_report.json"
-
-
-def _load_operational_threshold(path: Path = _threshold_report) -> tuple[float | None, str | None]:
-    path = Path(path)
+def _load_operational_threshold(
+    report_path: Path = TRAINING_METRICS_FILE,
+    seed: int = CALIBRATION_SEED,
+    adjacency: str = CALIBRATION_ADJACENCY,
+    checkpoint_dir: Path = MODEL_SEEDS_DIR,
+) -> tuple[float | None, str | None]:
+    """Load the selected checkpoint's normal-only calibration threshold."""
+    checkpoint_path = Path(checkpoint_dir) / f"detection_gnn_{adjacency}_seed{seed}.calibration.json"
+    if checkpoint_path.is_file():
+        path = checkpoint_path
+        threshold_key = "calibration_threshold"
+    else:
+        path = Path(report_path)
+        threshold_key = "calibration_threshold"
     if not path.is_file():
-        return None, f"Calibrated threshold report not found: {path}"
+        return None, f"Per-seed calibration report not found: {path}"
     try:
         report = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
-        return None, f"Could not read calibrated threshold report {path}: {exc}"
+        return None, f"Could not read per-seed calibration report {path}: {exc}"
     if not isinstance(report, dict):
-        return None, "Calibrated threshold report must be a JSON object."
-    value = report.get("operational_threshold")
+        return None, "Per-seed calibration report must be a JSON object."
+    if path == checkpoint_path:
+        expected_checkpoint = checkpoint_path.name.replace(".calibration.json", ".pt")
+        if (
+            report.get("checkpoint") != expected_checkpoint
+            or report.get("seed") != seed
+            or report.get("adjacency") != adjacency
+        ):
+            return None, f"Per-seed calibration metadata does not match checkpoint {checkpoint_path.name}."
+        value = report.get(threshold_key)
+    else:
+        runs = report.get("runs")
+        if not isinstance(runs, list):
+            return None, "Per-seed calibration report is missing its runs list."
+        matches = [
+            run for run in runs
+            if isinstance(run, dict)
+            and run.get("seed") == seed
+            and run.get("adjacency") == adjacency
+        ]
+        if len(matches) != 1:
+            return None, f"Expected one calibration for seed {seed} and adjacency {adjacency}."
+        value = matches[0].get(threshold_key)
+        if value is None:
+            run_report = matches[0].get("report")
+            value = run_report.get("threshold") if isinstance(run_report, dict) else None
     if (
         isinstance(value, bool)
         or not isinstance(value, (int, float))
         or not np.isfinite(float(value))
         or float(value) <= 0.0
     ):
-        return None, "Calibrated threshold report has an invalid operational_threshold."
+        return None, f"Per-seed calibration report has an invalid {threshold_key}."
     return float(value), None
 
 
@@ -275,28 +311,41 @@ def _load_json_records(report_path: Path) -> tuple[list[dict] | None, str | None
 
 @st.cache_data
 def load_dashboard_data() -> Tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, dict, dict]:
-    """Load all corrected test inference and validation artifacts cleanly."""
-    if THRESHOLD_TAU is None:
-        raise ValueError(THRESHOLD_TAU_ERROR or "Calibrated threshold is unavailable.")
-    scores_path = CORRECTED_DIR / "test_anomaly_scores.csv"
-    episodes_path = CORRECTED_DIR / "test_anomaly_episodes.csv"
-    attribution_path = CORRECTED_DIR / "test_sensor_attribution.csv"
+    """Load final test inference only when Phase F artifacts are available."""
+    scores_path = FINAL_INFERENCE_DIR / "test_anomaly_scores.csv"
+    episodes_path = FINAL_INFERENCE_DIR / "test_anomaly_episodes.csv"
+    attribution_path = FINAL_INFERENCE_DIR / "test_sensor_attribution.csv"
     mapping_path = PROCESSED_DIR / "component_sensor_map.json"
-
-    # Load anomaly scores
-    df_scores = pd.read_csv(scores_path)
-    df_scores["timestamp"] = pd.to_datetime(df_scores["timestamp"])
-    df_scores["ui_log_score"] = np.log10(1.0 + df_scores["anomaly_score"])
-
-    # Load summary metrics
-    summary_data = {}
-    summary_data["training_validation_metrics"] = _load_training_metrics_report()
 
     # Load component map
     component_map = {}
     if mapping_path.exists():
         with open(mapping_path, "r") as f:
             component_map = json.load(f)
+
+    summary_data = {
+        "training_validation_metrics": _load_training_metrics_report(),
+        "operational_threshold": THRESHOLD_TAU,
+        "calibration_seed": CALIBRATION_SEED,
+        "calibration_adjacency": CALIBRATION_ADJACENCY,
+        "test_inference_available": False,
+    }
+    required_paths = (scores_path, episodes_path)
+    missing_paths = [path for path in required_paths if not path.is_file()]
+    if missing_paths:
+        summary_data["test_inference_error"] = (
+            "Held-out test-inference artifacts are archived until the Phase F final evaluation."
+        )
+        return pd.DataFrame(), pd.DataFrame(), pd.DataFrame(), summary_data, component_map
+    if THRESHOLD_TAU is None:
+        summary_data["test_inference_error"] = (
+            THRESHOLD_TAU_ERROR or "Per-seed calibration is unavailable."
+        )
+        return pd.DataFrame(), pd.DataFrame(), pd.DataFrame(), summary_data, component_map
+
+    df_scores = pd.read_csv(scores_path)
+    df_scores["timestamp"] = pd.to_datetime(df_scores["timestamp"])
+    df_scores["ui_log_score"] = np.log10(1.0 + df_scores["anomaly_score"])
 
     # Load episodes
     df_episodes = pd.read_csv(episodes_path)
@@ -383,6 +432,7 @@ def load_dashboard_data() -> Tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, dic
         if "timestamp" in df_attribution.columns:
             df_attribution["timestamp"] = pd.to_datetime(df_attribution["timestamp"])
 
+    summary_data["test_inference_available"] = True
     return df_scores, df_episodes, df_attribution, summary_data, component_map
 
 
@@ -394,7 +444,28 @@ def main():
         df_scores, df_episodes, df_attribution, summary_data, component_map = load_dashboard_data()
     except Exception as e:
         st.error(f"Failed to load dataset artifacts: {e}")
-        st.info("Check the corrected test-inference files and calibrated threshold under `results/test_inference/corrected/`.")
+        st.info("Check final evaluation artifacts under `results/test_inference/final/`.")
+        return
+
+    if not summary_data["test_inference_available"]:
+        st.warning(summary_data["test_inference_error"])
+        st.subheader("Current development evidence")
+        training_metrics = summary_data["training_validation_metrics"]
+        if training_metrics.get("available", False):
+            st.metric("Dataset04 mean F1 (five C-Town seeds)", f"{training_metrics['f1_score']:.3f}")
+        else:
+            st.error(training_metrics.get("error", "Dataset04 metrics are unavailable."))
+        if THRESHOLD_TAU is not None:
+            st.metric("Normal calibration threshold", f"{THRESHOLD_TAU:.6f}")
+            st.caption(
+                f"Calibration source: seed {CALIBRATION_SEED}, {CALIBRATION_ADJACENCY}; "
+                "read from the matching checkpoint calibration record."
+            )
+        st.markdown(
+            "Current benchmark results: [Stage 1](../results/STAGE1_RESULTS.md) · "
+            "[Stage 2](../results/STAGE2_RESULTS.md)."
+        )
+        st.info("The held-out test timeline and episodes will be restored from final Phase F outputs.")
         return
 
     threshold_tau = float(summary_data["operational_threshold"])

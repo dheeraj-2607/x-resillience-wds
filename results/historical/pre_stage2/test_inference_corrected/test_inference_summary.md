@@ -1,6 +1,6 @@
 # Corrected Held-Out Test Inference Summary
 
-Execution of corrected held-out test inference on `BATADAL_test_dataset.csv` saved to `results/test_inference/corrected/`.
+Execution of corrected held-out test inference on `BATADAL_test_dataset.csv` saved to `results/historical/pre_stage2/test_inference_corrected/`.
 
 ## Key Findings (Corrected Timeline)
 

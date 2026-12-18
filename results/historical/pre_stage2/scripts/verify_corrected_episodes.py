@@ -41,10 +41,10 @@ def main():
     print("=====================================================================")
 
     inference_report = json.loads(
-        Path("results/test_inference/corrected/test_inference_report.json").read_text(encoding="utf-8")
+        Path("results/historical/pre_stage2/test_inference_corrected/test_inference_report.json").read_text(encoding="utf-8")
     )
     tau = float(inference_report["operational_threshold"])
-    scores_path = Path("results/test_inference/corrected/test_anomaly_scores.csv")
+    scores_path = Path("results/historical/pre_stage2/test_inference_corrected/test_anomaly_scores.csv")
     df_scores = pd.read_csv(scores_path)
 
     total_windows = len(df_scores)

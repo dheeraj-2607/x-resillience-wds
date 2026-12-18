@@ -1,7 +1,7 @@
 # X-Resilience-WDS: Final Project Results & Model Staging Summary
 
 > [!NOTE]
-> This summary contains legacy Dataset04 and held-out metrics from before sensor-specific variance floors. Current corrected held-out calibration and anomaly counts are in `results/test_inference/corrected/test_inference_report.json`.
+> This summary contains legacy Dataset04 and held-out metrics from before sensor-specific variance floors. Current corrected held-out calibration and anomaly counts are in `results/historical/pre_stage2/test_inference_corrected/test_inference_report.json`.
 
 This document presents the complete, integrated findings for the **topology-aware SpatioTemporalGNN architecture ($H=12$)** applied to the BATADAL C-Town Water Distribution System benchmark.
 
@@ -10,8 +10,8 @@ This document presents the complete, integrated findings for the **topology-awar
 ## Executive Summary & Key Milestones
 
 - **Leading Architecture**: SpatioTemporalGNN with $H=12$ forecasting horizon ($95,236$ parameters).
-- **Candidate Checkpoint Staged**: [`models/detection_gnn_h12_candidate.pt`](file:///c:/Users/newuser/Downloads/pro_X/X-Resilience-WDS/models/detection_gnn_h12_candidate.pt)
-- **Production Checkpoint**: [`models/detection_gnn.pt`](file:///c:/Users/newuser/Downloads/pro_X/X-Resilience-WDS/models/detection_gnn.pt) remains **COMPLETELY UNTOUCHED** (SHA256: `056284e983ba...`).
+- **Candidate Checkpoint Staged**: [`models/detection_gnn_h12_candidate.pt`](../../../models/detection_gnn_h12_candidate.pt)
+- **Production Checkpoint**: [`models/detection_gnn.pt`](../../../models/detection_gnn.pt) remains **COMPLETELY UNTOUCHED** (SHA256: `056284e983ba...`).
 - **Operational Anomaly Threshold ($	au_{99.8}$)**: **$3.013382$** (Derived strictly from Dataset03 normal calibration 99.8th percentile).
 - **Dataset04 Validation Performance**: **F1 = $0.6578$**, **Recall = $0.7900$**, **Precision = $0.5635$**, **ROC-AUC = $0.9685$**, **PR-AUC = $0.6769$**, **FPR = $0.0341$**.
 - **Capacity-Matched Comparison**: $H=12$ achieves a **$+22.47\%$ recall gain** and **$+0.0723$ F1 gain** over capacity-matched $H=1$ ($95,001$ parameters) across 5 random seeds.
@@ -123,7 +123,7 @@ $$\text{Severity Score} = \text{Mean Anomaly Score} \times \sqrt{\text{Duration 
 ## 4. Key Limitations & Numerical Analysis
 
 > [!NOTE]
-> The numerical values in this legacy summary predate the sensor-specific physical variance floors. Recalibrated held-out inference is recorded in `results/test_inference/corrected/test_inference_report.json`.
+> The numerical values in this legacy summary predate the sensor-specific physical variance floors. Recalibrated held-out inference is recorded in `results/historical/pre_stage2/test_inference_corrected/test_inference_report.json`.
 
 1. **Pump `PU3` Baseline Inactivity & Score Amplification**:
    - In normal baseline training (`BATADAL_dataset03.csv`), pump `PU3` is **OFF continuously** (`F_PU3 = 0.0`), producing near-zero normal calibration error variance $\mu_{	ext{sq, h}}[11] pprox 2.9 	imes 10^{-8}$.
@@ -140,9 +140,9 @@ $$\text{Severity Score} = \text{Mean Anomaly Score} \times \sqrt{\text{Duration 
 
 ## 5. System Integrity & Reproducibility Verification
 
-- Candidate Checkpoint [`models/detection_gnn_h12_candidate.pt`](file:///c:/Users/newuser/Downloads/pro_X/X-Resilience-WDS/models/detection_gnn_h12_candidate.pt): **UNCHANGED** (SHA256: `8e85de2b871f...`)
-- Production Checkpoint [`models/detection_gnn.pt`](file:///c:/Users/newuser/Downloads/pro_X/X-Resilience-WDS/models/detection_gnn.pt): **UNTOUCHED** (SHA256: `056284e983ba...`)
-- Configuration [`configs/config.yaml`](file:///c:/Users/newuser/Downloads/pro_X/X-Resilience-WDS/configs/config.yaml): **UNCHANGED**
+- Candidate Checkpoint [`models/detection_gnn_h12_candidate.pt`](../../../models/detection_gnn_h12_candidate.pt): **UNCHANGED** (SHA256: `8e85de2b871f...`)
+- Production Checkpoint [`models/detection_gnn.pt`](../../../models/detection_gnn.pt): **UNTOUCHED** (SHA256: `056284e983ba...`)
+- Configuration [`configs/config.yaml`](../../../configs/config.yaml): **UNCHANGED**
 - Raw Data Files `data/raw/*`: **UNCHANGED & READ-ONLY**
 - Unit Test Suite (`.venv\Scripts\python.exe -m pytest -v`): **$41 / 41$ tests PASSED**
 
@@ -150,7 +150,7 @@ $$\text{Severity Score} = \text{Mean Anomaly Score} \times \sqrt{\text{Duration 
 
 ## 6. Generated Publication Figures
 
-All 6 figures are saved in [`results/final_figures/`](file:///c:/Users/newuser/Downloads/pro_X/X-Resilience-WDS/results/final_figures/):
+All 6 figures are saved in [`results/final_figures/`](../../final_figures):
 1. **Dataset04 Validation Performance**: `fig1_dataset04_validation.png`
 2. **H=1 vs H=12 Comparison**: `fig2_h1_vs_h12_horizon.png`
 3. **Capacity-Controlled Comparison**: `fig3_capacity_controlled_comparison.png`

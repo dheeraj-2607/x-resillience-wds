@@ -9,7 +9,7 @@ This document records the design, implementation, interactive test verification,
 - **Purpose**: Provides a live presentation demonstration tab ("🎬 Live Demonstration / What-If Simulation") inside the Streamlit dashboard (`dashboard/app.py`).
 - **Model Execution**: Operates strictly in-memory using the promoted production $H=12$ SpatioTemporalGNN model (`models/detection_gnn.pt`) in read-only evaluation mode.
 - **Operational Threshold**: $\tau_{99.8} = 3.013382$ (Derived strictly from Dataset03 normal calibration).
-- **Data Isolation Policy**: In-memory array transformations only. Zero modifications or writes to `data/raw/`, `results/test_inference/`, `models/`, or `configs/config.yaml`.
+- **Data Isolation Policy**: In-memory array transformations only. Zero modifications or writes to `data/raw/`, `results/historical/pre_stage2/test_inference_legacy/`, `models/`, or `configs/config.yaml`.
 - **Scientific Terminology Notice**: Uses non-alarmist scientific terminology ("Demonstration Anomaly", "Simulated Operational Disturbance", "Statistical Anomaly Detected", "Affected Sensor/Component"). Never asserts unverified cyberattack mechanisms.
 
 ---

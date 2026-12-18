@@ -12,7 +12,6 @@ def test_no_unsupported_rf_table_is_reported():
     doc_paths = [
         ROOT_DIR / "README.md",
         ROOT_DIR / "results" / "README.md",
-        ROOT_DIR / "results" / "final_results_summary.md",
     ]
 
     forbidden_markers = [
@@ -51,10 +50,11 @@ def test_release_readme_metrics_match_result_artifacts():
     assert f"{cpis['weight_sensitivity']['kendall_tau_vs_default_mean']:.3f}" in readme
     synthetic = json.loads((results / "synthetic_attacks" / "synthetic_attack_pipeline_report.json").read_text(encoding="utf-8"))
     assert str(synthetic["scenario_count"]) in readme
-    threshold = json.loads(
-        (results / "test_inference" / "corrected" / "test_inference_report.json").read_text(encoding="utf-8")
-    )["operational_threshold"]
-    assert f"{threshold:.6f}" in readme
+    assert "results/test_inference/final/" in readme
+    assert not (results / "test_inference" / "corrected").exists()
+    assert (
+        results / "historical" / "pre_stage2" / "test_inference_corrected" / "test_inference_report.json"
+    ).is_file()
 
     synthetic = json.loads(
         (results / "synthetic_attacks" / "synthetic_attack_pipeline_report.json").read_text(encoding="utf-8")

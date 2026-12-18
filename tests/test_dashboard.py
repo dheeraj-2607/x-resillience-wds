@@ -11,12 +11,12 @@ import json
 from pathlib import Path
 
 import numpy as np
-import pandas as pd
 import pytest
 import yaml
 
 ROOT_DIR = Path(__file__).resolve().parents[1]
-CORRECTED_DIR = ROOT_DIR / "results" / "test_inference" / "corrected"
+ARCHIVED_INFERENCE_DIR = ROOT_DIR / "results" / "historical" / "pre_stage2" / "test_inference_corrected"
+FINAL_INFERENCE_DIR = ROOT_DIR / "results" / "test_inference" / "final"
 
 
 def test_cpis_is_bounded_and_responds_to_impact_inputs():
@@ -161,59 +161,100 @@ def test_dashboard_handles_missing_or_malformed_multiseed_metrics(tmp_path):
     assert "missing required fields" in report_error
 
 
+def test_dashboard_loads_threshold_for_selected_seed_and_adjacency(tmp_path):
+    from dashboard.app import _load_operational_threshold
+
+    report_path = tmp_path / "multiseed.json"
+    report_path.write_text(
+        json.dumps(
+            {
+                "runs": [
+                    {"seed": 42, "adjacency": "A_CTOWN", "calibration_threshold": 2.5},
+                    {"seed": 123, "adjacency": "A_CTOWN", "calibration_threshold": 2.8},
+                ]
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    threshold, error = _load_operational_threshold(
+        report_path,
+        seed=123,
+        adjacency="A_CTOWN",
+        checkpoint_dir=tmp_path / "no_checkpoints",
+    )
+
+    assert error is None
+    assert threshold == pytest.approx(2.8)
+
+
+def test_dashboard_prefers_matching_checkpoint_calibration_sidecar(tmp_path):
+    from dashboard.app import _load_operational_threshold
+
+    report_path = tmp_path / "multiseed.json"
+    report_path.write_text(
+        json.dumps(
+            {"runs": [{"seed": 42, "adjacency": "A_CTOWN", "calibration_threshold": 2.5}]}
+        ),
+        encoding="utf-8",
+    )
+    checkpoint_dir = tmp_path / "models"
+    checkpoint_dir.mkdir()
+    sidecar = checkpoint_dir / "detection_gnn_A_CTOWN_seed42.calibration.json"
+    sidecar.write_text(
+        json.dumps(
+            {
+                "checkpoint": "detection_gnn_A_CTOWN_seed42.pt",
+                "seed": 42,
+                "adjacency": "A_CTOWN",
+                "calibration_threshold": 2.7,
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    threshold, error = _load_operational_threshold(
+        report_path,
+        seed=42,
+        adjacency="A_CTOWN",
+        checkpoint_dir=checkpoint_dir,
+    )
+
+    assert error is None
+    assert threshold == pytest.approx(2.7)
+
+
+def test_final_test_inference_script_enforces_phase_f_lock(monkeypatch):
+    from scratch.run_test_inference_corrected import assert_test_unlocked
+
+    monkeypatch.delenv("XR_FINAL_EVAL", raising=False)
+    with pytest.raises(RuntimeError, match="locked until Phase F"):
+        assert_test_unlocked("BATADAL_test_dataset.csv")
+
+    assert_test_unlocked("BATADAL_dataset03.csv")
+
+    monkeypatch.setenv("XR_FINAL_EVAL", "1")
+    assert_test_unlocked("BATADAL_test_dataset.csv")
+
+
 class TestDashboardDataIntegrity:
     def test_forecast_horizon_config_is_h12(self):
         """Regression test ensuring the project config matches the H=12 production architecture."""
         config = yaml.safe_load((ROOT_DIR / "configs" / "config.yaml").read_text(encoding="utf-8"))
         assert config["detection"]["forecast_horizon"] == 12
 
-    def test_corrected_test_artifacts_exist(self):
-        """Verify all corrected test inference CSVs and JSONs exist."""
-        assert (CORRECTED_DIR / "test_anomaly_scores.csv").exists()
-        assert (CORRECTED_DIR / "test_anomaly_episodes.csv").exists()
-        assert (CORRECTED_DIR / "test_sensor_attribution.csv").exists()
-        assert (CORRECTED_DIR / "test_inference_report.json").exists()
+    def test_archived_test_inference_is_not_loaded_before_phase_f(self):
+        from dashboard.app import FINAL_INFERENCE_DIR, load_dashboard_data
 
-        df_episodes = pd.read_csv(CORRECTED_DIR / "test_anomaly_episodes.csv")
-        assert {
-            "cpis_score",
-            "cpis_severity",
-            "cpis_pressure_impact",
-            "cpis_flow_impact",
-            "cpis_service_disruption",
-            "cpis_infrastructure_criticality",
-            "cpis_evidence_basis",
-        }.issubset(df_episodes.columns)
+        assert ARCHIVED_INFERENCE_DIR.is_dir()
+        assert not FINAL_INFERENCE_DIR.exists()
+        scores, episodes, attribution, summary, _ = load_dashboard_data()
 
-    def test_corrected_test_scores_monotonicity_and_counts(self):
-        """Verify corrected test scores timeline monotonicity and exact window counts."""
-        df_scores = pd.read_csv(CORRECTED_DIR / "test_anomaly_scores.csv")
-        df_scores["timestamp"] = pd.to_datetime(df_scores["timestamp"])
-
-        assert len(df_scores) == 2066
-        assert df_scores["timestamp"].is_monotonic_increasing
-        assert df_scores["timestamp"].iloc[0] == pd.Timestamp("2017-01-04 12:00:00")
-        assert df_scores["timestamp"].iloc[-1] == pd.Timestamp("2017-03-31 13:00:00")
-        assert df_scores["anomaly_flag"].sum() == 147
-
-    def test_episodes_severity_calculations(self):
-        """Verify log-scaled operational severity formula vs raw severity."""
-        df_ep = pd.read_csv(CORRECTED_DIR / "test_anomaly_episodes.csv")
-        assert len(df_ep) >= 17
-
-        tau = 2.943899
-        for _, row in df_ep.iterrows():
-            mean_s = row["mean_anomaly_score"] if "mean_anomaly_score" in row else row["mean_score"]
-            peak_s = row["max_anomaly_score"] if "max_anomaly_score" in row else row["peak_score"]
-            dur = row["duration_hours"]
-
-            # Log-scaled severity
-            expected_log_sev = (
-                np.log10(1.0 + mean_s)
-                * np.sqrt(dur)
-                * (1.0 + np.log10(1.0 + peak_s / tau))
-            )
-            assert expected_log_sev > 0.0
+        assert scores.empty
+        assert episodes.empty
+        assert attribution.empty
+        assert summary["test_inference_available"] is False
+        assert "Phase F" in summary["test_inference_error"]
 
     def test_forbidden_terminology_policy(self):
         """Verify that dashboard UI display strings enforce non-alarmist terminology."""
@@ -224,79 +265,20 @@ class TestDashboardDataIntegrity:
         assert "TERMINOLOGY_POLICY_NOTICE" in content
         assert "Unlabeled test set events are classified as" in content
 
-    def test_dashboard_loads_exactly_17_episodes(self):
-        """Regression test ensuring dashboard loads exactly 17 frozen test episodes."""
-        from dashboard.app import load_dashboard_data
-        df_scores, df_episodes, df_attribution, summary_data, component_map = load_dashboard_data()
-
-        assert len(df_episodes) == 17
-        assert len(df_scores) == 2066
-        assert df_scores["anomaly_flag"].sum() == 147
-        assert df_episodes["cpis_score"].between(0.0, 1.0).all()
-        assert df_episodes["cpis_severity"].isin(["Low", "Moderate", "High", "Critical"]).all()
-        assert df_episodes["cpis_evidence_basis"].str.contains("all per-sensor", case=False).all()
-
-        # Verify key episodes exist
-        ep_ids = df_episodes["episode_id"].tolist()
-        for required_id in ["EP-09", "EP-08", "EP-14", "EP-06"]:
-            assert required_id in ep_ids
-
-    def test_episode_explorer_formatting_no_value_error(self):
-        """Regression test ensuring float duration_hours formatting does not raise ValueError."""
-        from dashboard.app import load_dashboard_data
-        _, df_episodes, _, _, _ = load_dashboard_data()
-
-        # Perform the exact Styler formatting used in Episode Explorer
-        try:
-            styled_df = df_episodes[
-                [
-                    "episode_id",
-                    "start_time",
-                    "end_time",
-                    "duration_hours",
-                    "cpis_score",
-                    "cpis_severity",
-                    "cpis_pressure_impact",
-                    "cpis_flow_impact",
-                    "cpis_service_disruption",
-                    "cpis_infrastructure_criticality",
-                    "cpis_evidence_basis",
-                    "peak_score",
-                    "mean_score",
-                    "operational_severity_log",
-                    "raw_severity",
-                    "persistence_classification",
-                    "top_contributing_sensors",
-                ]
-            ].style.format(
-                {
-                    "peak_score": "{:.2e}",
-                    "mean_score": "{:.2e}",
-                    "operational_severity_log": "{:.1f}",
-                    "cpis_score": "{:.2f}",
-                    "cpis_pressure_impact": "{:.2f}",
-                    "cpis_flow_impact": "{:.2f}",
-                    "cpis_service_disruption": "{:.2f}",
-                    "cpis_infrastructure_criticality": "{:.2f}",
-                    "raw_severity": "{:.2e}",
-                    "duration_hours": "{:.0f}",
-                }
-            )
-            # Render html to trigger full string formatting evaluation
-            _ = styled_df.to_html()
-        except ValueError as exc:
-            pytest.fail(f"Styler formatting raised ValueError: {exc}")
-
-
 class TestDemoModeIntegrity:
-    def test_demo_uses_locked_threshold(self):
-        """Verify dashboard threshold matches corrected held-out calibration."""
+    def test_dashboard_threshold_uses_selected_seed_calibration(self):
+        """Verify dashboard threshold matches the default per-seed calibration record."""
         from dashboard.app import THRESHOLD_TAU
-        report_path = ROOT_DIR / "results" / "test_inference" / "corrected" / "test_inference_report.json"
-        import json
-
-        report = json.loads(report_path.read_text(encoding="utf-8"))
-        assert THRESHOLD_TAU == report["operational_threshold"]
+        report = json.loads((ROOT_DIR / "results" / "multiseed_detection_report.json").read_text(encoding="utf-8"))
+        selected = [
+            run for run in report["runs"]
+            if run["seed"] == 42 and run["adjacency"] == "A_CTOWN"
+        ]
+        assert len(selected) == 1
+        expected = selected[0].get("calibration_threshold")
+        if expected is None:
+            expected = selected[0]["report"]["threshold"]
+        assert THRESHOLD_TAU == expected
 
     def test_demo_pipeline_sensor_categories_discoverable(self):
         """Verify all 6 monitored WDS sensor categories are discoverable from the 43 sensors."""

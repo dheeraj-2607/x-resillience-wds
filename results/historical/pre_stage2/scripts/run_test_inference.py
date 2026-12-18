@@ -10,7 +10,7 @@ STRICT INTEGRITY RULES:
 - Raw CSV files under data/raw/ are read-only.
 - BATADAL_test_dataset.csv is evaluated strictly without label access or inference.
 - Operational threshold is derived from the 99.8th percentile of instrument-floored Dataset03 scores.
-- All output artifacts are saved strictly under results/test_inference/.
+- All output artifacts are saved strictly under results/historical/pre_stage2/test_inference_legacy/.
 """
 
 from __future__ import annotations

@@ -117,8 +117,8 @@ def main():
     # -------------------------------------------------------------------------
     # FIGURE 4: Corrected Test Anomaly Timeline
     # -------------------------------------------------------------------------
-    df_scores = pd.read_csv("results/test_inference/corrected/test_anomaly_scores.csv")
-    df_ep = pd.read_csv("results/test_inference/corrected/test_anomaly_episodes.csv")
+    df_scores = pd.read_csv("results/historical/pre_stage2/test_inference_corrected/test_anomaly_scores.csv")
+    df_ep = pd.read_csv("results/historical/pre_stage2/test_inference_corrected/test_anomaly_episodes.csv")
     tau_locked = 3.013382
 
     fig, ax = plt.subplots(figsize=(12, 5))
@@ -148,7 +148,7 @@ def main():
     # -------------------------------------------------------------------------
     # FIGURE 5: Top Sensor Attribution Breakdown (Test Set)
     # -------------------------------------------------------------------------
-    df_attrib = pd.read_csv("results/test_inference/corrected/test_sensor_attribution.csv").head(10)
+    df_attrib = pd.read_csv("results/historical/pre_stage2/test_inference_corrected/test_sensor_attribution.csv").head(10)
 
     fig, ax = plt.subplots(figsize=(10, 5))
     y_pos = np.arange(len(df_attrib))

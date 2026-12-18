@@ -1,6 +1,6 @@
 # Quality & Sanity Audit Summary — H=12 Held-Out Test Inference
 
-A comprehensive audit was performed on the existing test inference results under [`results/test_inference/`](file:///c:/Users/newuser/Downloads/pro_X/X-Resilience-WDS/results/test_inference/) produced by candidate model [`models/detection_gnn_h12_candidate.pt`](file:///c:/Users/newuser/Downloads/pro_X/X-Resilience-WDS/models/detection_gnn_h12_candidate.pt) at threshold $\tau_{99.8} = 3.013382$.
+A comprehensive audit was performed on archived test-inference results under [`results/historical/pre_stage2/test_inference_legacy/`](.) produced by candidate model [`models/detection_gnn_h12_candidate.pt`](../../../../models/detection_gnn_h12_candidate.pt) at the historical threshold.
 
 ## Audit Scorecard
 
@@ -44,6 +44,6 @@ A comprehensive audit was performed on the existing test inference results under
 ## Proven Implementation Bug & Corrected Outputs
 
 An implementation bug was proven in timestamp parsing. As mandated by audit instructions:
-- Corrected execution script created: [`scratch/run_test_inference_corrected.py`](file:///c:/Users/newuser/Downloads/pro_X/X-Resilience-WDS/scratch/run_test_inference_corrected.py)
-- Corrected outputs saved separately under: [`results/test_inference/corrected/`](file:///c:/Users/newuser/Downloads/pro_X/X-Resilience-WDS/results/test_inference/corrected/)
-- Original outputs under `results/test_inference/` remain preserved without deletion or overwrite.
+- Corrected execution script created: [`scratch/run_test_inference_corrected.py`](../../../../scratch/run_test_inference_corrected.py)
+- Corrected outputs saved separately under: [`results/historical/pre_stage2/test_inference_corrected/`](../test_inference_corrected)
+- Earlier outputs are preserved under `results/historical/pre_stage2/test_inference_legacy/`.

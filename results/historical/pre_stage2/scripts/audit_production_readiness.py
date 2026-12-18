@@ -122,7 +122,7 @@ def main():
     print("   Created: pu3_extreme_score_analysis.csv")
 
     # 3. SEVERITY FORMULA NUMERICAL EVALUATION
-    df_episodes_corr = pd.read_csv("results/test_inference/corrected/test_anomaly_episodes.csv")
+    df_episodes_corr = pd.read_csv("results/historical/pre_stage2/test_inference_corrected/test_anomaly_episodes.csv")
     tau_locked = 3.013382
 
     severity_rows = []

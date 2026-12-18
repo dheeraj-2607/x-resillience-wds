@@ -66,7 +66,15 @@ This index distinguishes the verified five-seed Stage 1 benchmarks, corrected St
 
 ## Held-Out Test Inference
 
-`test_inference/corrected/` contains the saved test scores, contiguous episodes, sensor attribution, and calibrated threshold. The current threshold is 2.943899. Test inference is unsupervised; ground-truth intervals are used only in separate offline benchmarks.
+Superseded held-out test-inference outputs are archived under
+`historical/pre_stage2/test_inference_corrected/` and
+`historical/pre_stage2/test_inference_legacy/`. Do not cite or display these
+as current results. The dashboard will show test timelines only from
+`test_inference/final/`, after the locked Phase F evaluation.
+
+The dashboard's normal threshold is read from the selected seed/adjacency
+calibration sidecar saved alongside its checkpoint. The five-seed run report
+is used only when that sidecar is not present.
 
 The Step 1 detector-timed ranking uses SHAP evidence and hydraulic signatures without attack-aware masks or interval-conditioned evidence selection. Oracle timing remains a labeled evaluation upper bound. The separate `synthetic_attacks/synthetic_attack_pipeline_report.json` is a historical Stage 3 pipeline output and was not regenerated as part of this Stage 2 release. It predates the corrected label-independent detector-event localization procedure and must not be presented as current R4 evidence. Historical ablations and promotion audits remain available in their existing JSON/CSV/figure artifacts; their numeric results are not interchangeable with the Stage 1 five-seed table. CPIS is a configured prioritization score, not a probability; synthetic hydraulic and recovery simulations are not field-validated operational outcomes.
 

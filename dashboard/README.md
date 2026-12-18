@@ -14,14 +14,13 @@ From the repository root on Windows:
 
 ## Views
 
-1. **Executive Overview** — saved test-inference counts, calibrated threshold, and the
-   five-seed labeled validation metrics.
-2. **Anomaly Timeline** — test-set anomaly scores and threshold; displayed scores are
-   explicitly distinguished from the raw statistical score.
-3. **Episode Explorer & Severity** — saved contiguous episodes with derived severity and
-   residual-based CPIS estimates.
-4. **Sensor Attribution & PU3 Warning** — saved sensor attribution, including limitations
-   around inactive actuator channels.
+1. **Development Overview** — five-seed labeled Dataset04 validation metrics and the
+   selected checkpoint's normal-only calibration threshold.
+2. **Final Anomaly Timeline** — test-set anomaly scores, available only after Phase F.
+3. **Final Episode Explorer & Severity** — final-evaluation episodes, available only after
+   Phase F.
+4. **Sensor Attribution & PU3 Warning** — final-evaluation attribution, including
+   limitations around inactive actuator channels.
 5. **Topology & Region Mapping** — network-associated sensors and zones; a mapping is not
    proof of physical cause.
 6. **Ground-Truth Validation** — the labeled Dataset04 detection benchmark, kept separate
@@ -39,13 +38,17 @@ From the repository root on Windows:
 
 ## Data and interpretation
 
-The main views load corrected inference files under `results/test_inference/corrected/`,
-the calibrated threshold from `test_inference_report.json`, and five-seed metrics from
-`results/multiseed_detection_report.json`. The R4–R6 view reads the current reports under
-`results/`; see `results/STAGE2_RESULTS.md` for exact sources and measured findings.
+Before Phase F, all previous held-out inference outputs are archived under
+`results/historical/pre_stage2/` and are not loaded by the dashboard. The dashboard reads
+the default threshold from the selected seed's calibration sidecar alongside its
+checkpoint, falling back to the matching per-seed record in
+`results/multiseed_detection_report.json` when no sidecar is present. Final test inference
+must be written to `results/test_inference/final/`. The R4–R6 view reads the current
+reports under `results/`; see `results/STAGE2_RESULTS.md` for exact sources and measured
+findings.
 
-If the threshold or required test artifacts are unavailable, the dashboard displays an
-error instead of substituting a hard-coded threshold or fabricated episode values. A
-missing optional benchmark report is reported as unavailable. All physical impact and
-recovery results are WNTR simulations. CPIS is a prioritization score, and model
+Until final inference files exist, the dashboard reports the archived test timeline as
+unavailable and shows the five-seed Dataset04 development evidence instead. A missing
+optional benchmark report is reported as unavailable. All physical impact and recovery
+results are WNTR simulations. CPIS is a prioritization score, and model
 attribution/localization is not causal or malicious-intent confirmation.

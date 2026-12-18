@@ -68,7 +68,7 @@ All research artifacts, datasets, model checkpoints, configs, and test outputs r
 | `models/detection_gnn_h12_candidate.pt` | `8e85de2b871ff49bb0894f2eb97e3d9fd6087151e8f0ba7ee35006f890a93667` | UNTOUCHED |
 | `configs/config.yaml` | `fe88ac78daf2fef10c476d91bc35e361f586d35b5d8de7c1f6a27fc925160900` | UNTOUCHED |
 | Raw Datasets (`data/raw/*`) | Standard BATADAL Files | UNTOUCHED |
-| Test Inference (`results/test_inference/corrected/*`) | 2,066 Windows, 156 Anomalous, 17 Episodes | UNTOUCHED |
+| Test Inference (`results/historical/pre_stage2/test_inference_corrected/*`) | 2,066 Windows, 156 Anomalous, 17 Episodes | UNTOUCHED |
 | Operational Threshold ($\tau$) | `3.013382` | LOCKED |
 
 ---

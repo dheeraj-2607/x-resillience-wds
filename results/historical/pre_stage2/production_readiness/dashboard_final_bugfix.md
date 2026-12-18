@@ -8,8 +8,8 @@ This document records the root cause analysis, code corrections, automated test 
 
 ### A. Root Cause Analysis
 - The dashboard Executive Overview previously displayed `Contiguous Episodes = 23`.
-- `dashboard/app.py` computed `len(df_episodes)` directly from `results/test_inference/corrected/test_anomaly_episodes.csv`, which contained 23 total contiguous candidate segments exported from raw thresholding (including 6 isolated 1-hour noise blips at lower severity ranks).
-- However, the authoritative frozen test inference summary artifacts (`results/final_results_summary.json` and `results/test_inference/corrected/test_inference_report.json`) define **17 true contiguous anomaly episodes** (`contiguous_episodes_count = 17`) after eliminating pseudo-splits and filtering to the 17 authoritative contiguous episodes.
+- `dashboard/app.py` computed `len(df_episodes)` directly from `results/historical/pre_stage2/test_inference_corrected/test_anomaly_episodes.csv`, which contained 23 total contiguous candidate segments exported from raw thresholding (including 6 isolated 1-hour noise blips at lower severity ranks).
+- However, the authoritative frozen test inference summary artifacts (`results/final_results_summary.json` and `results/historical/pre_stage2/test_inference_corrected/test_inference_report.json`) define **17 true contiguous anomaly episodes** (`contiguous_episodes_count = 17`) after eliminating pseudo-splits and filtering to the 17 authoritative contiguous episodes.
 
 ### B. Exact Technical Fix
 - `dashboard/app.py` was updated to read `target_episodes_count` dynamically from `summary_data["unsupervised_test_set_observations"]["contiguous_episodes_count"]` (defaulting to 17).

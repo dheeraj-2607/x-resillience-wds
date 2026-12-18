@@ -13,8 +13,8 @@
 
 ## Executive Summary
 
-- **Production Model**: [`models/detection_gnn.pt`](file:///c:/Users/newuser/Downloads/pro_X/X-Resilience-WDS/models/detection_gnn.pt) remains **COMPLETELY UNTOUCHED** (SHA256: `056284e983ba...`).
-- **Candidate Model**: [`models/detection_gnn_h12_candidate.pt`](file:///c:/Users/newuser/Downloads/pro_X/X-Resilience-WDS/models/detection_gnn_h12_candidate.pt) ($95,236$ parameters) is **FROZEN & UNCHANGED** (SHA256: `8e85de2b871f...`).
+- **Production Model**: [`models/detection_gnn.pt`](../../../../models/detection_gnn.pt) remains **COMPLETELY UNTOUCHED** (SHA256: `056284e983ba...`).
+- **Candidate Model**: [`models/detection_gnn_h12_candidate.pt`](../../../../models/detection_gnn_h12_candidate.pt) ($95,236$ parameters) is **FROZEN & UNCHANGED** (SHA256: `8e85de2b871f...`).
 - **Dataset04 Validation Performance**: $\text{F1} = 0.6578$, $\text{Recall} = 0.7900$ ($173/219$ attack windows), $\text{Precision} = 0.5635$, $\text{ROC-AUC} = 0.9685$, $\text{PR-AUC} = 0.6769$, $\text{FPR} = 0.0341$.
 - **Test Set Observations**: $2,066$ evaluated windows, $156$ anomalous steps ($7.55\%$), $17$ true contiguous anomaly episodes. Zero test set labels accessed.
 - **Unit Test Suite**: **$41 / 41$ tests PASSED**.

@@ -38,9 +38,9 @@ This manifest catalogs all verified artifacts, SHA-256 checksums, timestamps, an
 | `results/final_h12_validation_report.json` | JSON | 8.2 KB | $H=12$ GNN on Dataset04: Precision=0.5635, Recall=0.7900, F1=0.6578, ROC-AUC=0.9685 |
 | `results/smote_baseline_report.json` | JSON | 1.5 KB | Leakage-free chronological SMOTE RF on Dataset04: Precision=0.0, Recall=0.0, F1=0.0, ROC-AUC=0.5230 |
 | `results/localization_benchmark_report.json` | JSON | 134 KB | 14-attack localization: Proposed Top-1=21.4%, Top-3=21.4%, Mean Hop Distance=17.93 vs Baseline B=21.57 |
-| `results/calibrated_threshold.json` | JSON | 222 B | Calibration threshold $\tau = 3.013382$ (99.8th percentile on normal calibration split) |
-| `results/test_inference/corrected/test_anomaly_scores.csv` | CSV | 120 KB | 2,066 evaluated test windows; 147 flagged anomalies using instrument variance floors |
-| `results/test_inference/corrected/test_anomaly_episodes.csv` | CSV | 4.8 KB | 17 contiguous operational anomaly episodes detected on the held-out test set |
+| `results/historical/pre_stage2/calibrated_threshold.json` | JSON | 222 B | Calibration threshold $\tau = 3.013382$ (99.8th percentile on normal calibration split) |
+| `results/historical/pre_stage2/test_inference_corrected/test_anomaly_scores.csv` | CSV | 120 KB | 2,066 evaluated test windows; 147 flagged anomalies using instrument variance floors |
+| `results/historical/pre_stage2/test_inference_corrected/test_anomaly_episodes.csv` | CSV | 4.8 KB | 17 contiguous operational anomaly episodes detected on the held-out test set |
 | `results/sensor_topology_info.json` | JSON | 357 B | Topological sensor inventory: 12 Pressures, 7 Levels, 12 Flows, 12 Statuses = 43 Sensors |
 
 ---
