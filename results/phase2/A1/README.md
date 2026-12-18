@@ -29,4 +29,4 @@ returned no hits. No current-source matches were found for the stale
   result values changed.
 - **Criterion:** stale F1/threshold values and machine-local links may remain
   only in the historical archive; passed.
-- **Commit hash:** pending.
+- **Implementation commit:** `678091d2`.
