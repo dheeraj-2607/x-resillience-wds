@@ -43,7 +43,7 @@ from src.detection.tank_balance import (
     load_dataset as load_balance_dataset,
 )
 from src.evaluation.data_prep import build_splits
-from src.evaluation.evaluate import DetectionEvaluator
+from src.detection.evaluate import DetectionEvaluator
 from src.evaluation.fair_localization import (
     evaluate_physics_method,
 )
@@ -343,9 +343,12 @@ def _write_localization_rows(
             ("F_physics_asset_rank", c1_row["F_physics_asset_rank_top3_list"]),
             ("random_guess", random_ranking),
         ):
-            c1_row[f"{method}_rank"] = (
-                ranking.index(target_asset) + 1 if target_asset in ranking else None
-            )
+            if method in ("A_raw_residual", "F_physics_asset_rank"):
+                c1_row[f"{method}_rank"] = c1_row.get(f"{method}_rank_of_target")
+            else:
+                c1_row[f"{method}_rank"] = (
+                    ranking.index(target_asset) + 1 if target_asset in ranking else None
+                )
             c1_row[f"{method}_top1"] = bool(ranking and ranking[0] == target_asset)
             c1_row[f"{method}_top3"] = target_asset in ranking[:3]
             c1_row[f"{method}_ranking"] = ranking
@@ -879,7 +882,7 @@ def _markdown_summary(
         )
         lines.append(
             f"| {dataset} | {detector} | "
-            f"{group['f1'].mean():.3f} ± {group['f1'].std(ddof=1) if len(group) > 1 else 0.0:.3f}; {group['f1'].median():.3f} | "
+            f"{group['f1_score'].mean():.3f} ± {group['f1_score'].std(ddof=1) if len(group) > 1 else 0.0:.3f}; {group['f1_score'].median():.3f} | "
             f"{group['recall'].mean():.3f} ± {group['recall'].std(ddof=1) if len(group) > 1 else 0.0:.3f}; {group['recall'].median():.3f} | "
             f"{fp_summary} | {per_seed_hits} |"
         )
