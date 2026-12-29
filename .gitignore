@@ -25,10 +25,8 @@ data/*
 !data/sim-dataset03/
 !data/sim-dataset03/**
 
-# Model files
-*.pt
-*.pth
-*.ckpt
+# Model files tracked so all checkpoints are included in the repository
+# (removed *.pt, *.pth, *.ckpt ignore rules)
 
 # Experiment/backups
 models/backups/
