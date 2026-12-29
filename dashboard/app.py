@@ -1266,6 +1266,103 @@ def main():
         else:
             st.info("Incident summary is unavailable until a valid CPIS report is generated.")
 
+        st.divider()
+        st.subheader("Phase II final evaluation (Phase F / D1)")
+        phase_f_dir = ROOT_DIR / "results" / "phase2" / "F1"
+        phase_f_report_path = phase_f_dir / "final_evaluation_report.json"
+        if phase_f_report_path.is_file():
+            import ast
+
+            phase_f_report = json.loads(phase_f_report_path.read_text(encoding="utf-8"))
+            st.caption(
+                f"Generated {phase_f_report.get('run_date')} from frozen tag commit "
+                f"`{str(phase_f_report.get('base_commit', ''))[:7]}` "
+                f"(reconstructed five-seed A3 checkpoints; official test `ATTACK_FLAG` used: "
+                f"`{phase_f_report.get('official_test_labels_used_for_hour_metrics')}`)."
+            )
+            det_path = phase_f_dir / "detection_by_seed.csv"
+            if det_path.is_file():
+                st.write("**Detection and fusion (mean ± s.d.; median across seeds)**")
+                det_df = pd.read_csv(det_path)
+                det_rows = []
+                for (ds, det_name), grp in det_df.groupby(["dataset", "detector"]):
+                    det_rows.append({
+                        "Dataset": ds,
+                        "Detector": det_name,
+                        "F1 (mean ± s.d.)": f"{grp['f1_score'].mean():.3f} ± {grp['f1_score'].std(ddof=1) if len(grp) > 1 else 0.0:.3f}",
+                        "F1 median": f"{grp['f1_score'].median():.3f}",
+                        "Recall mean": f"{grp['recall'].mean():.3f}",
+                        "Normal-hour FP (mean)": f"{grp['normal_hour_false_alarms'].mean():.1f}",
+                        "Attacks detected": "/".join(str(int(v)) for v in grp.sort_values("seed")["attacks_detected"]),
+                    })
+                st.dataframe(pd.DataFrame(det_rows), use_container_width=True, hide_index=True)
+
+            loc_path = phase_f_dir / "localization_by_attack.csv"
+            if loc_path.is_file():
+                st.write("**Localization (five-seed strict Top-1 / Top-3)**")
+                loc_df = pd.read_csv(loc_path)
+                loc_rows = []
+                for (ds, timing), grp in loc_df.groupby(["dataset", "timing"]):
+                    for method in ("A_raw_residual", "B_shap_direct_no_graph", "F_physics_asset_rank", "random_guess"):
+                        ps = grp.groupby("seed")[[f"{method}_top1", f"{method}_top3"]].mean() * 100.0
+                        loc_rows.append({
+                            "Dataset": ds,
+                            "Timing": timing,
+                            "Method": method,
+                            "Top-1 (mean ± s.d.)": f"{ps[f'{method}_top1'].mean():.1f}% ± {ps[f'{method}_top1'].std(ddof=1) if len(ps) > 1 else 0.0:.1f}%",
+                            "Top-3 (mean ± s.d.)": f"{ps[f'{method}_top3'].mean():.1f}% ± {ps[f'{method}_top3'].std(ddof=1) if len(ps) > 1 else 0.0:.1f}%",
+                            "Top-3 median": f"{ps[f'{method}_top3'].median():.1f}%",
+                        })
+                st.dataframe(pd.DataFrame(loc_rows), use_container_width=True, hide_index=True)
+
+            c2_path = phase_f_dir / "c2_per_attack.csv"
+            if c2_path.is_file():
+                st.write("**Method G (simulate-and-match, single ranking per alert)**")
+                c2_df = pd.read_csv(c2_path)
+                c2_rows = []
+                for (ds, timing), grp in c2_df.groupby(["dataset", "timing"]):
+                    ranks = pd.to_numeric(grp["target_rank"], errors="coerce")
+                    c2_rows.append({
+                        "Dataset": ds,
+                        "Timing": timing,
+                        "Evaluated / Total": f"{int((grp['status'] == 'EVALUATED').sum())}/{len(grp)}",
+                        "Strict Top-1": f"{int((ranks == 1).sum())}/{len(grp)}",
+                        "Strict Top-3": f"{int((ranks <= 3).sum())}/{len(grp)}",
+                    })
+                st.dataframe(pd.DataFrame(c2_rows), use_container_width=True, hide_index=True)
+
+            cpis_f_path = phase_f_dir / "cpis_per_attack.csv"
+            if cpis_f_path.is_file():
+                st.write("**D1 corrected CPIS (all 14 attacks)**")
+                st.dataframe(pd.read_csv(cpis_f_path), use_container_width=True, hide_index=True)
+
+            rec_f_path = phase_f_dir / "recovery_by_attack.csv"
+            if rec_f_path.is_file():
+                st.write("**D1 dynamic recovery vs no action (all 14 attacks)**")
+                rec_df = pd.read_csv(rec_f_path)
+                parsed_rows = []
+                for row in rec_df.itertuples(index=False):
+                    opt = ast.literal_eval(row.optimizer_best) if isinstance(row.optimizer_best, str) else {}
+                    parsed_rows.append({
+                        "strategy": row.localization_strategy,
+                        "ud_red_pct": opt.get("unmet_demand_reduction_pct_vs_no_action"),
+                        "pv_red_pct": opt.get("pressure_violation_hours_reduction_pct_vs_no_action"),
+                    })
+                parsed_df = pd.DataFrame(parsed_rows)
+                rec_summary = []
+                for strategy, grp in parsed_df.groupby("strategy"):
+                    rec_summary.append({
+                        "Strategy": strategy,
+                        "Evaluated": int(len(grp)),
+                        "Mean unmet-demand red. (%)": f"{grp['ud_red_pct'].mean():.3f}",
+                        "Median unmet-demand red. (%)": f"{grp['ud_red_pct'].median():.3f}",
+                        "Mean pressure-violation red. (%)": f"{grp['pv_red_pct'].mean():.3f}",
+                        "Median pressure-violation red. (%)": f"{grp['pv_red_pct'].median():.3f}",
+                    })
+                st.dataframe(pd.DataFrame(rec_summary), use_container_width=True, hide_index=True)
+        else:
+            st.info("Phase F final evaluation artifacts (`results/phase2/F1/`) are not present.")
+
     # TAB 8: LIVE DEMONSTRATION / WHAT-IF SIMULATION
     with tab_demo:
         st.subheader("Presentation Demo Mode: Multi-Component Anomaly Simulation & Explainable Incident Workflow")

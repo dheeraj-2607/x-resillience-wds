@@ -49,8 +49,11 @@ The main views load the archived pre-Stage-2 inference files under
 `results/historical/pre_stage2/test_inference_corrected/` and per-seed calibration
 thresholds from checkpoint sidecars when available, falling back to the saved
 multiseed report when sidecars are absent. The fallback source is shown in the
-dashboard. The R4–R6 view reads current reports under `results/`; see
-`results/STAGE2_RESULTS.md` for exact sources and measured findings.
+dashboard. The R4–R6 view reads current reports under `results/` plus the final Phase F / D1
+evaluation tables under `results/phase2/F1/` (detection, localization, Method G,
+corrected CPIS, and recovery for all 14 attacks); see
+`results/STAGE2_RESULTS.md` and `results/PHASE2_RESULTS.md` for exact sources and
+measured findings.
 The physics timeline reads `results/phase2/E1/physics_alarm_episodes.csv`, generated from
 Dataset03/04 only; missing evidence is reported rather than inferred from test-set data.
 
