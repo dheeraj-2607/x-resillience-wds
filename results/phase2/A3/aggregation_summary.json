@@ -1,0 +1,142 @@
+{
+  "status": "reconstructed_five_seed_a3",
+  "protocol_deviation": "Checkpoints newly trained after user authorized creation of missing checkpoints; these are not the original checkpoints.",
+  "test_set_loaded": false,
+  "training_data": "data/raw/BATADAL_dataset03.csv",
+  "validation_data": "data/raw/BATADAL_dataset04.csv",
+  "synthetic_data": "results/method_e_generalization/scenarios/",
+  "seeds": [
+    42,
+    123,
+    2024,
+    3407,
+    9999
+  ],
+  "epochs": 50,
+  "threshold_percentile": 99.8,
+  "aggregations": {
+    "mean": {
+      "dataset04_f1_mean": 0.4727700750777458,
+      "dataset04_f1_sd": 0.012469964450828378,
+      "dataset04_attacks_detected_by_seed": {
+        "42": 6,
+        "123": 6,
+        "2024": 6,
+        "3407": 6,
+        "9999": 6
+      },
+      "synthetic_scenarios_detected_by_seed": {
+        "42": 35,
+        "123": 57,
+        "2024": 33,
+        "3407": 42,
+        "9999": 48
+      }
+    },
+    "max": {
+      "dataset04_f1_mean": 0.47578180578729673,
+      "dataset04_f1_sd": 0.03176845843063713,
+      "dataset04_attacks_detected_by_seed": {
+        "42": 7,
+        "123": 7,
+        "2024": 7,
+        "3407": 7,
+        "9999": 6
+      },
+      "synthetic_scenarios_detected_by_seed": {
+        "42": 55,
+        "123": 56,
+        "2024": 56,
+        "3407": 54,
+        "9999": 54
+      }
+    },
+    "top3": {
+      "dataset04_f1_mean": 0.4844614335693553,
+      "dataset04_f1_sd": 0.029344512802233762,
+      "dataset04_attacks_detected_by_seed": {
+        "42": 6,
+        "123": 6,
+        "2024": 6,
+        "3407": 6,
+        "9999": 6
+      },
+      "synthetic_scenarios_detected_by_seed": {
+        "42": 33,
+        "123": 60,
+        "2024": 63,
+        "3407": 55,
+        "9999": 59
+      }
+    }
+  },
+  "decision": {
+    "max": {
+      "mean_f1_improvement": 0.0030117307095509083,
+      "no_seed_detects_fewer_attacks": true,
+      "criterion_met": false
+    },
+    "top3": {
+      "mean_f1_improvement": 0.01169135849160946,
+      "no_seed_detects_fewer_attacks": true,
+      "criterion_met": false
+    }
+  },
+  "criterion": "adopt only if mean Dataset04 F1 improves by >= 0.03 and no seed detects fewer attacks than mean",
+  "data_hashes": {
+    "dataset03_sha256": "8ca6cb851242254d2605b5a53ba3ba5009e2213a545d65396615f1ce0b426e1b",
+    "dataset04_sha256": "4746beab2cfcdb5e68c7fa197a7522aecb70189d61dcc3eb1f870d2ce387068b"
+  },
+  "checkpoints": [
+    {
+      "seed": 42,
+      "checkpoint": "models\\seeds\\detection_gnn_A_CTOWN_seed42.pt",
+      "sha256": "b1c07848372e0771f504452544f970d0458ab37a5be71efb26282fef5a15d51c",
+      "training_metadata": "models\\seeds\\detection_gnn_A_CTOWN_seed42.training.json",
+      "calibration_sidecar": "models\\seeds\\detection_gnn_A_CTOWN_seed42.calibration.json",
+      "first_epoch_train_mse": 0.680638716369334,
+      "last_epoch_train_mse": 0.3776935900375514,
+      "epochs": 50
+    },
+    {
+      "seed": 123,
+      "checkpoint": "models\\seeds\\detection_gnn_A_CTOWN_seed123.pt",
+      "sha256": "e8df45f0662fd2e3e5eb98e09e6c19e6cd4570fad6f1f4218983606b6aff70be",
+      "training_metadata": "models\\seeds\\detection_gnn_A_CTOWN_seed123.training.json",
+      "calibration_sidecar": "models\\seeds\\detection_gnn_A_CTOWN_seed123.calibration.json",
+      "first_epoch_train_mse": 0.6731981718975386,
+      "last_epoch_train_mse": 0.3721950646545858,
+      "epochs": 50
+    },
+    {
+      "seed": 2024,
+      "checkpoint": "models\\seeds\\detection_gnn_A_CTOWN_seed2024.pt",
+      "sha256": "cd9a6fae4abf6f6dd2e05e379dbc55a46559868ba8016ac4b6fe8770f9662753",
+      "training_metadata": "models\\seeds\\detection_gnn_A_CTOWN_seed2024.training.json",
+      "calibration_sidecar": "models\\seeds\\detection_gnn_A_CTOWN_seed2024.calibration.json",
+      "first_epoch_train_mse": 0.6855223896081907,
+      "last_epoch_train_mse": 0.3857774105853666,
+      "epochs": 50
+    },
+    {
+      "seed": 3407,
+      "checkpoint": "models\\seeds\\detection_gnn_A_CTOWN_seed3407.pt",
+      "sha256": "1c847fa68d65d997436cef020b2061216894bb827a6015162bdddcc6ee5ed0f8",
+      "training_metadata": "models\\seeds\\detection_gnn_A_CTOWN_seed3407.training.json",
+      "calibration_sidecar": "models\\seeds\\detection_gnn_A_CTOWN_seed3407.calibration.json",
+      "first_epoch_train_mse": 0.6832485424337339,
+      "last_epoch_train_mse": 0.3959724223178544,
+      "epochs": 50
+    },
+    {
+      "seed": 9999,
+      "checkpoint": "models\\seeds\\detection_gnn_A_CTOWN_seed9999.pt",
+      "sha256": "940a3e92927bac3e5f840d97c03caef799bb0b209b7d7a9bf1d375b5313ade7d",
+      "training_metadata": "models\\seeds\\detection_gnn_A_CTOWN_seed9999.training.json",
+      "calibration_sidecar": "models\\seeds\\detection_gnn_A_CTOWN_seed9999.calibration.json",
+      "first_epoch_train_mse": 0.6851110315015679,
+      "last_epoch_train_mse": 0.3902689417345488,
+      "epochs": 50
+    }
+  ]
+}

@@ -33,7 +33,7 @@ import src.root_cause.assessment as root_cause_assessment_module
 
 # Root path configuration
 ROOT_DIR = Path(__file__).resolve().parents[1]
-CORRECTED_DIR = ROOT_DIR / "results" / "test_inference" / "corrected"
+CORRECTED_DIR = ROOT_DIR / "results" / "historical" / "pre_stage2" / "test_inference_corrected"
 PROCESSED_DIR = ROOT_DIR / "data" / "processed"
 TRAINING_METRICS_FILE = ROOT_DIR / "results" / "multiseed_detection_report.json"
 CONFIG_FILE = ROOT_DIR / "configs" / "config.yaml"
@@ -51,31 +51,94 @@ TERMINOLOGY_POLICY_NOTICE = (
     "No unverified attribution to cyberattack mechanisms is asserted."
 )
 
-_threshold_report = CORRECTED_DIR / "test_inference_report.json"
-
-
-def _load_operational_threshold(path: Path = _threshold_report) -> tuple[float | None, str | None]:
+def _load_seed_calibration_thresholds(
+    path: Path = TRAINING_METRICS_FILE,
+    adjacency: str = "A_CTOWN",
+    checkpoint_dir: Path = ROOT_DIR / "models" / "seeds",
+) -> tuple[dict[int, float], dict[int, str], str | None]:
     path = Path(path)
     if not path.is_file():
-        return None, f"Calibrated threshold report not found: {path}"
+        return {}, {}, f"Per-seed calibration report not found: {path}"
     try:
         report = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
-        return None, f"Could not read calibrated threshold report {path}: {exc}"
-    if not isinstance(report, dict):
-        return None, "Calibrated threshold report must be a JSON object."
-    value = report.get("operational_threshold")
-    if (
-        isinstance(value, bool)
-        or not isinstance(value, (int, float))
-        or not np.isfinite(float(value))
-        or float(value) <= 0.0
+        return {}, {}, f"Could not read per-seed calibration report {path}: {exc}"
+    if not isinstance(report, dict) or not isinstance(report.get("runs"), list):
+        return {}, {}, "Per-seed calibration report must contain a runs list."
+
+    thresholds: dict[int, float] = {}
+    sources: dict[int, str] = {}
+    checkpoint_dir = Path(checkpoint_dir)
+    for run in report["runs"]:
+        if not isinstance(run, dict):
+            return {}, {}, "Per-seed calibration report contains a malformed run."
+        if run.get("adjacency") != adjacency:
+            continue
+        seed = run.get("seed")
+        value = (run.get("report") or {}).get("threshold")
+        if isinstance(seed, bool) or not isinstance(seed, int):
+            return {}, {}, f"Per-seed calibration report has an invalid seed: {seed!r}."
+        if (
+            isinstance(value, bool)
+            or not isinstance(value, (int, float))
+            or not np.isfinite(float(value))
+            or float(value) <= 0.0
+        ):
+            return {}, {}, f"Per-seed calibration report has an invalid threshold for seed {seed}."
+        if seed in thresholds:
+            return {}, {}, f"Per-seed calibration report contains duplicate {adjacency} seed {seed}."
+
+        sidecars = (
+            checkpoint_dir / f"detection_gnn_{adjacency}_seed{seed}.calibration.json",
+            ROOT_DIR / "models" / f"detection_gnn_seed{seed}.calibration.json",
+        )
+        sidecar = next((candidate for candidate in sidecars if candidate.is_file()), None)
+        if sidecar is not None:
+            try:
+                metadata = json.loads(sidecar.read_text(encoding="utf-8"))
+            except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+                return {}, {}, f"Could not read checkpoint calibration {sidecar}: {exc}"
+            if not isinstance(metadata, dict):
+                return {}, {}, f"Checkpoint calibration must be a JSON object: {sidecar}."
+            if metadata.get("seed") != seed or metadata.get("adjacency", adjacency) != adjacency:
+                return {}, {}, f"Checkpoint calibration identity does not match seed {seed}: {sidecar}."
+            checkpoint_value = metadata.get("calibration_threshold")
+            if checkpoint_value is None:
+                aggregation_thresholds = metadata.get("aggregation_thresholds")
+                if isinstance(aggregation_thresholds, dict):
+                    checkpoint_value = aggregation_thresholds.get("mean")
+            if (
+                isinstance(checkpoint_value, bool)
+                or not isinstance(checkpoint_value, (int, float))
+                or not np.isfinite(float(checkpoint_value))
+                or float(checkpoint_value) <= 0.0
+            ):
+                return {}, {}, f"Checkpoint calibration has an invalid threshold: {sidecar}."
+            thresholds[seed] = float(checkpoint_value)
+            sources[seed] = "checkpoint sidecar"
+        else:
+            thresholds[seed] = float(value)
+            sources[seed] = "saved multiseed report fallback"
+
+    expected_seeds = report.get("seeds", [])
+    if not isinstance(expected_seeds, list) or not thresholds or any(
+        seed not in thresholds for seed in expected_seeds
     ):
-        return None, "Calibrated threshold report has an invalid operational_threshold."
-    return float(value), None
+        return {}, {}, f"Per-seed calibration report is missing {adjacency} thresholds."
+    return dict(sorted(thresholds.items())), dict(sorted(sources.items())), None
 
 
-THRESHOLD_TAU, THRESHOLD_TAU_ERROR = _load_operational_threshold()
+(
+    SEED_CALIBRATION_THRESHOLDS,
+    SEED_CALIBRATION_SOURCES,
+    SEED_CALIBRATION_ERROR,
+) = _load_seed_calibration_thresholds()
+THRESHOLD_TAU = (
+    float(np.median(list(SEED_CALIBRATION_THRESHOLDS.values())))
+    if SEED_CALIBRATION_THRESHOLDS
+    else None
+)
+THRESHOLD_TAU_ERROR = SEED_CALIBRATION_ERROR
 
 
 def _get_root_cause_assessor():
@@ -92,6 +155,47 @@ def _format_validation_metric(value: float | None) -> str:
     if value is None or not np.isfinite(float(value)):
         return "N/A"
     return f"{float(value):.4f}"
+
+
+def _exact_residual_score_shares(
+    sensor_scores: np.ndarray,
+    sensor_names: list[str],
+) -> pd.DataFrame:
+    """Return exact per-sensor shares of the dashboard's mean residual score."""
+    values = np.asarray(sensor_scores, dtype=float)
+    if values.ndim != 1 or values.shape[0] != len(sensor_names):
+        raise ValueError("One residual score is required for each sensor name.")
+    if not np.isfinite(values).all() or np.any(values < 0.0):
+        raise ValueError("Residual scores must be finite and non-negative.")
+    total = float(values.sum())
+    shares = values / total if total > 0.0 else np.zeros_like(values)
+    order = np.argsort(-values, kind="stable")
+    return pd.DataFrame({
+        "Sensor": [sensor_names[index] for index in order],
+        "Normalized residual": values[order],
+        "Exact score share (%)": 100.0 * shares[order],
+    })
+
+
+def _load_physics_alarm_episodes(path: Path) -> tuple[pd.DataFrame | None, str | None]:
+    path = Path(path)
+    if not path.is_file():
+        return None, f"Physics alarm evidence not found: {path}"
+    try:
+        frame = pd.read_csv(path)
+        required = {
+            "alarm_source", "start_time", "end_time", "asset", "sensor",
+            "hours", "reason", "attack_ids",
+        }
+        if not required.issubset(frame.columns):
+            return None, "Physics alarm evidence is missing required columns."
+        frame["start_time"] = pd.to_datetime(frame["start_time"], errors="raise")
+        frame["end_time"] = pd.to_datetime(frame["end_time"], errors="raise")
+        if (frame["end_time"] < frame["start_time"]).any():
+            return None, "Physics alarm evidence contains an episode ending before it starts."
+        return frame, None
+    except (OSError, UnicodeDecodeError, pd.errors.ParserError, ValueError) as exc:
+        return None, f"Could not read physics alarm evidence {path}: {exc}"
 
 
 def _format_mean_std(metric: dict) -> str:
@@ -401,12 +505,27 @@ def load_dashboard_data() -> Tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, dic
 def main():
     st.title("X-Resilience-WDS: SpatioTemporalGNN Research Dashboard")
     st.caption(TERMINOLOGY_POLICY_NOTICE)
+    if SEED_CALIBRATION_THRESHOLDS:
+        seed_values = ", ".join(
+            f"{seed}: {threshold:.4f} ({SEED_CALIBRATION_SOURCES[seed]})"
+            for seed, threshold in SEED_CALIBRATION_THRESHOLDS.items()
+        )
+        st.caption(
+            "Historical pre-Stage-2 inference artifacts are shown for reference. "
+            f"A_CTOWN per-seed calibration thresholds from the saved multiseed report: "
+            f"{seed_values}. The scalar reference threshold is their median "
+            f"({THRESHOLD_TAU:.4f})."
+        )
 
     try:
         df_scores, df_episodes, df_attribution, summary_data, component_map = load_dashboard_data()
     except Exception as e:
         st.error(f"Failed to load dataset artifacts: {e}")
-        st.info("Check the corrected test-inference files and calibrated threshold under `results/test_inference/corrected/`.")
+        st.info(
+            "Check the archived pre-Stage-2 test-inference artifacts under "
+            "`results/historical/pre_stage2/test_inference_corrected/` and the "
+            "per-seed calibration report under `results/multiseed_detection_report.json`."
+        )
         return
 
     threshold_tau = float(summary_data["operational_threshold"])
@@ -544,6 +663,43 @@ def main():
 
         fig.update_layout(height=500, hovermode="x unified")
         st.plotly_chart(fig, use_container_width=True)
+
+        st.markdown("---")
+        st.subheader("Dataset04 physics-check episode timeline")
+        st.caption(
+            "Control-rule, tank-balance, and frozen/replay episodes are shown with their source and "
+            "plain-language reason. These Dataset04 validation events are separate from the historical "
+            "test-set anomaly-score plot above; no test-set physics alarms are inferred here."
+        )
+        physics_path = ROOT_DIR / "results" / "phase2" / "E1" / "physics_alarm_episodes.csv"
+        physics_episodes, physics_error = _load_physics_alarm_episodes(physics_path)
+        if physics_error:
+            st.warning(physics_error)
+        elif physics_episodes is not None and not physics_episodes.empty:
+            physics_figure = px.timeline(
+                physics_episodes,
+                x_start="start_time",
+                x_end="end_time",
+                y="asset",
+                color="alarm_source",
+                hover_name="reason",
+                hover_data=["sensor", "hours", "attack_ids"],
+                title="Dataset04 physics alarms by source and asset",
+            )
+            physics_figure.update_layout(height=500, yaxis=dict(autorange="reversed"))
+            st.plotly_chart(physics_figure, use_container_width=True)
+            st.dataframe(
+                physics_episodes[
+                    [
+                        "alarm_source", "start_time", "end_time", "asset",
+                        "sensor", "hours", "reason", "attack_ids",
+                    ]
+                ],
+                use_container_width=True,
+                hide_index=True,
+            )
+        else:
+            st.info("No Dataset04 physics-check episodes were recorded.")
 
         if not use_log:
             st.warning(
@@ -799,7 +955,6 @@ def main():
         method_labels = {
             "A_raw_residual": "A · Raw residual",
             "B_shap_direct_no_graph": "B · SHAP",
-            "D_proposed_ppr_plus_shap": "D · PPR + SHAP",
             "E_hydraulic_signature": "E · Hydraulic signature",
             "E2_signature_own_masked": "E2 · Candidate-own masked",
         }
@@ -905,7 +1060,9 @@ def main():
 
         st.markdown("---")
         st.subheader("R5 — Hydraulic impact and CPIS")
-        cpis_path = ROOT_DIR / "results" / "cpis_simulation_report.json"
+        cpis_path = ROOT_DIR / "results" / "phase2" / "A2" / "cpis_simulation_report.json"
+        if not cpis_path.exists():
+            cpis_path = ROOT_DIR / "results" / "cpis_simulation_report.json"
         cpis_report, cpis_error = _load_optional_json_report(
             cpis_path,
             ("simulation", "weight_sensitivity", "table_r5"),
@@ -932,12 +1089,16 @@ def main():
             cpis_rows = []
             for row in cpis_report["table_r5"]:
                 factors = row.get("impact_factors") or {}
+                simulation_status = row.get(
+                    "simulation_status",
+                    "simulated" if row.get("simulation_success") else "failed",
+                )
                 cpis_rows.append({
                     "Attack ID": row.get("attack_id"),
                     "Category": row.get("attack_category"),
                     "Mechanism": row.get("simulation_mechanism"),
-                    "Success": row.get("simulation_success"),
-                    "CPIS": row.get("cpis_score"),
+                    "Status": simulation_status.replace("_", " "),
+                    "CPIS": "not simulated" if simulation_status == "not_simulated" else row.get("cpis_score"),
                     "Pressure": factors.get("pressure_impact"),
                     "Flow/storage": factors.get("flow_impact"),
                     "Service": factors.get("service_disruption"),
@@ -1324,6 +1485,22 @@ def main():
                         score_dist = float(np.mean(Z_dist[0, 11, :]))
 
                         sensor_res_dist = Z_dist[0, 11, :]
+                        exact_share_table = _exact_residual_score_shares(
+                            sensor_res_dist,
+                            sensor_cols,
+                        )
+                        leading_shares = exact_share_table[
+                            exact_share_table["Exact score share (%)"] > 0.0
+                        ].head(2)
+                        if leading_shares.empty:
+                            exact_share_summary = "The normalized residual score is zero."
+                        else:
+                            share_total = float(leading_shares["Exact score share (%)"].sum())
+                            share_sensors = " and ".join(leading_shares["Sensor"].tolist())
+                            exact_share_summary = (
+                                f"{share_total:.1f}% of the anomaly score comes from "
+                                f"{share_sensors} (exact normalized-residual shares)."
+                            )
                         top_attr_idx = np.argsort(sensor_res_dist)[::-1][:5]
 
                         def get_stype(name: str) -> str:
@@ -1412,6 +1589,8 @@ def main():
                             "normal_signal": normal_window_raw[target_col].values,
                             "disturbed_signal": disturbed_window[target_col].values,
                             "top_attrib_sensors": top_attrib_sensors,
+                            "exact_score_shares": exact_share_table.to_dict("records"),
+                            "exact_share_summary": exact_share_summary,
                             "target_col": target_col,
                             "sel_category": sel_category,
                             "sel_dist_type": sel_dist_type,
@@ -1635,7 +1814,25 @@ def main():
 
                 # PART 7, 8, 9, 10 — XAI (SHAP & LIME)
                 st.markdown("---")
-                st.subheader("Explainable AI (XAI) Analysis: SHAP vs LIME")
+                st.subheader("Primary explanation: exact anomaly-score shares")
+                st.caption(
+                    "The model score is the mean of per-sensor normalized squared residuals. "
+                    "Each exact share is that sensor's residual divided by the sum across sensors; "
+                    "this explains score composition, not the cause of the disturbance."
+                )
+                st.write(f"**{res['exact_share_summary']}**")
+                st.dataframe(
+                    pd.DataFrame(res["exact_score_shares"]),
+                    use_container_width=True,
+                    hide_index=True,
+                )
+
+                st.markdown("---")
+                st.subheader("Secondary explanation: which inputs drove the forecast?")
+                st.caption(
+                    "SHAP and LIME attribute the forecast behavior to inputs; they answer a different "
+                    "question from the exact residual shares above."
+                )
 
                 xcol1, xcol2 = st.columns(2)
 
@@ -1728,7 +1925,8 @@ def main():
                     f"MODEL RESULT        : {'Statistical Anomaly Detected' if res['is_detected'] else ' Normal / Below Threshold'}\n"
                     f"ANOMALY SCORE       : {res['score_dist']:.4f} (Baseline: {res['score_norm']:.4f})\n"
                     f"THRESHOLD (τ)       : {res['threshold']:.6f}\n"
-                    f"PRIMARY EVIDENCE    : Sensor {res['target_col']} residual deviation + associated pressure/flow residual shifts\n"
+                    f"PRIMARY EVIDENCE    : {res['exact_share_summary']}\n"
+                    f"FORECAST INPUTS     : SHAP {top_shap_str}; LIME {top_lime_str}\n"
                     f"ROOT-CAUSE CANDIDATE: {res['root_cause_assessment']['candidate_sensor']} ({res['root_cause_assessment']['candidate_component']})\n"
                     f"ROOT-CAUSE BASIS    : {res['root_cause_assessment']['hypothesis']} ({res['root_cause_assessment']['confidence']})\n"
                     f"TOP AFFECTED DMA    : {res['zone_localization']['top_zone']} (attribution-pooled zone embedding)\n"

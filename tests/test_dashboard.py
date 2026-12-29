@@ -16,7 +16,12 @@ import pytest
 import yaml
 
 ROOT_DIR = Path(__file__).resolve().parents[1]
-CORRECTED_DIR = ROOT_DIR / "results" / "test_inference" / "corrected"
+CORRECTED_DIR = ROOT_DIR / "results" / "historical" / "pre_stage2" / "test_inference_corrected"
+
+
+def _skip_without_demo_checkpoint():
+    if not (ROOT_DIR / "models" / "detection_gnn.pt").is_file():
+        pytest.skip("Dashboard demo integration requires models/detection_gnn.pt.")
 
 
 def test_cpis_is_bounded_and_responds_to_impact_inputs():
@@ -71,6 +76,41 @@ def test_cpis_derives_all_four_roadmap_factors_from_sensor_residuals():
     assert factors["flow_impact"] == pytest.approx(0.75)
     assert factors["service_disruption"] == pytest.approx(0.7)
     assert 0.0 <= factors["affected_zone_fraction"] <= 1.0
+
+
+def test_exact_residual_score_shares_are_finite_and_sum_to_one_hundred():
+    from dashboard.app import _exact_residual_score_shares
+
+    shares = _exact_residual_score_shares(
+        np.asarray([3.0, 1.0, 0.0]),
+        ["F_PU7", "L_T4", "P_J1"],
+    )
+
+    assert shares["Sensor"].tolist() == ["F_PU7", "L_T4", "P_J1"]
+    assert shares["Exact score share (%)"].tolist() == pytest.approx([75.0, 25.0, 0.0])
+    assert shares["Exact score share (%)"].sum() == pytest.approx(100.0)
+
+
+def test_exact_residual_score_shares_reject_invalid_inputs():
+    from dashboard.app import _exact_residual_score_shares
+
+    with pytest.raises(ValueError, match="finite and non-negative"):
+        _exact_residual_score_shares(np.asarray([1.0, np.nan]), ["P_J1", "P_J2"])
+
+
+def test_physics_alarm_timeline_has_source_and_readable_reasons():
+    from dashboard.app import _load_physics_alarm_episodes
+
+    path = ROOT_DIR / "results" / "phase2" / "E1" / "physics_alarm_episodes.csv"
+    episodes, error = _load_physics_alarm_episodes(path)
+
+    assert error is None
+    assert episodes is not None
+    assert not episodes.empty
+    assert {"B1 control-rule", "B2 tank-balance", "B3 frozen/replay"} <= set(
+        episodes["alarm_source"]
+    )
+    assert episodes["reason"].str.len().gt(0).all()
 
 
 def test_config_keeps_batadal_training_validation_and_test_files_separate():
@@ -131,14 +171,21 @@ def test_dashboard_uses_multiseed_training_metrics_and_formats_validation_values
 
 
 def test_dashboard_handles_missing_or_malformed_multiseed_metrics(tmp_path):
-    from dashboard.app import _load_training_metrics_report, _load_operational_threshold, _load_optional_json_report
+    from dashboard.app import (
+        _load_optional_json_report,
+        _load_seed_calibration_thresholds,
+        _load_training_metrics_report,
+    )
 
     missing = _load_training_metrics_report(tmp_path / "missing.json")
     assert missing["available"] is False
     assert "not found" in missing["error"]
 
-    threshold, error = _load_operational_threshold(tmp_path / "missing_threshold.json")
-    assert threshold is None
+    thresholds, sources, error = _load_seed_calibration_thresholds(
+        tmp_path / "missing_threshold.json"
+    )
+    assert thresholds == {}
+    assert sources == {}
     assert "not found" in error
 
     malformed_path = tmp_path / "malformed.json"
@@ -294,17 +341,87 @@ class TestDashboardDataIntegrity:
 
 
 class TestDemoModeIntegrity:
-    def test_demo_uses_locked_threshold(self):
-        """Verify dashboard threshold matches corrected held-out calibration."""
-        from dashboard.app import THRESHOLD_TAU
-        report_path = ROOT_DIR / "results" / "test_inference" / "corrected" / "test_inference_report.json"
+    def test_demo_uses_per_seed_calibration_and_checkpoint_sidecars(self, tmp_path):
+        """Verify dashboard prefers sidecar calibration and falls back per seed."""
+        from dashboard.app import (
+            SEED_CALIBRATION_THRESHOLDS,
+            THRESHOLD_TAU,
+            _load_seed_calibration_thresholds,
+        )
         import json
 
+        report_path = ROOT_DIR / "results" / "multiseed_detection_report.json"
         report = json.loads(report_path.read_text(encoding="utf-8"))
-        assert THRESHOLD_TAU == report["operational_threshold"]
+        expected = {
+            run["seed"]: run["report"]["threshold"]
+            for run in report["runs"]
+            if run["adjacency"] == "A_CTOWN"
+        }
+        seed = next(iter(expected))
+        sidecar = tmp_path / f"detection_gnn_A_CTOWN_seed{seed}.calibration.json"
+        sidecar.write_text(
+            json.dumps({
+                "seed": seed,
+                "adjacency": "A_CTOWN",
+                "calibration_threshold": expected[seed] + 0.1,
+            }),
+            encoding="utf-8",
+        )
+        thresholds, sources, error = _load_seed_calibration_thresholds(
+            report_path,
+            checkpoint_dir=tmp_path,
+        )
+        assert error is None
+        assert thresholds[seed] == pytest.approx(expected[seed] + 0.1)
+        assert sources[seed] == "checkpoint sidecar"
+        assert all(
+            source == "saved multiseed report fallback"
+            for other_seed, source in sources.items()
+            if other_seed != seed
+        )
+        assert set(SEED_CALIBRATION_THRESHOLDS) == set(expected)
+        assert THRESHOLD_TAU == pytest.approx(
+            np.median(list(SEED_CALIBRATION_THRESHOLDS.values()))
+        )
+
+    def test_demo_reads_mean_threshold_from_reconstructed_a3_sidecar(self, tmp_path):
+        from dashboard.app import _load_seed_calibration_thresholds
+
+        report_path = ROOT_DIR / "results" / "multiseed_detection_report.json"
+        report = json.loads(report_path.read_text(encoding="utf-8"))
+        expected = {
+            run["seed"]: run["report"]["threshold"]
+            for run in report["runs"]
+            if run["adjacency"] == "A_CTOWN"
+        }
+        seed = next(iter(expected))
+        sidecar = tmp_path / f"detection_gnn_A_CTOWN_seed{seed}.calibration.json"
+        selected_threshold = expected[seed] + 0.25
+        sidecar.write_text(
+            json.dumps({
+                "seed": seed,
+                "adjacency": "A_CTOWN",
+                "aggregation_thresholds": {
+                    "mean": selected_threshold,
+                    "max": selected_threshold + 1.0,
+                    "top3": selected_threshold + 2.0,
+                },
+            }),
+            encoding="utf-8",
+        )
+
+        thresholds, sources, error = _load_seed_calibration_thresholds(
+            report_path,
+            checkpoint_dir=tmp_path,
+        )
+
+        assert error is None
+        assert thresholds[seed] == pytest.approx(selected_threshold)
+        assert sources[seed] == "checkpoint sidecar"
 
     def test_demo_pipeline_sensor_categories_discoverable(self):
         """Verify all 6 monitored WDS sensor categories are discoverable from the 43 sensors."""
+        _skip_without_demo_checkpoint()
         from dashboard.app import load_demo_pipeline
         demo_pipe = load_demo_pipeline()
         sensor_cols = demo_pipe["sensor_cols"]
@@ -327,6 +444,7 @@ class TestDemoModeIntegrity:
         assert np.isfinite(demo_pipe["calibrated_threshold"])
 
     def test_demo_reloads_stale_graph_builder_module(self, monkeypatch):
+        _skip_without_demo_checkpoint()
         import src.network.graph_builder as graph_builder
         from dashboard.app import load_demo_pipeline
 
@@ -356,6 +474,7 @@ class TestDemoModeIntegrity:
 
     def test_demo_synthetic_injection_in_memory_only(self):
         """Verify synthetic anomaly injection modifies only in-memory objects."""
+        _skip_without_demo_checkpoint()
         from dashboard.app import load_demo_pipeline
         import numpy as np
 
@@ -377,6 +496,7 @@ class TestDemoModeIntegrity:
 
     def test_xai_shap_and_lime_real_calculated_values(self):
         """Verify SHAP and LIME explanations are calculated from frozen GNN model with real values."""
+        _skip_without_demo_checkpoint()
         from dashboard.app import load_demo_pipeline
         from src.explainability import compute_xai_explanations
         demo_pipe = load_demo_pipeline()
@@ -413,6 +533,7 @@ class TestDemoModeIntegrity:
 
     def test_topology_impact_and_rerouting_analysis(self):
         """Verify topology impact path and operational rerouting calculation."""
+        _skip_without_demo_checkpoint()
         from dashboard.app import load_demo_pipeline
         from src.impact.topology import analyze_topology_and_impact
         demo_pipe = load_demo_pipeline()

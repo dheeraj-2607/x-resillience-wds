@@ -6,14 +6,14 @@ Corrected Held-Out Test Inference Pipeline for BATADAL_test_dataset.csv.
 CORRECTIONS APPLIED:
 1. Enforces dayfirst=True / explicit format parsing for BATADAL timestamps ('DD/MM/YY HH:MM'), fixing the 6 backwards date jumps.
 2. Group contiguous anomaly episodes strictly on chronologically sorted timesteps, yielding 17 true contiguous episodes.
-3. Saves corrected outputs under results/test_inference/corrected/ without touching original results/test_inference/ files.
+3. Saves final-evaluation outputs under results/phase2/F1/test_inference/.
 
 STRICT INTEGRITY RULES:
 - Candidate checkpoint models/detection_gnn_h12_candidate.pt is frozen and unchanged.
 - Production checkpoint models/detection_gnn.pt is completely untouched.
 - Config configs/config.yaml is unchanged.
 - Raw CSV files under data/raw/ are read-only.
-- BATADAL_test_dataset.csv is evaluated strictly without label access or inference.
+- Test labels and attack intervals are not used for calibration or inference decisions.
 - Operational threshold is recalibrated at the 99.8th percentile using instrument-floored Dataset03 scores.
 """
 
@@ -35,6 +35,7 @@ import matplotlib.dates as mdates
 
 sys.path.insert(0, ".")
 
+from src.detection.rule_check import assert_test_unlocked
 from src.detection.dataset_loader import BATADALDatasetLoader
 from src.detection.graph_model import SpatioTemporalGNN, build_adjacency_matrix_from_graph, resolve_sensor_locations
 from src.detection.preprocessing import DataPreprocessor
@@ -74,8 +75,11 @@ def calculate_severity_score(mean_score: float, duration_hours: float, max_score
 
 def main():
     print("=========================================================================================================")
-    print("           CORRECTED HELD-OUT TEST INFERENCE PIPELINE (RESULTS IN results/test_inference/corrected/)     ")
+    print("           CORRECTED HELD-OUT TEST INFERENCE PIPELINE (RESULTS IN results/phase2/F1/)                  ")
     print("=========================================================================================================\n")
+
+    test_csv_path = Path("data/raw/BATADAL_test_dataset.csv")
+    assert_test_unlocked(test_csv_path)
 
     # PRE-INFERENCE INTEGRITY SNAPSHOT
     cand_ckpt_path = Path("models/detection_gnn_h12_candidate.pt")
@@ -89,7 +93,6 @@ def main():
     raw_dir = Path("data/raw")
     pre_raw_hashes = {p.name: compute_file_hash(p) for p in raw_dir.glob("*") if p.is_file()}
 
-    test_csv_path = Path("data/raw/BATADAL_test_dataset.csv")
     pre_test_mtime = test_csv_path.stat().st_mtime if test_csv_path.exists() else None
 
     # SETUP & LOCKED CONFIGURATION
@@ -97,7 +100,7 @@ def main():
         config = yaml.safe_load(f)
 
     H = 12
-    out_dir = Path("results/test_inference/corrected")
+    out_dir = Path("results/phase2/F1/test_inference")
     out_dir.mkdir(parents=True, exist_ok=True)
 
     # PREPROCESSING & DATASET LOADING
@@ -362,7 +365,7 @@ def main():
     # SUMMARY MD
     md_summary = f"""# Corrected Held-Out Test Inference Summary
 
-Execution of corrected held-out test inference on `BATADAL_test_dataset.csv` saved to `results/test_inference/corrected/`.
+Execution of corrected held-out test inference on `BATADAL_test_dataset.csv` saved to `results/phase2/F1/test_inference/`.
 
 ## Key Findings (Corrected Timeline)
 

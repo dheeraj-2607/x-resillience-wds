@@ -152,10 +152,22 @@ def main() -> None:
     for seed in seeds:
         for name, adjacency in adjacencies.items():
             model, epoch_losses = train(seed, adjacency, *splits.train, n_sensors=len(splits.sensors))
-            torch.save(model.state_dict(), checkpoint_dir / f"detection_gnn_{name}_seed{seed}.pt")
+            checkpoint_path = checkpoint_dir / f"detection_gnn_{name}_seed{seed}.pt"
+            torch.save(model.state_dict(), checkpoint_path)
             report = evaluate_detection(make_predict_fn(model, adjacency), splits, attacks)
             variance, threshold = calibrate(make_predict_fn(model, adjacency), splits)
             report.pop("variance")
+            (checkpoint_dir / f"detection_gnn_{name}_seed{seed}.calibration.json").write_text(
+                json.dumps({
+                    "seed": seed,
+                    "adjacency": name,
+                    "checkpoint": checkpoint_path.name,
+                    "calibration_threshold": threshold,
+                    "calibration_variance_min": float(np.min(variance)),
+                    "calibration_variance_max": float(np.max(variance)),
+                }, indent=2) + "\n",
+                encoding="utf-8",
+            )
             runs.append({
                 "seed": seed,
                 "adjacency": name,

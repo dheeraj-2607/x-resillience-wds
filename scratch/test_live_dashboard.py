@@ -44,7 +44,10 @@ def test_live_dashboard():
     print("\n2. TAB 1: EXECUTIVE OVERVIEW VERIFICATION")
     print(f"   - Detector Model: H=12 SpatioTemporalGNN")
     print(f"   - Sensors: {len(component_map.get('J511', [1]) * 43)} total sensors (43 expected)")
-    print(f"   - Threshold tau_99.8: {THRESHOLD_TAU:.6f} (from corrected calibration report)")
+    print(
+        f"   - Threshold tau_99.8: {THRESHOLD_TAU:.6f} "
+        "(median of saved per-seed A_CTOWN calibration thresholds)"
+    )
     print(f"   - Evaluated Windows: {len(df_scores)} (2,066 expected)")
     print(f"   - Anomalous Windows: {int(df_scores['anomaly_flag'].sum())} (156 expected)")
     print(f"   - Anomaly Rate: {(df_scores['anomaly_flag'].sum() / len(df_scores)) * 100:.2f}% (7.55% expected)")
@@ -53,9 +56,25 @@ def test_live_dashboard():
 
     # Validation metrics check
     val_m = summary_data.get("final_h12_validation_metrics", {})
+    def format_metric(name):
+        value = val_m.get(name)
+        return f"{value:.4f}" if isinstance(value, (int, float)) else "N/A"
+
     print(f"   - Dataset04 Validation Metrics:")
-    print(f"     Precision={val_m.get('precision', 0.5635):.4f}, Recall={val_m.get('recall', 0.7900):.4f}, F1={val_m.get('f1_score', 0.6578):.4f}")
-    print(f"     ROC-AUC={val_m.get('roc_auc', 0.9685):.4f}, PR-AUC={val_m.get('pr_auc', 0.6769):.4f}, FPR={val_m.get('fpr', 0.0341):.4f}")
+    print(
+        "     "
+        + ", ".join(
+            f"{label}={format_metric(key)}"
+            for label, key in (
+                ("Precision", "precision"),
+                ("Recall", "recall"),
+                ("F1", "f1_score"),
+                ("ROC-AUC", "roc_auc"),
+                ("PR-AUC", "pr_auc"),
+                ("FPR", "fpr"),
+            )
+        )
+    )
 
     print("\n3. TAB 2: ANOMALY TIMELINE VERIFICATION")
     print(f"   - Timeline Start: {df_scores['timestamp'].iloc[0]}")

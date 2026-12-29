@@ -26,6 +26,7 @@ from src.detection.graph_model import (
     resolve_sensor_locations,
 )
 from src.detection.preprocessing import DataPreprocessor
+from src.detection.rule_check import assert_test_unlocked
 from src.detection.scoring import calibrated_sensor_variance
 from src.explainability.xai import compute_shap_explanations
 from src.network.ctown_loader import load_ctown_network
@@ -290,7 +291,10 @@ def run_localization_benchmark() -> dict[str, Any]:
         ("Dataset04", "BATADAL_dataset04.csv"),
         ("Test Dataset", "BATADAL_test_dataset.csv"),
     ):
-        frame, dataset_sensors, _ = loader.load_csv(ROOT_DIR / "data" / "raw" / filename)
+        dataset_path = ROOT_DIR / "data" / "raw" / filename
+        if dataset_name == "Test Dataset":
+            assert_test_unlocked(dataset_path)
+        frame, dataset_sensors, _ = loader.load_csv(dataset_path)
         common_sensors = [sensor for sensor in sensor_columns if sensor in dataset_sensors]
         if common_sensors != sensor_columns:
             raise ValueError(f"{filename} does not contain the complete trained sensor set.")

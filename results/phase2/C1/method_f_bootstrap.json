@@ -1,0 +1,46 @@
+{
+  "Dataset04": {
+    "method_a": "F_physics_asset_rank",
+    "method_b": "A_raw_residual",
+    "metric": "top3",
+    "timing": "detector",
+    "point_difference_pct": 22.857142857142858,
+    "ci95": [
+      2.8571428571428563,
+      48.57142857142857
+    ],
+    "ci95_lower_pct": 2.8571428571428563,
+    "ci95_upper_pct": 48.57142857142857,
+    "a_only": 8,
+    "b_only": 0,
+    "n_attacks": 7,
+    "n_seeds": 5,
+    "n_paired_runs": 35,
+    "n_unpaired_attacks_a": 0,
+    "n_unpaired_attacks_b": 0,
+    "n_resamples": 10000,
+    "seed": 20261203
+  },
+  "Synthetic unseen": {
+    "method_a": "F_physics_asset_rank",
+    "method_b": "A_raw_residual",
+    "metric": "top3",
+    "timing": "detector",
+    "point_difference_pct": 0.547945205479452,
+    "ci95": [
+      -3.287671232876712,
+      3.8356164383561637
+    ],
+    "ci95_lower_pct": -3.287671232876712,
+    "ci95_upper_pct": 3.8356164383561637,
+    "a_only": 7,
+    "b_only": 5,
+    "n_attacks": 73,
+    "n_seeds": 5,
+    "n_paired_runs": 365,
+    "n_unpaired_attacks_a": 0,
+    "n_unpaired_attacks_b": 0,
+    "n_resamples": 10000,
+    "seed": 20261203
+  }
+}

@@ -22,7 +22,9 @@ sys.path.insert(0, str(ROOT_DIR))
 from src.impact.cpis import calculate_cpis, derive_episode_impact_factors, parse_dominant_sensor_scores
 
 
-RESULTS_DIR = ROOT_DIR / "results" / "test_inference" / "corrected"
+RESULTS_DIR = (
+    ROOT_DIR / "results" / "historical" / "pre_stage2" / "test_inference_corrected"
+)
 EPISODES_CSV = RESULTS_DIR / "test_anomaly_episodes.csv"
 REPORT_JSON = RESULTS_DIR / "test_inference_report.json"
 SUMMARY_MD = RESULTS_DIR / "test_inference_summary.md"
@@ -32,6 +34,11 @@ HISTORICAL_BASIS = "Top-five stored dominant sensor residual summaries (historic
 
 
 def main() -> None:
+    raise SystemExit(
+        "This historical-artifact writer is retired; use "
+        "scripts/phase2_a2_results.py for Phase II CPIS outputs."
+    )
+
     config = yaml.safe_load(CONFIG_YAML.read_text(encoding="utf-8"))
     impact_config = config.get("impact", {})
     episodes = pd.read_csv(EPISODES_CSV)

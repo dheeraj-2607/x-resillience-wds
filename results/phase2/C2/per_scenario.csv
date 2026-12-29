@@ -1,0 +1,446 @@
+dataset,scenario_id,seed,timing,target_asset,window_start,window_end,no_fault_normalized_rmse,target_rank,strict_top1,strict_top3,simulation_count,failed_simulations,elapsed_seconds,detected,target_normalized_rmse,target_improvement_vs_no_fault
+Dataset04,attack-1,,oracle,Tank T7,2016-09-13 23:00:00,2016-09-14 17:00:00,3.0737692550710585,10.0,False,False,45,0,5.227,,3.03830104035414,0.0354682147169183
+Dataset04,attack-2,,oracle,Tank T7,2016-09-26 11:00:00,2016-09-27 05:00:00,0.9592039415590347,6.0,False,False,45,0,4.852,,0.9522617135225866,0.0069422280364480615
+Dataset04,attack-3,,oracle,Tank T1,2016-10-09 09:00:00,2016-10-10 03:00:00,0.9814690175092373,4.0,False,False,45,0,4.962,,0.8807600084673195,0.10070900904191782
+Dataset04,attack-4,,oracle,Tank T1,2016-10-29 19:00:00,2016-10-30 13:00:00,0.9653369616322229,13.0,False,False,45,0,5.147,,0.9653369616322229,0.0
+Dataset04,attack-5,,oracle,Pump PU7,2016-11-26 17:00:00,2016-11-27 11:00:00,1.459473082054516,3.0,False,True,45,0,4.727,,1.4124388774697207,0.04703420458479535
+Dataset04,attack-6,,oracle,Pump PU7,2016-12-06 07:00:00,2016-12-07 01:00:00,2.2294093953560994,18.0,False,False,45,0,5.757,,2.275488144926981,-0.04607874957088143
+Dataset04,attack-7,,oracle,Pump PU7,2016-12-14 15:00:00,2016-12-15 09:00:00,0.9381266661146618,20.0,False,False,45,0,5.807,,0.9892488889178631,-0.051122222803201334
+Synthetic unseen,S4-0045,,oracle,Tank T1,2017-01-03 21:00:00,2017-01-04 15:00:00,0.6007001863190401,10.0,False,False,45,0,33.853,,0.6007001863190401,0.0
+Synthetic unseen,S4-0046,,oracle,Tank T1,2017-01-02 12:00:00,2017-01-03 06:00:00,0.8233105235928524,1.0,True,True,45,0,33.208,,0.6987012278842344,0.124609295708618
+Synthetic unseen,S4-0047,,oracle,Tank T1,2017-01-02 12:00:00,2017-01-03 06:00:00,0.8641761765160454,1.0,True,True,45,0,33.208,,0.7446415926232901,0.11953458389275529
+Synthetic unseen,S4-0048,,oracle,Tank T2,2017-01-05 15:00:00,2017-01-06 09:00:00,0.43483003879091636,1.0,True,True,45,0,33.473,,0.268231478149033,0.1665985606418834
+Synthetic unseen,S4-0049,,oracle,Tank T2,2017-01-04 18:00:00,2017-01-05 12:00:00,1.3003595788045292,9.0,False,False,45,0,34.051,,1.2433654373326424,0.05699414147188686
+Synthetic unseen,S4-0050,,oracle,Tank T2,2017-01-06 00:00:00,2017-01-06 18:00:00,1.0352451191470278,4.0,False,False,45,0,35.327,,1.0192689983807361,0.015976120766291624
+Synthetic unseen,S4-0051,,oracle,Tank T3,2017-01-02 12:00:00,2017-01-03 06:00:00,0.7552864898766818,17.0,False,False,45,0,34.11,,0.7632135923104544,-0.007927102433772593
+Synthetic unseen,S4-0052,,oracle,Tank T3,2017-01-04 18:00:00,2017-01-05 12:00:00,1.3914232567163247,10.0,False,False,45,0,30.624,,1.3602141943163728,0.031209062399951915
+Synthetic unseen,S4-0053,,oracle,Tank T3,2017-01-05 03:00:00,2017-01-05 21:00:00,0.4510888529208023,16.0,False,False,45,0,34.521,,0.46172277534567596,-0.010633922424873654
+Synthetic unseen,S4-0054,,oracle,Tank T4,2017-01-06 00:00:00,2017-01-06 18:00:00,1.0833398011317923,1.0,True,True,45,0,34.115,,1.0454794866442583,0.03786031448753402
+Synthetic unseen,S4-0055,,oracle,Tank T4,2017-01-04 06:00:00,2017-01-05 00:00:00,0.6490433331048661,9.0,False,False,45,0,32.822,,0.6486817405719969,0.0003615925328691594
+Synthetic unseen,S4-0056,,oracle,Tank T4,2017-01-02 03:00:00,2017-01-02 21:00:00,1.1092315605910508,10.0,False,False,45,0,31.814,,1.1073841897164503,0.001847370874600518
+Synthetic unseen,S4-0057,,oracle,Tank T5,2017-01-02 03:00:00,2017-01-02 21:00:00,1.137949051550736,6.0,False,False,45,0,33.669,,1.1006416246337267,0.03730742691700928
+Synthetic unseen,S4-0058,,oracle,Tank T5,2017-01-04 06:00:00,2017-01-05 00:00:00,0.7730555480471794,7.0,False,False,45,0,32.717,,0.7645810731505669,0.00847447489661246
+Synthetic unseen,S4-0059,,oracle,Tank T5,2017-01-04 06:00:00,2017-01-05 00:00:00,0.7713685857343653,7.0,False,False,45,0,31.574,,0.766473525280617,0.004895060453748323
+Synthetic unseen,S4-0060,,oracle,Tank T6,2017-01-03 09:00:00,2017-01-04 03:00:00,0.9233985630210777,18.0,False,False,45,0,33.639,,0.9420267075656165,-0.01862814454453876
+Synthetic unseen,S4-0061,,oracle,Tank T6,2017-01-03 21:00:00,2017-01-04 15:00:00,0.6151149402799901,3.0,False,True,45,0,33.77,,0.6061905204766463,0.008924419803343797
+Synthetic unseen,S4-0062,,oracle,Tank T6,2017-01-03 00:00:00,2017-01-03 18:00:00,1.070718172622358,18.0,False,False,45,0,32.488,,1.070718172622358,0.0
+Synthetic unseen,S4-0063,,oracle,Tank T7,2017-01-04 06:00:00,2017-01-05 00:00:00,0.8434084937020312,6.0,False,False,45,0,34.875,,0.8190406518589982,0.024367841843032978
+Synthetic unseen,S4-0064,,oracle,Tank T7,2017-01-03 00:00:00,2017-01-03 18:00:00,1.0666999192676425,5.0,False,False,45,0,31.25,,0.9967219817987041,0.06997793746893843
+Synthetic unseen,S4-0065,,oracle,Tank T7,2017-01-03 21:00:00,2017-01-04 15:00:00,0.6151149402799901,1.0,True,True,45,0,31.54,,0.5574975353096767,0.057617404970313424
+Synthetic unseen,S4-0066,,oracle,Pump PU1,2017-01-03 00:00:00,2017-01-03 18:00:00,1.0707495725455431,19.0,False,False,45,0,33.469,,1.0707495732864032,-7.408600399827492e-10
+Synthetic unseen,S4-0067,,oracle,Pump PU1,2017-01-06 00:00:00,2017-01-06 18:00:00,1.393429027981302,1.0,True,True,45,0,31.986,,1.2004844054476345,0.1929446225336675
+Synthetic unseen,S4-0068,,oracle,Pump PU1,2017-01-03 09:00:00,2017-01-04 03:00:00,0.9233985630210777,15.0,False,False,45,0,32.646,,0.9233985659165082,-2.8954304509554163e-09
+Synthetic unseen,S4-0069,,oracle,Pump PU10,2017-01-02 03:00:00,2017-01-02 21:00:00,1.1829352119690388,22.0,False,False,45,0,30.765,,1.348534154880321,-0.16559894291128208
+Synthetic unseen,S4-0070,,oracle,Pump PU10,2017-01-03 09:00:00,2017-01-04 03:00:00,2.4044602132709585,20.0,False,False,45,0,31.307,,2.4237052093676335,-0.01924499609667496
+Synthetic unseen,S4-0071,,oracle,Pump PU10,2017-01-02 03:00:00,2017-01-02 21:00:00,1.1829438906054834,22.0,False,False,45,0,32.51,,1.3485482325936595,-0.16560434198817608
+Synthetic unseen,S4-0072,,oracle,Pump PU11,2017-01-03 09:00:00,2017-01-04 03:00:00,0.9233985630210777,10.0,False,False,45,0,31.621,,0.9233969025310361,1.6604900415773116e-06
+Synthetic unseen,S4-0073,,oracle,Pump PU11,2017-01-03 00:00:00,2017-01-03 18:00:00,2.9624944502315005,14.0,False,False,45,0,30.807,,2.9624944502315005,0.0
+Synthetic unseen,S4-0074,,oracle,Pump PU11,2017-01-06 00:00:00,2017-01-06 18:00:00,1.083330841108693,12.0,False,False,45,0,30.812,,1.083330841108693,0.0
+Synthetic unseen,S4-0075,,oracle,Pump PU2,2017-01-05 15:00:00,2017-01-06 09:00:00,0.7980684261395662,3.0,False,True,45,0,30.753,,0.7764122254529918,0.021656200686574367
+Synthetic unseen,S4-0076,,oracle,Pump PU2,2017-01-06 00:00:00,2017-01-06 18:00:00,1.2164262259148808,5.0,False,False,45,0,30.54,,1.1971402226371233,0.019286003277757535
+Synthetic unseen,S4-0077,,oracle,Pump PU2,2017-01-02 03:00:00,2017-01-02 21:00:00,0.9728819024727328,3.0,False,True,45,0,30.36,,0.8976642849195982,0.07521761755313461
+Synthetic unseen,S4-0078,,oracle,Pump PU3,2017-01-04 18:00:00,2017-01-05 12:00:00,1.262657132576516,14.0,False,False,45,0,30.725,,1.262657132576516,0.0
+Synthetic unseen,S4-0079,,oracle,Pump PU3,2017-01-04 18:00:00,2017-01-05 12:00:00,1.3815094877742062,14.0,False,False,45,0,41.93,,1.3815094877742062,0.0
+Synthetic unseen,S4-0080,,oracle,Pump PU3,2017-01-04 18:00:00,2017-01-05 12:00:00,1.262657132576516,14.0,False,False,45,0,42.602,,1.262657132576516,0.0
+Synthetic unseen,S4-0081,,oracle,Pump PU4,2017-01-05 03:00:00,2017-01-05 21:00:00,0.4227056573836126,19.0,False,False,45,0,43.902,,0.6262429153402648,-0.20353725795665217
+Synthetic unseen,S4-0082,,oracle,Pump PU4,2017-01-03 21:00:00,2017-01-04 15:00:00,0.9283878721813763,1.0,True,True,45,0,40.688,,0.7398068250549733,0.188581047126403
+Synthetic unseen,S4-0083,,oracle,Pump PU4,2017-01-02 03:00:00,2017-01-02 21:00:00,1.2019789347316527,10.0,False,False,45,0,40.645,,1.1636602998008339,0.038318634930818884
+Synthetic unseen,S4-0084,,oracle,Pump PU5,2017-01-02 03:00:00,2017-01-02 21:00:00,1.1829438906054834,16.0,False,False,45,0,38.661,,1.1824955468460425,0.00044834375944091676
+Synthetic unseen,S4-0085,,oracle,Pump PU5,2017-01-03 21:00:00,2017-01-04 15:00:00,0.8735076938544812,1.0,True,True,45,0,37.002,,0.6674275294239779,0.20608016443050337
+Synthetic unseen,S4-0086,,oracle,Pump PU5,2017-01-05 15:00:00,2017-01-06 09:00:00,0.43484243296551633,7.0,False,False,45,0,36.828,,0.43484243296551633,0.0
+Synthetic unseen,S4-0087,,oracle,Pump PU6,2017-01-04 18:00:00,2017-01-05 12:00:00,1.262652770852278,4.0,False,False,45,0,41.06,,0.928463067776872,0.33418970307540585
+Synthetic unseen,S4-0088,,oracle,Pump PU6,2017-01-02 03:00:00,2017-01-02 21:00:00,1.6408985118671688,18.0,False,False,45,0,36.326,,1.6408985118671688,0.0
+Synthetic unseen,S4-0089,,oracle,Pump PU6,2017-01-02 03:00:00,2017-01-02 21:00:00,1.1829438906054834,18.0,False,False,45,0,37.146,,1.1829438906054834,0.0
+Synthetic unseen,S4-0090,,oracle,Pump PU7,2017-01-03 00:00:00,2017-01-03 18:00:00,1.0546406141336113,22.0,False,False,45,0,36.647,,1.1535235420347905,-0.09888292790117914
+Synthetic unseen,S4-0091,,oracle,Pump PU7,2017-01-03 00:00:00,2017-01-03 18:00:00,2.134189232737797,4.0,False,False,45,0,29.944,,2.0511689026351276,0.08302033010266952
+Synthetic unseen,S4-0092,,oracle,Pump PU7,2017-01-03 00:00:00,2017-01-03 18:00:00,1.0613661940530843,22.0,False,False,45,0,30.112,,1.1438267160631952,-0.08246052201011089
+Synthetic unseen,S4-0093,,oracle,Pump PU8,2017-01-03 21:00:00,2017-01-04 15:00:00,0.38997312071663326,21.0,False,False,45,0,30.319,,0.8413185743044737,-0.4513454535878404
+Synthetic unseen,S4-0094,,oracle,Pump PU8,2017-01-02 03:00:00,2017-01-02 21:00:00,1.1451223549316454,7.0,False,False,45,0,32.945,,1.0964972839090816,0.04862507102256375
+Synthetic unseen,S4-0095,,oracle,Pump PU8,2017-01-02 03:00:00,2017-01-02 21:00:00,1.2003342174827836,3.0,False,True,45,0,29.307,,1.0770644734579446,0.12326974402483892
+Synthetic unseen,S4-0096,,oracle,Pump PU9,2017-01-02 12:00:00,2017-01-03 06:00:00,0.755180385712544,3.0,False,True,45,0,31.433,,0.7092245512316961,0.045955834480847835
+Synthetic unseen,S4-0097,,oracle,Pump PU9,2017-01-03 00:00:00,2017-01-03 18:00:00,1.084824859090151,3.0,False,True,45,0,30.653,,0.9474818847948114,0.1373429742953396
+Synthetic unseen,S4-0098,,oracle,Pump PU9,2017-01-02 03:00:00,2017-01-02 21:00:00,1.1829438906054834,7.0,False,False,45,0,30.822,,1.1118066651277634,0.07113722547772006
+Synthetic unseen,S4-0099,,oracle,Valve V2,2017-01-02 03:00:00,2017-01-02 21:00:00,0.9300718117866307,21.0,False,False,45,0,32.153,,1.0659353894480477,-0.135863577661417
+Synthetic unseen,S4-0100,,oracle,Valve V2,2017-01-04 18:00:00,2017-01-05 12:00:00,1.195438826197728,1.0,True,True,45,0,31.554,,0.6602875874792696,0.5351512387184584
+Synthetic unseen,S4-0101,,oracle,Valve V2,2017-01-03 00:00:00,2017-01-03 18:00:00,1.070714702126535,1.0,True,True,45,0,30.736,,0.8814011813523953,0.18931352077413977
+Synthetic unseen,S4-0102,,oracle,Valve V45,2017-01-04 18:00:00,2017-01-05 12:00:00,1.2635150424400636,5.0,False,False,45,0,42.054,,0.9338363384687702,0.3296787039712934
+Synthetic unseen,S4-0103,,oracle,Valve V45,2017-01-03 21:00:00,2017-01-04 15:00:00,0.6153035338519895,12.0,False,False,45,0,39.12,,0.6153168815008924,-1.3347648902817255e-05
+Synthetic unseen,S4-0104,,oracle,Valve V45,2017-01-02 12:00:00,2017-01-03 06:00:00,0.7552588331849482,5.0,False,False,45,0,39.229,,0.7380595471583375,0.017199286026610694
+Synthetic unseen,S4-0105,,oracle,Valve V47,2017-01-03 21:00:00,2017-01-04 15:00:00,0.6152766190451778,11.0,False,False,45,0,35.36,,0.61528976650511,-1.3147459932194572e-05
+Synthetic unseen,S4-0106,,oracle,Valve V47,2017-01-04 06:00:00,2017-01-05 00:00:00,0.6483886036437778,4.0,False,False,45,0,36.124,,0.6220210751865013,0.026367528457276523
+Synthetic unseen,S4-0107,,oracle,Valve V47,2017-01-05 15:00:00,2017-01-06 09:00:00,0.43482806343671637,11.0,False,False,45,0,33.059,,0.43484467021028705,-1.6606773570682076e-05
+Synthetic unseen,S4-0108,,oracle,Valve v1,2017-01-05 15:00:00,2017-01-06 09:00:00,0.4384305377694013,13.0,False,False,45,0,34.16,,0.4384607770469009,-3.0239277499621853e-05
+Synthetic unseen,S4-0109,,oracle,Valve v1,2017-01-02 03:00:00,2017-01-02 21:00:00,1.1835619751543718,15.0,False,False,45,0,39.182,,1.1703506992634383,0.013211275890933516
+Synthetic unseen,S4-0110,,oracle,Valve v1,2017-01-04 06:00:00,2017-01-05 00:00:00,0.6490779660463892,7.0,False,False,45,0,38.789,,0.6462867020345482,0.0027912640118410437
+Synthetic unseen,S4-0111,,oracle,Tank T1,2017-01-06 00:00:00,2017-01-06 18:00:00,1.1089324211739942,16.0,False,False,45,0,40.148,,1.110481963522652,-0.0015495423486577842
+Synthetic unseen,S4-0112,,oracle,Tank T2,2017-01-03 09:00:00,2017-01-04 03:00:00,0.9201676067762448,3.0,False,True,45,0,38.531,,0.8458992012215879,0.07426840555465686
+Synthetic unseen,S4-0113,,oracle,Tank T3,2017-01-03 09:00:00,2017-01-04 03:00:00,0.9546524826182274,7.0,False,False,45,0,45.049,,0.9434977065095146,0.01115477610871285
+Synthetic unseen,S4-0114,,oracle,Tank T4,2017-01-05 15:00:00,2017-01-06 09:00:00,0.5393846494685284,4.0,False,False,45,0,34.806,,0.5045101785288343,0.03487447093969409
+Synthetic unseen,S4-0115,,oracle,Tank T5,2017-01-06 00:00:00,2017-01-06 18:00:00,1.1511406953986314,6.0,False,False,45,0,30.338,,1.1386706239406386,0.012470071457992837
+Synthetic unseen,S4-0116,,oracle,Tank T6,2017-01-05 15:00:00,2017-01-06 09:00:00,0.48156279311273437,3.0,False,True,45,0,30.081,,0.46010082849562317,0.021461964617111196
+Synthetic unseen,S4-0117,,oracle,Tank T7,2017-01-05 03:00:00,2017-01-05 21:00:00,0.4419926287251259,2.0,False,True,45,0,30.11,,0.4328076702500318,0.009184958475094096
+Synthetic unseen detector,S4-0045,42.0,detector,Tank T1,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0046,42.0,detector,Tank T1,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0047,42.0,detector,Tank T1,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0048,42.0,detector,Tank T2,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0049,42.0,detector,Tank T2,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0050,42.0,detector,Tank T2,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0051,42.0,detector,Tank T3,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0052,42.0,detector,Tank T3,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0053,42.0,detector,Tank T3,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0054,42.0,detector,Tank T4,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0055,42.0,detector,Tank T4,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0056,42.0,detector,Tank T4,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0057,42.0,detector,Tank T5,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0058,42.0,detector,Tank T5,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0059,42.0,detector,Tank T5,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0060,42.0,detector,Tank T6,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0061,42.0,detector,Tank T6,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0062,42.0,detector,Tank T6,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0063,42.0,detector,Tank T7,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0064,42.0,detector,Tank T7,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0065,42.0,detector,Tank T7,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0066,42.0,detector,Pump PU1,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0067,42.0,detector,Pump PU1,2017-01-06 06:00:00,2017-01-07 00:00:00,0.7509854034317652,13.0,False,False,45,0,29.602,True,0.7509854360720067,-3.2640241509618306e-08
+Synthetic unseen detector,S4-0068,42.0,detector,Pump PU1,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0069,42.0,detector,Pump PU10,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0070,42.0,detector,Pump PU10,2017-01-03 04:00:00,2017-01-03 22:00:00,2.183212260818952,19.0,False,False,45,0,30.01,True,2.229967066647058,-0.04675480582810598
+Synthetic unseen detector,S4-0071,42.0,detector,Pump PU10,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0072,42.0,detector,Pump PU11,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0073,42.0,detector,Pump PU11,2017-01-04 00:00:00,2017-01-04 18:00:00,2.8263290895876056,8.0,False,False,45,0,29.553,True,2.8263290895876056,0.0
+Synthetic unseen detector,S4-0074,42.0,detector,Pump PU11,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0075,42.0,detector,Pump PU2,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0076,42.0,detector,Pump PU2,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0077,42.0,detector,Pump PU2,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0078,42.0,detector,Pump PU3,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0079,42.0,detector,Pump PU3,2017-01-05 05:00:00,2017-01-05 23:00:00,0.5703293025919192,7.0,False,False,45,0,29.922,True,0.5703293025919192,0.0
+Synthetic unseen detector,S4-0080,42.0,detector,Pump PU3,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0081,42.0,detector,Pump PU4,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0082,42.0,detector,Pump PU4,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0083,42.0,detector,Pump PU4,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0084,42.0,detector,Pump PU5,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0085,42.0,detector,Pump PU5,2017-01-05 23:00:00,2017-01-06 17:00:00,1.3676731506154227,3.0,False,True,45,0,30.092,True,1.3321025833486813,0.03557056726674146
+Synthetic unseen detector,S4-0086,42.0,detector,Pump PU5,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0087,42.0,detector,Pump PU6,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0088,42.0,detector,Pump PU6,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0089,42.0,detector,Pump PU6,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0090,42.0,detector,Pump PU7,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0091,42.0,detector,Pump PU7,2017-01-04 12:00:00,2017-01-05 06:00:00,2.2224041348267303,3.0,False,True,45,0,29.912,True,2.083171735190962,0.13923239963576828
+Synthetic unseen detector,S4-0092,42.0,detector,Pump PU7,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0093,42.0,detector,Pump PU8,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0094,42.0,detector,Pump PU8,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0095,42.0,detector,Pump PU8,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0096,42.0,detector,Pump PU9,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0097,42.0,detector,Pump PU9,2017-01-02 22:00:00,2017-01-03 16:00:00,0.9052223435476461,3.0,False,True,45,0,34.344,True,0.7993230275767451,0.10589931597090096
+Synthetic unseen detector,S4-0098,42.0,detector,Pump PU9,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0099,42.0,detector,Valve V2,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0100,42.0,detector,Valve V2,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0101,42.0,detector,Valve V2,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0102,42.0,detector,Valve V45,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0103,42.0,detector,Valve V45,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0104,42.0,detector,Valve V45,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0105,42.0,detector,Valve V47,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0106,42.0,detector,Valve V47,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0107,42.0,detector,Valve V47,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0108,42.0,detector,Valve v1,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0109,42.0,detector,Valve v1,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0110,42.0,detector,Valve v1,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0111,42.0,detector,Tank T1,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0112,42.0,detector,Tank T2,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0113,42.0,detector,Tank T3,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0114,42.0,detector,Tank T4,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0115,42.0,detector,Tank T5,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0116,42.0,detector,Tank T6,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0117,42.0,detector,Tank T7,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0045,123.0,detector,Tank T1,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0046,123.0,detector,Tank T1,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0047,123.0,detector,Tank T1,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0048,123.0,detector,Tank T2,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0049,123.0,detector,Tank T2,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0050,123.0,detector,Tank T2,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0051,123.0,detector,Tank T3,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0052,123.0,detector,Tank T3,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0053,123.0,detector,Tank T3,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0054,123.0,detector,Tank T4,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0055,123.0,detector,Tank T4,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0056,123.0,detector,Tank T4,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0057,123.0,detector,Tank T5,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0058,123.0,detector,Tank T5,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0059,123.0,detector,Tank T5,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0060,123.0,detector,Tank T6,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0061,123.0,detector,Tank T6,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0062,123.0,detector,Tank T6,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0063,123.0,detector,Tank T7,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0064,123.0,detector,Tank T7,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0065,123.0,detector,Tank T7,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0066,123.0,detector,Pump PU1,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0067,123.0,detector,Pump PU1,2017-01-06 06:00:00,2017-01-07 00:00:00,0.7509854034317652,13.0,False,False,45,0,31.478,True,0.7509854360720067,-3.2640241509618306e-08
+Synthetic unseen detector,S4-0068,123.0,detector,Pump PU1,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0069,123.0,detector,Pump PU10,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0070,123.0,detector,Pump PU10,2017-01-03 04:00:00,2017-01-03 22:00:00,2.183212260818952,19.0,False,False,45,0,30.065,True,2.229967066647058,-0.04675480582810598
+Synthetic unseen detector,S4-0071,123.0,detector,Pump PU10,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0072,123.0,detector,Pump PU11,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0073,123.0,detector,Pump PU11,2017-01-04 00:00:00,2017-01-04 18:00:00,2.8263290895876056,8.0,False,False,45,0,32.824,True,2.8263290895876056,0.0
+Synthetic unseen detector,S4-0074,123.0,detector,Pump PU11,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0075,123.0,detector,Pump PU2,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0076,123.0,detector,Pump PU2,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0077,123.0,detector,Pump PU2,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0078,123.0,detector,Pump PU3,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0079,123.0,detector,Pump PU3,2017-01-05 00:00:00,2017-01-05 18:00:00,1.3619092692852544,11.0,False,False,45,0,31.653,True,1.358271483110429,0.0036377861748253526
+Synthetic unseen detector,S4-0080,123.0,detector,Pump PU3,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0081,123.0,detector,Pump PU4,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0082,123.0,detector,Pump PU4,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0083,123.0,detector,Pump PU4,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0084,123.0,detector,Pump PU5,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0085,123.0,detector,Pump PU5,2017-01-06 00:00:00,2017-01-06 18:00:00,1.3092179300147022,6.0,False,False,45,0,30.864,True,1.2999204452167379,0.009297484797964328
+Synthetic unseen detector,S4-0086,123.0,detector,Pump PU5,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0087,123.0,detector,Pump PU6,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0088,123.0,detector,Pump PU6,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0089,123.0,detector,Pump PU6,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0090,123.0,detector,Pump PU7,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0091,123.0,detector,Pump PU7,2017-01-04 12:00:00,2017-01-05 06:00:00,2.2224041348267303,3.0,False,True,45,0,31.535,True,2.083171735190962,0.13923239963576828
+Synthetic unseen detector,S4-0092,123.0,detector,Pump PU7,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0093,123.0,detector,Pump PU8,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0094,123.0,detector,Pump PU8,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0095,123.0,detector,Pump PU8,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0096,123.0,detector,Pump PU9,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0097,123.0,detector,Pump PU9,2017-01-02 22:00:00,2017-01-03 16:00:00,0.9052223435476461,3.0,False,True,45,0,29.927,True,0.7993230275767451,0.10589931597090096
+Synthetic unseen detector,S4-0098,123.0,detector,Pump PU9,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0099,123.0,detector,Valve V2,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0100,123.0,detector,Valve V2,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0101,123.0,detector,Valve V2,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0102,123.0,detector,Valve V45,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0103,123.0,detector,Valve V45,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0104,123.0,detector,Valve V45,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0105,123.0,detector,Valve V47,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0106,123.0,detector,Valve V47,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0107,123.0,detector,Valve V47,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0108,123.0,detector,Valve v1,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0109,123.0,detector,Valve v1,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0110,123.0,detector,Valve v1,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0111,123.0,detector,Tank T1,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0112,123.0,detector,Tank T2,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0113,123.0,detector,Tank T3,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0114,123.0,detector,Tank T4,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0115,123.0,detector,Tank T5,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0116,123.0,detector,Tank T6,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0117,123.0,detector,Tank T7,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0045,2024.0,detector,Tank T1,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0046,2024.0,detector,Tank T1,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0047,2024.0,detector,Tank T1,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0048,2024.0,detector,Tank T2,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0049,2024.0,detector,Tank T2,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0050,2024.0,detector,Tank T2,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0051,2024.0,detector,Tank T3,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0052,2024.0,detector,Tank T3,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0053,2024.0,detector,Tank T3,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0054,2024.0,detector,Tank T4,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0055,2024.0,detector,Tank T4,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0056,2024.0,detector,Tank T4,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0057,2024.0,detector,Tank T5,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0058,2024.0,detector,Tank T5,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0059,2024.0,detector,Tank T5,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0060,2024.0,detector,Tank T6,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0061,2024.0,detector,Tank T6,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0062,2024.0,detector,Tank T6,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0063,2024.0,detector,Tank T7,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0064,2024.0,detector,Tank T7,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0065,2024.0,detector,Tank T7,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0066,2024.0,detector,Pump PU1,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0067,2024.0,detector,Pump PU1,2017-01-06 10:00:00,2017-01-07 04:00:00,0.7862756375285423,8.0,False,False,45,0,32.623,True,0.7862756298274234,7.701118964753562e-09
+Synthetic unseen detector,S4-0068,2024.0,detector,Pump PU1,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0069,2024.0,detector,Pump PU10,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0070,2024.0,detector,Pump PU10,2017-01-03 04:00:00,2017-01-03 22:00:00,2.183212260818952,19.0,False,False,45,0,33.435,True,2.229967066647058,-0.04675480582810598
+Synthetic unseen detector,S4-0071,2024.0,detector,Pump PU10,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0072,2024.0,detector,Pump PU11,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0073,2024.0,detector,Pump PU11,2017-01-04 00:00:00,2017-01-04 18:00:00,2.8263290895876056,8.0,False,False,45,0,31.777,True,2.8263290895876056,0.0
+Synthetic unseen detector,S4-0074,2024.0,detector,Pump PU11,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0075,2024.0,detector,Pump PU2,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0076,2024.0,detector,Pump PU2,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0077,2024.0,detector,Pump PU2,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0078,2024.0,detector,Pump PU3,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0079,2024.0,detector,Pump PU3,2017-01-05 00:00:00,2017-01-05 18:00:00,1.3619092692852544,11.0,False,False,45,0,32.235,True,1.358271483110429,0.0036377861748253526
+Synthetic unseen detector,S4-0080,2024.0,detector,Pump PU3,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0081,2024.0,detector,Pump PU4,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0082,2024.0,detector,Pump PU4,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0083,2024.0,detector,Pump PU4,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0084,2024.0,detector,Pump PU5,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0085,2024.0,detector,Pump PU5,2017-01-05 12:00:00,2017-01-06 06:00:00,1.1174913259014625,2.0,False,True,45,0,31.803,True,1.0247199569936711,0.09277136890779136
+Synthetic unseen detector,S4-0086,2024.0,detector,Pump PU5,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0087,2024.0,detector,Pump PU6,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0088,2024.0,detector,Pump PU6,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0089,2024.0,detector,Pump PU6,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0090,2024.0,detector,Pump PU7,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0091,2024.0,detector,Pump PU7,2017-01-04 12:00:00,2017-01-05 06:00:00,2.2224041348267303,3.0,False,True,45,0,33.338,True,2.083171735190962,0.13923239963576828
+Synthetic unseen detector,S4-0092,2024.0,detector,Pump PU7,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0093,2024.0,detector,Pump PU8,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0094,2024.0,detector,Pump PU8,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0095,2024.0,detector,Pump PU8,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0096,2024.0,detector,Pump PU9,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0097,2024.0,detector,Pump PU9,2017-01-02 22:00:00,2017-01-03 16:00:00,0.9052223435476461,3.0,False,True,45,0,31.383,True,0.7993230275767451,0.10589931597090096
+Synthetic unseen detector,S4-0098,2024.0,detector,Pump PU9,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0099,2024.0,detector,Valve V2,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0100,2024.0,detector,Valve V2,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0101,2024.0,detector,Valve V2,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0102,2024.0,detector,Valve V45,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0103,2024.0,detector,Valve V45,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0104,2024.0,detector,Valve V45,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0105,2024.0,detector,Valve V47,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0106,2024.0,detector,Valve V47,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0107,2024.0,detector,Valve V47,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0108,2024.0,detector,Valve v1,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0109,2024.0,detector,Valve v1,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0110,2024.0,detector,Valve v1,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0111,2024.0,detector,Tank T1,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0112,2024.0,detector,Tank T2,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0113,2024.0,detector,Tank T3,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0114,2024.0,detector,Tank T4,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0115,2024.0,detector,Tank T5,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0116,2024.0,detector,Tank T6,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0117,2024.0,detector,Tank T7,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0045,3407.0,detector,Tank T1,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0046,3407.0,detector,Tank T1,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0047,3407.0,detector,Tank T1,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0048,3407.0,detector,Tank T2,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0049,3407.0,detector,Tank T2,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0050,3407.0,detector,Tank T2,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0051,3407.0,detector,Tank T3,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0052,3407.0,detector,Tank T3,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0053,3407.0,detector,Tank T3,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0054,3407.0,detector,Tank T4,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0055,3407.0,detector,Tank T4,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0056,3407.0,detector,Tank T4,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0057,3407.0,detector,Tank T5,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0058,3407.0,detector,Tank T5,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0059,3407.0,detector,Tank T5,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0060,3407.0,detector,Tank T6,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0061,3407.0,detector,Tank T6,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0062,3407.0,detector,Tank T6,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0063,3407.0,detector,Tank T7,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0064,3407.0,detector,Tank T7,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0065,3407.0,detector,Tank T7,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0066,3407.0,detector,Pump PU1,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0067,3407.0,detector,Pump PU1,2017-01-06 06:00:00,2017-01-07 00:00:00,0.7509854034317652,13.0,False,False,45,0,31.729,True,0.7509854360720067,-3.2640241509618306e-08
+Synthetic unseen detector,S4-0068,3407.0,detector,Pump PU1,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0069,3407.0,detector,Pump PU10,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0070,3407.0,detector,Pump PU10,2017-01-03 04:00:00,2017-01-03 22:00:00,2.183212260818952,19.0,False,False,45,0,32.081,True,2.229967066647058,-0.04675480582810598
+Synthetic unseen detector,S4-0071,3407.0,detector,Pump PU10,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0072,3407.0,detector,Pump PU11,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0073,3407.0,detector,Pump PU11,2017-01-04 00:00:00,2017-01-04 18:00:00,2.8263290895876056,8.0,False,False,45,0,31.539,True,2.8263290895876056,0.0
+Synthetic unseen detector,S4-0074,3407.0,detector,Pump PU11,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0075,3407.0,detector,Pump PU2,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0076,3407.0,detector,Pump PU2,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0077,3407.0,detector,Pump PU2,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0078,3407.0,detector,Pump PU3,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0079,3407.0,detector,Pump PU3,2017-01-05 05:00:00,2017-01-05 23:00:00,0.5703293025919192,7.0,False,False,45,0,32.626,True,0.5703293025919192,0.0
+Synthetic unseen detector,S4-0080,3407.0,detector,Pump PU3,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0081,3407.0,detector,Pump PU4,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0082,3407.0,detector,Pump PU4,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0083,3407.0,detector,Pump PU4,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0084,3407.0,detector,Pump PU5,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0085,3407.0,detector,Pump PU5,2017-01-05 23:00:00,2017-01-06 17:00:00,1.3676731506154227,3.0,False,True,45,0,31.158,True,1.3321025833486813,0.03557056726674146
+Synthetic unseen detector,S4-0086,3407.0,detector,Pump PU5,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0087,3407.0,detector,Pump PU6,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0088,3407.0,detector,Pump PU6,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0089,3407.0,detector,Pump PU6,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0090,3407.0,detector,Pump PU7,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0091,3407.0,detector,Pump PU7,2017-01-04 12:00:00,2017-01-05 06:00:00,2.2224041348267303,3.0,False,True,45,0,32.56,True,2.083171735190962,0.13923239963576828
+Synthetic unseen detector,S4-0092,3407.0,detector,Pump PU7,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0093,3407.0,detector,Pump PU8,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0094,3407.0,detector,Pump PU8,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0095,3407.0,detector,Pump PU8,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0096,3407.0,detector,Pump PU9,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0097,3407.0,detector,Pump PU9,2017-01-02 22:00:00,2017-01-03 16:00:00,0.9052223435476461,3.0,False,True,45,0,30.711,True,0.7993230275767451,0.10589931597090096
+Synthetic unseen detector,S4-0098,3407.0,detector,Pump PU9,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0099,3407.0,detector,Valve V2,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0100,3407.0,detector,Valve V2,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0101,3407.0,detector,Valve V2,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0102,3407.0,detector,Valve V45,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0103,3407.0,detector,Valve V45,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0104,3407.0,detector,Valve V45,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0105,3407.0,detector,Valve V47,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0106,3407.0,detector,Valve V47,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0107,3407.0,detector,Valve V47,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0108,3407.0,detector,Valve v1,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0109,3407.0,detector,Valve v1,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0110,3407.0,detector,Valve v1,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0111,3407.0,detector,Tank T1,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0112,3407.0,detector,Tank T2,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0113,3407.0,detector,Tank T3,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0114,3407.0,detector,Tank T4,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0115,3407.0,detector,Tank T5,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0116,3407.0,detector,Tank T6,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0117,3407.0,detector,Tank T7,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0045,9999.0,detector,Tank T1,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0046,9999.0,detector,Tank T1,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0047,9999.0,detector,Tank T1,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0048,9999.0,detector,Tank T2,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0049,9999.0,detector,Tank T2,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0050,9999.0,detector,Tank T2,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0051,9999.0,detector,Tank T3,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0052,9999.0,detector,Tank T3,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0053,9999.0,detector,Tank T3,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0054,9999.0,detector,Tank T4,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0055,9999.0,detector,Tank T4,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0056,9999.0,detector,Tank T4,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0057,9999.0,detector,Tank T5,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0058,9999.0,detector,Tank T5,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0059,9999.0,detector,Tank T5,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0060,9999.0,detector,Tank T6,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0061,9999.0,detector,Tank T6,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0062,9999.0,detector,Tank T6,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0063,9999.0,detector,Tank T7,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0064,9999.0,detector,Tank T7,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0065,9999.0,detector,Tank T7,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0066,9999.0,detector,Pump PU1,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0067,9999.0,detector,Pump PU1,2017-01-06 10:00:00,2017-01-07 04:00:00,0.7862756375285423,8.0,False,False,45,0,32.077,True,0.7862756298274234,7.701118964753562e-09
+Synthetic unseen detector,S4-0068,9999.0,detector,Pump PU1,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0069,9999.0,detector,Pump PU10,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0070,9999.0,detector,Pump PU10,2017-01-03 04:00:00,2017-01-03 22:00:00,2.183212260818952,19.0,False,False,45,0,33.149,True,2.229967066647058,-0.04675480582810598
+Synthetic unseen detector,S4-0071,9999.0,detector,Pump PU10,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0072,9999.0,detector,Pump PU11,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0073,9999.0,detector,Pump PU11,2017-01-04 00:00:00,2017-01-04 18:00:00,2.8263290895876056,8.0,False,False,45,0,34.409,True,2.8263290895876056,0.0
+Synthetic unseen detector,S4-0074,9999.0,detector,Pump PU11,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0075,9999.0,detector,Pump PU2,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0076,9999.0,detector,Pump PU2,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0077,9999.0,detector,Pump PU2,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0078,9999.0,detector,Pump PU3,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0079,9999.0,detector,Pump PU3,2017-01-05 00:00:00,2017-01-05 18:00:00,1.3619092692852544,11.0,False,False,45,0,31.907,True,1.358271483110429,0.0036377861748253526
+Synthetic unseen detector,S4-0080,9999.0,detector,Pump PU3,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0081,9999.0,detector,Pump PU4,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0082,9999.0,detector,Pump PU4,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0083,9999.0,detector,Pump PU4,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0084,9999.0,detector,Pump PU5,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0085,9999.0,detector,Pump PU5,2017-01-05 22:00:00,2017-01-06 16:00:00,1.3713001393398576,2.0,False,True,45,0,32.656,True,1.2819684608931614,0.0893316784466962
+Synthetic unseen detector,S4-0086,9999.0,detector,Pump PU5,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0087,9999.0,detector,Pump PU6,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0088,9999.0,detector,Pump PU6,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0089,9999.0,detector,Pump PU6,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0090,9999.0,detector,Pump PU7,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0091,9999.0,detector,Pump PU7,2017-01-04 12:00:00,2017-01-05 06:00:00,2.2224041348267303,3.0,False,True,45,0,30.625,True,2.083171735190962,0.13923239963576828
+Synthetic unseen detector,S4-0092,9999.0,detector,Pump PU7,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0093,9999.0,detector,Pump PU8,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0094,9999.0,detector,Pump PU8,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0095,9999.0,detector,Pump PU8,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0096,9999.0,detector,Pump PU9,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0097,9999.0,detector,Pump PU9,2017-01-02 22:00:00,2017-01-03 16:00:00,0.9052223435476461,3.0,False,True,45,0,32.65,True,0.7993230275767451,0.10589931597090096
+Synthetic unseen detector,S4-0098,9999.0,detector,Pump PU9,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0099,9999.0,detector,Valve V2,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0100,9999.0,detector,Valve V2,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0101,9999.0,detector,Valve V2,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0102,9999.0,detector,Valve V45,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0103,9999.0,detector,Valve V45,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0104,9999.0,detector,Valve V45,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0105,9999.0,detector,Valve V47,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0106,9999.0,detector,Valve V47,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0107,9999.0,detector,Valve V47,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0108,9999.0,detector,Valve v1,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0109,9999.0,detector,Valve v1,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0110,9999.0,detector,Valve v1,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0111,9999.0,detector,Tank T1,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0112,9999.0,detector,Tank T2,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0113,9999.0,detector,Tank T3,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0114,9999.0,detector,Tank T4,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0115,9999.0,detector,Tank T5,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0116,9999.0,detector,Tank T6,,,,,False,False,0,0,0.0,False,,
+Synthetic unseen detector,S4-0117,9999.0,detector,Tank T7,,,,,False,False,0,0,0.0,False,,

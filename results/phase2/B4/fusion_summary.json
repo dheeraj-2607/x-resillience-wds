@@ -1,0 +1,35 @@
+{
+  "status": "completed",
+  "protocol_deviation": "B4 uses newly reconstructed A3 checkpoints trained after user authorization; results are not a reproduction of the original five-seed detector.",
+  "test_set_loaded": false,
+  "aggregation": "mean",
+  "seeds": [
+    42,
+    123,
+    2024,
+    3407,
+    9999
+  ],
+  "successful_synthetic_scenarios": 112,
+  "synthetic_scenarios_with_no_gnn_attack_target": 8,
+  "synthetic_gnn_scenario_detections_by_seed": {
+    "42": 35,
+    "123": 57,
+    "2024": 33,
+    "3407": 42,
+    "9999": 48
+  },
+  "synthetic_fused_scenario_detections_by_seed": {
+    "42": 98,
+    "123": 98,
+    "2024": 98,
+    "3407": 98,
+    "9999": 98
+  },
+  "criterion": {
+    "dataset04_minimum_6_of_7_attacks": true,
+    "dataset04_no_more_normal_hour_false_alarms_than_gnn": false,
+    "more_synthetic_scenarios_than_gnn_for_every_seed": true,
+    "met": false
+  }
+}

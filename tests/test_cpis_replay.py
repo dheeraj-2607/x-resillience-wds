@@ -12,6 +12,7 @@ import wntr
 from src.impact.cpis import (
     CPIS_FACTOR_NAMES,
     _apply_spoofed_plc_replay,
+    _attack_simulation_status,
     _control_mapping_rows,
     _dma_impact_metrics,
     _initialize_paired_initial_state,
@@ -45,6 +46,20 @@ def _attack_frame(attack: SimpleNamespace) -> pd.DataFrame:
     frame.columns = frame.columns.astype(str).str.strip()
     frame["DATETIME"] = pd.to_datetime(frame["DATETIME"], format="%d/%m/%y %H")
     return frame
+
+
+def test_attack_without_observed_actuator_status_is_not_simulated():
+    attack = _attack(1)
+    frame = _attack_frame(attack)
+    start = pd.Timestamp(attack.start_time)
+    end = pd.Timestamp(attack.end_time)
+
+    _, _, replay_info, _ = _prepare_attack_network(
+        INP_PATH, attack, frame, start, end, True, 15
+    )
+
+    assert replay_info["simulation_mechanism"] == "original_controls_no_observed_actuator_status"
+    assert _attack_simulation_status(replay_info) == "not_simulated"
 
 
 def _hydraulic_arrays(

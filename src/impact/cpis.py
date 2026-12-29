@@ -230,6 +230,12 @@ def _is_sensor_driven_plc_attack(attack: Any) -> bool:
     )
 
 
+def _attack_simulation_status(replay_info: Mapping[str, Any]) -> str:
+    if replay_info.get("simulation_mechanism") == "original_controls_no_observed_actuator_status":
+        return "not_simulated"
+    return "simulated"
+
+
 def _link_status(value: Any) -> Any:
     open_status = wntr.network.LinkStatus.Open
     closed_status = wntr.network.LinkStatus.Closed
@@ -1044,7 +1050,10 @@ def run_pda_attack_replays(
         "Test Dataset": root / "data" / "raw" / "BATADAL_test_dataset.csv",
     }
     dataset_frames = {}
+    from src.detection.rule_check import assert_test_unlocked
+
     for dataset_name, path in dataset_paths.items():
+        assert_test_unlocked(path)
         frame = pd.read_csv(path)
         frame.columns = frame.columns.astype(str).str.strip()
         frame["DATETIME"] = pd.to_datetime(frame["DATETIME"], format="%d/%m/%y %H")
@@ -1087,6 +1096,30 @@ def run_pda_attack_replays(
             raise RuntimeError(f"Attack {attack.attack_id} paired runs have different initial states.")
         if replay_info.get("concealment_plc_replay"):
             control_mapping.extend(replay_info["concealment_plc_replay"]["control_mapping"])
+        if _attack_simulation_status(replay_info) == "not_simulated":
+            rows.append({
+                "attack_id": int(attack.attack_id),
+                "dataset": attack.dataset,
+                "attack_category": attack.attack_type,
+                "target": f"{attack.component_type} {attack.target_component}",
+                "start_time": start_time.isoformat(),
+                "end_time": end_time.isoformat(),
+                "simulation_mechanism": replay_info["simulation_mechanism"],
+                "simulation_status": "not_simulated",
+                "simulation_success": False,
+                "simulation_failure_stage": None,
+                "simulation_failure_reason": (
+                    "No observed actuator-status readings were available, so no attack "
+                    "was applied to the original controls."
+                ),
+                "initial_physical_state": baseline_initial_state,
+                "actuator_status_sensors_replayed": [],
+                "concealment_plc_replay": None,
+                "impact_factors": None,
+                "cpis_score": None,
+                "cpis_severity": "not simulated",
+            })
+            continue
 
         failure_stage = "normal_baseline"
         try:
@@ -1102,6 +1135,7 @@ def run_pda_attack_replays(
                 "start_time": start_time.isoformat(),
                 "end_time": end_time.isoformat(),
                 "simulation_mechanism": replay_info["simulation_mechanism"],
+                "simulation_status": "failed",
                 "simulation_success": False,
                 "simulation_failure_stage": failure_stage,
                 "simulation_failure_reason": str(exc),
@@ -1162,6 +1196,7 @@ def run_pda_attack_replays(
             "start_time": start_time.isoformat(),
             "end_time": end_time.isoformat(),
             "simulation_mechanism": replay_info["simulation_mechanism"],
+            "simulation_status": "simulated",
             "simulation_success": True,
             "simulation_failure_stage": None,
             "simulation_failure_reason": None,
@@ -1197,6 +1232,12 @@ def run_pda_attack_replays(
 
     sensitivity = _weight_sensitivity(rows, weights, weight_samples, random_seed)
     successful_count = sum(bool(row.get("simulation_success")) for row in rows)
+    not_simulated_count = sum(
+        row.get("simulation_status") == "not_simulated" for row in rows
+    )
+    failed_count = sum(
+        row.get("simulation_status") == "failed" for row in rows
+    )
     mechanism_counts: dict[str, int] = {}
     for row in rows:
         mechanism = str(row["simulation_mechanism"])
@@ -1210,7 +1251,8 @@ def run_pda_attack_replays(
             "hydraulic_timestep_minutes": timestep_minutes,
             "attack_count": len(rows),
             "successful_attack_count": successful_count,
-            "failed_attack_count": len(rows) - successful_count,
+            "failed_attack_count": failed_count,
+            "not_simulated_attack_count": not_simulated_count,
             "simulation_mechanism_counts": mechanism_counts,
             "actuator_replay_policy": (
                 "Actuator attacks replay observed status changes. Sensor concealment/threshold attacks "
@@ -1274,6 +1316,10 @@ def _write_pda_report(
             "attack_category": row["attack_category"],
             "simulation_mechanism": row["simulation_mechanism"],
             "simulation_success": row["simulation_success"],
+            "simulation_status": row.get(
+                "simulation_status",
+                "simulated" if row["simulation_success"] else "failed",
+            ),
             "simulation_failure_stage": row.get("simulation_failure_stage"),
             "simulation_failure_reason": row.get("simulation_failure_reason"),
             "cpis_score": row.get("cpis_score"),

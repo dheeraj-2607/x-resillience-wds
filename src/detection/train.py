@@ -304,16 +304,20 @@ def train_model(
         json.dump(val_metrics, f, indent=2)
     with open(results_dir / "training_history.json", "w") as f:
         json.dump(history, f, indent=2)
-    with open(results_dir / "calibrated_threshold.json", "w") as f:
+    calibration_metadata = {
+        "seed": int(seed),
+        "adjacency": detection_cfg.get("adjacency", "A_CTOWN"),
+        "checkpoint": save_path.name,
+        "calibration_threshold": calibrated_threshold,
+        "percentile": percentile_val,
+        "num_calibration_samples": len(calib_scores_arr),
+        "calibration_score_mean": float(np.mean(calib_scores_arr)),
+        "calibration_score_std": float(np.std(calib_scores_arr)),
+        "calibration_score_max": float(np.max(calib_scores_arr)),
+    }
+    with open(models_dir / f"detection_gnn_seed{seed}.calibration.json", "w") as f:
         json.dump(
-            {
-                "threshold": calibrated_threshold,
-                "percentile": percentile_val,
-                "num_calibration_samples": len(calib_scores_arr),
-                "calibration_score_mean": float(np.mean(calib_scores_arr)),
-                "calibration_score_std": float(np.std(calib_scores_arr)),
-                "calibration_score_max": float(np.max(calib_scores_arr)),
-            },
+            calibration_metadata,
             f,
             indent=2,
         )

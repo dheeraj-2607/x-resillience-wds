@@ -1,0 +1,13 @@
+{
+  "seed": 9999,
+  "adjacency": "A_CTOWN",
+  "checkpoint": "detection_gnn_A_CTOWN_seed9999.pt",
+  "checkpoint_sha256": "940a3e92927bac3e5f840d97c03caef799bb0b209b7d7a9bf1d375b5313ade7d",
+  "aggregation_thresholds": {
+    "mean": 3.425414482311883,
+    "max": 31.923911125084057,
+    "top3": 21.07237131979446
+  },
+  "percentile": 99.8,
+  "physical_variance_floor": true
+}

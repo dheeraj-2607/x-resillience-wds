@@ -80,6 +80,7 @@ def _evaluate_window(
     sensors: list[str],
     seed: int,
     n_permutations: int,
+    lime_samples: int = 512,
 ) -> dict[str, Any]:
     distances = np.square(calibration_windows - attack_window).mean(axis=(1, 2))
     reference = calibration_windows[int(np.argmin(distances))]
@@ -119,11 +120,19 @@ def _evaluate_window(
         prediction_fn=predict_coefficients,
         feature_names=sensors,
         random_state=seed,
-        num_samples=512,
+        num_samples=lime_samples,
     )
     lime_top = set(lime_frame["Sensor"].head(TOP_K).astype(str))
     return {
         "shap_top5": sorted(shap_top),
+        "shap_values": {
+            sensor: float(shap_values[index])
+            for index, sensor in enumerate(sensors)
+        },
+        "lime_values": {
+            str(row["Sensor"]): float(row["LIME Weight"])
+            for _, row in lime_frame.iterrows()
+        },
         "lime_top5": sorted(lime_top),
         "shap_lime_overlap_count": len(shap_top & lime_top),
         "shap_lime_jaccard": _jaccard(shap_top, lime_top),
