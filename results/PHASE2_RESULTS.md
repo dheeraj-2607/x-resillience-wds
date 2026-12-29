@@ -68,3 +68,27 @@ See `results/phase2/F1/recovery_by_attack.csv` and `results/phase2/F1/cpis_per_a
 - Method B uses 50 antithetic permutation-SHAP samples per selected evidence window. No threshold or method was tuned on held-out results.
 - Recovery is a WNTR/PDA simulation under the preregistered replay assumptions, not a field-validated operational recommendation.
 - All detector, localization, CPIS, and recovery values are preserved in the Phase F artifact directory.
+
+## Preregistered criteria summary (all declared Phase II tasks)
+
+| Task | Declared criterion | Measured outcome | Status |
+|---|---|---|---|
+| A1 | Archive stale reports; zero hits for `0.6578`, `3.013382`, `file:///` outside `results/historical/` | Stale files moved to `results/historical/pre_stage2/`; 0 hits outside historical; tests pass | Met |
+| A2 | Configurable `1.0` junction-h / `1.0` m³ DMA rule; rename to `affected_zone_fraction`; Attack 1 labeled `"not simulated"`; unit test & dashboard updated | Implemented in `src/impact/cpis.py`, `results/phase2/A2/`, tests & dashboard updated | Met |
+| A3 | Adopt max or top-3 over mean only if 5-seed Dataset04 mean F1 improves by `≥ 0.03` and no seed detects fewer attacks | Max `+0.0030`, top-3 `+0.0117` (reconstructed 5 seeds); **mean retained** | Not met (mean retained) |
+| B1 | Reproduce `rule_check_prototype.py` exactly on Dataset03 and Dataset04 | Exact match: `0/8761` DS03, `0/3685` DS04 FP, `P=1.0`, `R=0.169`, `F1=0.289`, 5/7 attacks | Met |
+| B2 | `≥ 1` additional Dataset04 attack beyond B1's 5/7 AND `≤ 20` normal-hour FP | Detected Attack 2 (6/7 total) with `0/3685` normal-hour FP | Met |
+| B3 | Diagnostic-only frozen/replay sensor check (no status channels); report DS03 cal, DS04 normal, DS04 attacks, synthetic concealment | `1752` DS03 cal FP, `3036` DS04 normal FP, 7/7 DS04 & 7/7 synthetic concealment onsets; replay disabled for `F_PU3`, `F_PU5`, `F_PU9` | Diagnostic only |
+| B4 | OR fusion detects `≥ 6/7` DS04 attacks with `≤` GNN normal-hour FP, and alarms in more synthetic scenarios than GNN alone (`18/112`) | DS04 7/7 and synthetic 98/112 met, **but** DS04 normal-hour FP `3,019.2` vs GNN `46.8` | Not met |
+| C1 | Method F improves detector-timed strict Top-3 over A on both DS04 and synthetic unseen, each paired 95% CI excluding zero | DS04 `+22.86 pp` (CI `[+2.86, +48.57]`), synthetic unseen `+0.55 pp` (CI `[−3.29, +3.84]`) | Not met |
+| C2 | Method G improves oracle-timed strict Top-3 over B on synthetic unseen, paired 95% CI excluding zero | Synthetic unseen 19/73, G − B `−1.64 pp` (CI `[−14.79, 10.96]`); DS04 1/7 | Not met |
+| C3 | At `α = 0.85`, same method (C or D) differs from B in `≥ 30%` of runs and improves detector-timed Top-3 with CI excluding zero on DS04 and synthetic unseen | Synthetic unseen change rate C `25.48%`, D `12.88%`; Top-3 CIs cross zero; C/D removed from active `METHODS` & dashboard | Not met (C/D removed) |
+| D1 | Re-run corrected CPIS (Attack 1 `"not simulated"`) and recovery for all 14 attacks comparing true target vs C1/C2 top-1 | 13 simulated, 0 failed, Attack 1 `"not simulated"`. Mean unmet-demand / pressure-violation reduction vs no action: `oracle_true_target` `+2.212% / +4.218%`; `C1_Method_F_top1` `0.000% / −0.095%`; `C2_Method_G_top1` `−0.001% / −0.423%` (median `0.000%` for all) | Completed |
+| E1 | Exact residual shares primary + SHAP secondary + readable physics reasons + medians & per-attack values | Dashboard updated; 562 DS04 physics episodes; 1-seed and reconstructed 5-seed DS04 evaluations (5-seed medians: Top-1/Top-5 `79.87% / 93.81%`, SHAP top-5 drop `0.294` vs random `0.024`, Jaccard `0.250`) | Completed (reconstructed 5-seed) |
+| F1 | Freeze tag `phase2-final-candidate`, run `XR_FINAL_EVAL=1` once, report everything | Frozen at `a1ceb54`, executed once (`results/phase2/F1/`, exit 0, `official_test_labels_used_for_hour_metrics: false`) | Completed |
+
+## Known deviations and caveats
+
+- **Reconstructed five-seed checkpoints:** original five-seed checkpoints were unavailable; A3, B4, C1, C3, E1 (5-seed), and F1 use newly trained Dataset03-only checkpoints (`models/seeds/*.pt`, committed with sidecars and SHA-256 hashes).
+- **Test-set labels:** the bundled `BATADAL_test_dataset.csv` has no `ATTACK_FLAG` column; hour-level test metrics fall back to `data/ground_truth_attacks.csv` intervals.
+- **C2 pilot RMSE discrepancy:** single-window normal-period RMSE (`0.7958`) could not be reconciled to the earlier pilot (`0.6772 / 0.6817`) because its rows/calculation were unavailable.
