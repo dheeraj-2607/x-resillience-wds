@@ -1,14 +1,22 @@
 # Phase II D1 — Corrected impact and recovery
 
-## Status: pending the single Phase F final evaluation
+## Status: completed (in Phase F run)
 
-The prerequisites are now available for the non-held-out evaluation: corrected CPIS (A2), C1 Method F, and C2 simulate-and-match rankings. The work-plan result, however, requires all 14 attacks and the held-out attacks 8–14 may be accessed only during Phase F. No D1 run or partial all-attack claim has been made.
+- Executed as part of the one-time Phase F evaluation (`scripts/phase2_final_evaluation.py` with `XR_FINAL_EVAL=1`, frozen tag `phase2-final-candidate` at `a1ceb54`).
+- Full outputs: `results/phase2/F1/cpis_per_attack.csv`, `results/phase2/F1/cpis_simulation_report.json`, and `results/phase2/F1/recovery_by_attack.csv`.
+- Consolidated summary: [PHASE2_RESULTS.md](../../PHASE2_RESULTS.md).
 
-The final D1 run must:
+## Key results (all 14 attacks)
 
-- Re-run corrected CPIS for all attacks and retain attack 1 as “not simulated.”
-- Run recovery with the true target and with the system-selected top-ranked asset from C1/C2.
-- Report action, unmet demand, pressure-violation hours, and comparisons against no action, isolation of the top-attributed component, and a random feasible action.
-- Preserve zero and negative outcomes; report all 14 attacks.
+- **Corrected CPIS (A2 rule):** 13 simulated, 0 failed, **1 not simulated** (Attack 1, no observed actuator trace). Highest scores: Attack 3 (`0.2872`, rank 1), Attack 8 (`0.1586`, rank 2), Attack 4 (`0.1343`, rank 3); Attack 14 dropped to `0.0000` (rank 13, 0 affected zones under the `1.0` / `1.0` rule).
+- **Dynamic recovery (42 rows = 14 attacks × 3 localization strategies, all evaluated; zero and negative outcomes retained):**
 
-The one-time final test-set unlock has not been used. D1 must be included with the Phase F run after the code candidate is frozen and included in the final consolidated results report.
+| Localization strategy | Evaluated | Mean unmet-demand reduction vs no action (median) | Mean pressure-violation reduction vs no action (median) |
+|---|---:|---:|---:|
+| `oracle_true_target` | 14/14 | +2.212% (0.000%) | +4.218% (0.000%) |
+| `C1_Method_F_top1` | 14/14 | 0.000% (0.000%) | −0.095% (0.000%) |
+| `C2_Method_G_top1` | 14/14 | −0.001% (0.000%) | −0.423% (0.000%) |
+
+The gap between `oracle_true_target` and the system-selected top-1 assets (`C1_Method_F_top1` and `C2_Method_G_top1`) directly reflects the cost of localization errors in simulated PDA recovery.
+
+All hydraulic and recovery outputs are WNTR/PDA simulations under the preregistered replay assumptions, not field-validated operational outcomes.

@@ -69,7 +69,9 @@ This index distinguishes the verified five-seed Stage 1 benchmarks, corrected St
 
 The pre-Stage-2 held-out test-inference artifacts are retained under
 `historical/pre_stage2/test_inference_corrected/` for traceability only. Current
-Phase II reports are under `phase2/`; see [STAGE2_RESULTS.md](STAGE2_RESULTS.md).
+Phase II final evaluation reports are under `phase2/F1/` and summarized in
+[PHASE2_RESULTS.md](PHASE2_RESULTS.md) (generated once with `XR_FINAL_EVAL=1`
+from tagged commit `phase2-final-candidate` at `a1ceb54`).
 Test inference is unsupervised; ground-truth intervals are used only in separate
 offline benchmarks.
 

@@ -286,6 +286,8 @@ The repository produces several types of outputs:
 
 Notable files:
 
+- `results/PHASE2_RESULTS.md` (final Phase II evaluation from tagged commit `phase2-final-candidate` at `a1ceb54`)
+- `results/phase2/F1/` (held-out detection, localization, Method G, corrected CPIS, and D1 recovery tables)
 - `results/STAGE2_RESULTS.md`
 - `results/historical/pre_stage2/production_readiness/FINAL_PUBLICATION_READINESS.md`
 - `results/final_figures/README.md`
