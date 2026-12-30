@@ -16,8 +16,9 @@ From the repository root on Windows:
 
 1. **Executive Overview** — saved test-inference counts, calibrated threshold, and the
    five-seed labeled validation metrics.
-2. **Anomaly Timeline** — test-set anomaly scores and threshold; displayed scores are
-   explicitly distinguished from the raw statistical score.
+2. **Anomaly Timeline** — saved test-set anomaly scores and threshold, plus a separate
+   Dataset04 physics-check episode timeline with alarm source and plain-language reason.
+   The Dataset04 events are not overlaid on test-set scores.
 3. **Episode Explorer & Severity** — saved contiguous episodes with derived severity and
    residual-based CPIS estimates.
 4. **Sensor Attribution & PU3 Warning** — saved sensor attribution, including limitations
@@ -32,17 +33,29 @@ From the repository root on Windows:
    attack intervals select candidate windows and are not used for unlabeled or detector-timed
    explanation evaluation. Detector-time rankings are loaded from saved
    inference records; target labels appear only in a clearly separated post-hoc scoring
-   expander.
+   expander. A single-checkpoint, oracle-interval-conditioned Dataset04 residual-share/SHAP
+   diagnostic is available under `results/phase2/E1/`; a multi-seed, detector-timed
+   evaluation remains unavailable pending the original five-seed checkpoints and aligned
+   inference evidence.
 8. **Live Demonstration / What-If Simulation** — an explicitly synthetic, in-memory
-   presentation demo. User-selected simulated changes are not ground-truth attack labels
-   from the evaluation data and do not modify saved artifacts.
+   presentation demo. Exact normalized-residual score shares are the primary explanation;
+   SHAP/LIME are shown separately as forecast-input explanations. User-selected simulated
+   changes are not ground-truth attack labels from the evaluation data and do not modify
+   saved artifacts.
 
 ## Data and interpretation
 
-The main views load corrected inference files under `results/test_inference/corrected/`,
-the calibrated threshold from `test_inference_report.json`, and five-seed metrics from
-`results/multiseed_detection_report.json`. The R4–R6 view reads the current reports under
-`results/`; see `results/STAGE2_RESULTS.md` for exact sources and measured findings.
+The main views load the archived pre-Stage-2 inference files under
+`results/historical/pre_stage2/test_inference_corrected/` and per-seed calibration
+thresholds from checkpoint sidecars when available, falling back to the saved
+multiseed report when sidecars are absent. The fallback source is shown in the
+dashboard. The R4–R6 view reads current reports under `results/` plus the final Phase F / D1
+evaluation tables under `results/phase2/F1/` (detection, localization, Method G,
+corrected CPIS, and recovery for all 14 attacks); see
+`results/STAGE2_RESULTS.md` and `results/PHASE2_RESULTS.md` for exact sources and
+measured findings.
+The physics timeline reads `results/phase2/E1/physics_alarm_episodes.csv`, generated from
+Dataset03/04 only; missing evidence is reported rather than inferred from test-set data.
 
 If the threshold or required test artifacts are unavailable, the dashboard displays an
 error instead of substituting a hard-coded threshold or fabricated episode values. A

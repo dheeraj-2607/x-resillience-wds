@@ -105,7 +105,7 @@ def test_f7_uses_visible_green_red_outcome_legend() -> None:
     [
         ROOT / "src" / "explainability" / "evaluate_explanations.py",
         ROOT / "results" / "STAGE2_RESULTS.md",
-        ROOT / "results" / "production_readiness" / "FINAL_PUBLICATION_READINESS.md",
+        ROOT / "results" / "historical" / "pre_stage2" / "production_readiness" / "FINAL_PUBLICATION_READINESS.md",
         ROOT / "results" / "final_figures" / "README.md",
         ROOT / "dashboard" / "app.py",
     ],

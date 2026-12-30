@@ -328,7 +328,7 @@ def _score_cpis(baseline_network: Any, fault_network: Any, baseline_results: Any
             zones_hit.append(zone)
     zone_factor = len(zones_hit) / max(zone_count, 1)
     factors = {"pressure_impact": pressure, "flow_impact": flow,
-               "service_disruption": service, "infrastructure_criticality": zone_factor}
+               "service_disruption": service, "affected_zone_fraction": zone_factor}
     return {
         "baseline": baseline,
         "incident": incident,

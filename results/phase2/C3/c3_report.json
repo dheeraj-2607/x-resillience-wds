@@ -1,0 +1,414 @@
+{
+  "status": "completed",
+  "protocol_deviation": "Uses the newly reconstructed Dataset03-trained A3 checkpoints after user authorization; not a re-test of the unavailable original checkpoints.",
+  "test_set_loaded": false,
+  "pagerank_alpha": 0.85,
+  "alpha_values_tested": [
+    0.85
+  ],
+  "seeds": [
+    42,
+    123,
+    2024,
+    3407,
+    9999
+  ],
+  "shap_permutations": 50,
+  "datasets": {
+    "Dataset04_attacks": 7,
+    "synthetic_successful": 112,
+    "synthetic_unseen": 73
+  },
+  "bootstrap_resamples": 10000,
+  "bootstrap_seed": 20261203,
+  "comparisons": {
+    "Dataset04": {
+      "oracle": {
+        "C_ppr_only_graph": {
+          "method_a": "C_ppr_only_graph",
+          "method_b": "B_shap_direct_no_graph",
+          "metric": "top3",
+          "timing": "oracle",
+          "point_difference_pct": -8.571428571428573,
+          "ci95": [
+            -22.857142857142858,
+            5.714285714285714
+          ],
+          "ci95_lower_pct": -22.857142857142858,
+          "ci95_upper_pct": 5.714285714285714,
+          "a_only": 1,
+          "b_only": 4,
+          "n_attacks": 7,
+          "n_seeds": 5,
+          "n_paired_runs": 35,
+          "n_unpaired_attacks_a": 0,
+          "n_unpaired_attacks_b": 0,
+          "n_resamples": 10000,
+          "seed": 20261203,
+          "ranking_difference": {
+            "different_runs": 29,
+            "total_runs": 35,
+            "runs_with_both_rankings": 35,
+            "fraction_different": 0.8285714285714286
+          }
+        },
+        "D_proposed_ppr_plus_shap": {
+          "method_a": "D_proposed_ppr_plus_shap",
+          "method_b": "B_shap_direct_no_graph",
+          "metric": "top3",
+          "timing": "oracle",
+          "point_difference_pct": -2.857142857142857,
+          "ci95": [
+            -11.428571428571429,
+            5.714285714285715
+          ],
+          "ci95_lower_pct": -11.428571428571429,
+          "ci95_upper_pct": 5.714285714285715,
+          "a_only": 1,
+          "b_only": 2,
+          "n_attacks": 7,
+          "n_seeds": 5,
+          "n_paired_runs": 35,
+          "n_unpaired_attacks_a": 0,
+          "n_unpaired_attacks_b": 0,
+          "n_resamples": 10000,
+          "seed": 20261203,
+          "ranking_difference": {
+            "different_runs": 21,
+            "total_runs": 35,
+            "runs_with_both_rankings": 35,
+            "fraction_different": 0.6
+          }
+        }
+      },
+      "detector": {
+        "C_ppr_only_graph": {
+          "method_a": "C_ppr_only_graph",
+          "method_b": "B_shap_direct_no_graph",
+          "metric": "top3",
+          "timing": "detector",
+          "point_difference_pct": -5.714285714285714,
+          "ci95": [
+            -17.142857142857146,
+            0.0
+          ],
+          "ci95_lower_pct": -17.142857142857146,
+          "ci95_upper_pct": 0.0,
+          "a_only": 0,
+          "b_only": 2,
+          "n_attacks": 7,
+          "n_seeds": 5,
+          "n_paired_runs": 35,
+          "n_unpaired_attacks_a": 0,
+          "n_unpaired_attacks_b": 0,
+          "n_resamples": 10000,
+          "seed": 20261203,
+          "ranking_difference": {
+            "different_runs": 24,
+            "total_runs": 35,
+            "runs_with_both_rankings": 30,
+            "fraction_different": 0.6857142857142857
+          }
+        },
+        "D_proposed_ppr_plus_shap": {
+          "method_a": "D_proposed_ppr_plus_shap",
+          "method_b": "B_shap_direct_no_graph",
+          "metric": "top3",
+          "timing": "detector",
+          "point_difference_pct": -2.857142857142858,
+          "ci95": [
+            -8.571428571428575,
+            0.0
+          ],
+          "ci95_lower_pct": -8.571428571428575,
+          "ci95_upper_pct": 0.0,
+          "a_only": 0,
+          "b_only": 1,
+          "n_attacks": 7,
+          "n_seeds": 5,
+          "n_paired_runs": 35,
+          "n_unpaired_attacks_a": 0,
+          "n_unpaired_attacks_b": 0,
+          "n_resamples": 10000,
+          "seed": 20261203,
+          "ranking_difference": {
+            "different_runs": 14,
+            "total_runs": 35,
+            "runs_with_both_rankings": 30,
+            "fraction_different": 0.4
+          }
+        }
+      }
+    },
+    "Synthetic all": {
+      "oracle": {
+        "C_ppr_only_graph": {
+          "method_a": "C_ppr_only_graph",
+          "method_b": "B_shap_direct_no_graph",
+          "metric": "top3",
+          "timing": "oracle",
+          "point_difference_pct": 0.0,
+          "ci95": [
+            -4.107142857142858,
+            4.464285714285714
+          ],
+          "ci95_lower_pct": -4.107142857142858,
+          "ci95_upper_pct": 4.464285714285714,
+          "a_only": 27,
+          "b_only": 27,
+          "n_attacks": 112,
+          "n_seeds": 5,
+          "n_paired_runs": 560,
+          "n_unpaired_attacks_a": 0,
+          "n_unpaired_attacks_b": 0,
+          "n_resamples": 10000,
+          "seed": 20261203,
+          "ranking_difference": {
+            "different_runs": 414,
+            "total_runs": 560,
+            "runs_with_both_rankings": 520,
+            "fraction_different": 0.7392857142857143
+          }
+        },
+        "D_proposed_ppr_plus_shap": {
+          "method_a": "D_proposed_ppr_plus_shap",
+          "method_b": "B_shap_direct_no_graph",
+          "metric": "top3",
+          "timing": "oracle",
+          "point_difference_pct": 2.1428571428571432,
+          "ci95": [
+            -0.35714285714285704,
+            5.178571428571428
+          ],
+          "ci95_lower_pct": -0.35714285714285704,
+          "ci95_upper_pct": 5.178571428571428,
+          "a_only": 18,
+          "b_only": 6,
+          "n_attacks": 112,
+          "n_seeds": 5,
+          "n_paired_runs": 560,
+          "n_unpaired_attacks_a": 0,
+          "n_unpaired_attacks_b": 0,
+          "n_resamples": 10000,
+          "seed": 20261203,
+          "ranking_difference": {
+            "different_runs": 239,
+            "total_runs": 560,
+            "runs_with_both_rankings": 520,
+            "fraction_different": 0.42678571428571427
+          }
+        }
+      },
+      "detector": {
+        "C_ppr_only_graph": {
+          "method_a": "C_ppr_only_graph",
+          "method_b": "B_shap_direct_no_graph",
+          "metric": "top3",
+          "timing": "detector",
+          "point_difference_pct": 1.2500000000000002,
+          "ci95": [
+            -1.6071428571428574,
+            4.642857142857142
+          ],
+          "ci95_lower_pct": -1.6071428571428574,
+          "ci95_upper_pct": 4.642857142857142,
+          "a_only": 18,
+          "b_only": 11,
+          "n_attacks": 112,
+          "n_seeds": 5,
+          "n_paired_runs": 560,
+          "n_unpaired_attacks_a": 0,
+          "n_unpaired_attacks_b": 0,
+          "n_resamples": 10000,
+          "seed": 20261203,
+          "ranking_difference": {
+            "different_runs": 159,
+            "total_runs": 560,
+            "runs_with_both_rankings": 215,
+            "fraction_different": 0.2839285714285714
+          }
+        },
+        "D_proposed_ppr_plus_shap": {
+          "method_a": "D_proposed_ppr_plus_shap",
+          "method_b": "B_shap_direct_no_graph",
+          "metric": "top3",
+          "timing": "detector",
+          "point_difference_pct": 1.0714285714285712,
+          "ci95": [
+            -0.892857142857143,
+            3.571428571428571
+          ],
+          "ci95_lower_pct": -0.892857142857143,
+          "ci95_upper_pct": 3.571428571428571,
+          "a_only": 11,
+          "b_only": 5,
+          "n_attacks": 112,
+          "n_seeds": 5,
+          "n_paired_runs": 560,
+          "n_unpaired_attacks_a": 0,
+          "n_unpaired_attacks_b": 0,
+          "n_resamples": 10000,
+          "seed": 20261203,
+          "ranking_difference": {
+            "different_runs": 90,
+            "total_runs": 560,
+            "runs_with_both_rankings": 215,
+            "fraction_different": 0.16071428571428573
+          }
+        }
+      }
+    },
+    "Synthetic unseen": {
+      "oracle": {
+        "C_ppr_only_graph": {
+          "method_a": "C_ppr_only_graph",
+          "method_b": "B_shap_direct_no_graph",
+          "metric": "top3",
+          "timing": "oracle",
+          "point_difference_pct": -3.8356164383561646,
+          "ci95": [
+            -7.671232876712329,
+            0.0
+          ],
+          "ci95_lower_pct": -7.671232876712329,
+          "ci95_upper_pct": 0.0,
+          "a_only": 7,
+          "b_only": 21,
+          "n_attacks": 73,
+          "n_seeds": 5,
+          "n_paired_runs": 365,
+          "n_unpaired_attacks_a": 0,
+          "n_unpaired_attacks_b": 0,
+          "n_resamples": 10000,
+          "seed": 20261203,
+          "ranking_difference": {
+            "different_runs": 260,
+            "total_runs": 365,
+            "runs_with_both_rankings": 325,
+            "fraction_different": 0.7123287671232876
+          }
+        },
+        "D_proposed_ppr_plus_shap": {
+          "method_a": "D_proposed_ppr_plus_shap",
+          "method_b": "B_shap_direct_no_graph",
+          "metric": "top3",
+          "timing": "oracle",
+          "point_difference_pct": 0.2739726027397262,
+          "ci95": [
+            -1.3698630136986296,
+            1.9178082191780823
+          ],
+          "ci95_lower_pct": -1.3698630136986296,
+          "ci95_upper_pct": 1.9178082191780823,
+          "a_only": 4,
+          "b_only": 3,
+          "n_attacks": 73,
+          "n_seeds": 5,
+          "n_paired_runs": 365,
+          "n_unpaired_attacks_a": 0,
+          "n_unpaired_attacks_b": 0,
+          "n_resamples": 10000,
+          "seed": 20261203,
+          "ranking_difference": {
+            "different_runs": 144,
+            "total_runs": 365,
+            "runs_with_both_rankings": 325,
+            "fraction_different": 0.39452054794520547
+          }
+        }
+      },
+      "detector": {
+        "C_ppr_only_graph": {
+          "method_a": "C_ppr_only_graph",
+          "method_b": "B_shap_direct_no_graph",
+          "metric": "top3",
+          "timing": "detector",
+          "point_difference_pct": -0.8219178082191781,
+          "ci95": [
+            -3.0136986301369864,
+            1.643835616438356
+          ],
+          "ci95_lower_pct": -3.0136986301369864,
+          "ci95_upper_pct": 1.643835616438356,
+          "a_only": 4,
+          "b_only": 7,
+          "n_attacks": 73,
+          "n_seeds": 5,
+          "n_paired_runs": 365,
+          "n_unpaired_attacks_a": 0,
+          "n_unpaired_attacks_b": 0,
+          "n_resamples": 10000,
+          "seed": 20261203,
+          "ranking_difference": {
+            "different_runs": 93,
+            "total_runs": 365,
+            "runs_with_both_rankings": 125,
+            "fraction_different": 0.2547945205479452
+          }
+        },
+        "D_proposed_ppr_plus_shap": {
+          "method_a": "D_proposed_ppr_plus_shap",
+          "method_b": "B_shap_direct_no_graph",
+          "metric": "top3",
+          "timing": "detector",
+          "point_difference_pct": -0.2739726027397261,
+          "ci95": [
+            -1.36986301369863,
+            0.547945205479452
+          ],
+          "ci95_lower_pct": -1.36986301369863,
+          "ci95_upper_pct": 0.547945205479452,
+          "a_only": 1,
+          "b_only": 2,
+          "n_attacks": 73,
+          "n_seeds": 5,
+          "n_paired_runs": 365,
+          "n_unpaired_attacks_a": 0,
+          "n_unpaired_attacks_b": 0,
+          "n_resamples": 10000,
+          "seed": 20261203,
+          "ranking_difference": {
+            "different_runs": 47,
+            "total_runs": 365,
+            "runs_with_both_rankings": 125,
+            "fraction_different": 0.12876712328767123
+          }
+        }
+      }
+    }
+  },
+  "criterion_by_dataset_timing_method": {
+    "Dataset04": {
+      "oracle": {
+        "C_ppr_only_graph": false,
+        "D_proposed_ppr_plus_shap": false
+      },
+      "detector": {
+        "C_ppr_only_graph": false,
+        "D_proposed_ppr_plus_shap": false
+      }
+    },
+    "Synthetic all": {
+      "oracle": {
+        "C_ppr_only_graph": false,
+        "D_proposed_ppr_plus_shap": false
+      },
+      "detector": {
+        "C_ppr_only_graph": false,
+        "D_proposed_ppr_plus_shap": false
+      }
+    },
+    "Synthetic unseen": {
+      "oracle": {
+        "C_ppr_only_graph": false,
+        "D_proposed_ppr_plus_shap": false
+      },
+      "detector": {
+        "C_ppr_only_graph": false,
+        "D_proposed_ppr_plus_shap": false
+      }
+    }
+  },
+  "overall_success_criterion_met": false,
+  "overall_criterion_interpretation": "At least one of C or D must differ from B in >=30% of runs and have a positive paired Top-3 CI on both Dataset04 and synthetic unseen in detector timing. Oracle results are reported but do not determine the keep/remove decision."
+}

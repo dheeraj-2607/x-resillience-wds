@@ -29,19 +29,30 @@ CPIS_FACTOR_NAMES = (
     "pressure_impact",
     "flow_impact",
     "service_disruption",
-    "infrastructure_criticality",
+    "affected_zone_fraction",
 )
 DEFAULT_IMPACT_CONFIG = {
     "weights": {
         "pressure_impact": 0.30,
         "flow_impact": 0.30,
         "service_disruption": 0.25,
-        "infrastructure_criticality": 0.15,
+        "affected_zone_fraction": 0.15,
     },
     "severity_thresholds": {"low": 0.25, "moderate": 0.50, "high": 0.75},
     "asset_criticality": {"pressure": 0.55, "tank": 0.75, "flow": 0.85, "status": 0.90},
 }
 UNMET_DEMAND_RATE_EPSILON_M3_S = 1e-9
+
+
+def read_affected_zone_fraction(
+    values: Mapping[str, Any],
+    key_prefix: str = "",
+) -> Any:
+    """Read the renamed factor, falling back to the legacy key in saved data."""
+    value = values.get(f"{key_prefix}affected_zone_fraction")
+    if value is not None and not pd.isna(value):
+        return value
+    return values.get(f"{key_prefix}infrastructure_criticality")
 
 
 def _saturate(value: float, reference: float) -> float:
@@ -115,13 +126,13 @@ def derive_episode_impact_factors(
         for value in values:
             if value >= threshold:
                 asset_scores.append(class_criticality * _saturate(value, threshold))
-    infrastructure_criticality = sum(asset_scores) / len(asset_scores) if asset_scores else 0.0
+    affected_zone_fraction = sum(asset_scores) / len(asset_scores) if asset_scores else 0.0
 
     return {
         "pressure_impact": pressure_impact,
         "flow_impact": flow_impact,
         "service_disruption": service_disruption,
-        "infrastructure_criticality": infrastructure_criticality,
+        "affected_zone_fraction": affected_zone_fraction,
     }
 
 
@@ -217,6 +228,12 @@ def _is_sensor_driven_plc_attack(attack: Any) -> bool:
         str(attack.component_type).lower() == "tank"
         and any(token in attack_type for token in ("conceal", "spoof", "threshold"))
     )
+
+
+def _attack_simulation_status(replay_info: Mapping[str, Any]) -> str:
+    if replay_info.get("simulation_mechanism") == "original_controls_no_observed_actuator_status":
+        return "not_simulated"
+    return "simulated"
 
 
 def _link_status(value: Any) -> Any:
@@ -704,11 +721,26 @@ def _junction_hydraulic_arrays(network: Any, results: Any) -> dict[str, Any]:
     }
 
 
+def zone_is_affected(
+    new_pressure_violation_hours: float,
+    new_unmet_demand_m3: float,
+    min_pressure_violation_hours: float = 1.0,
+    min_unmet_demand_m3: float = 1.0,
+) -> bool:
+    """A DMA zone counts as affected only if its new pressure-violation junction-hours or new unmet demand (m3) reaches the declared minimum. See configs/preregistration.md (A2)."""
+    return (
+        new_pressure_violation_hours >= min_pressure_violation_hours
+        or new_unmet_demand_m3 >= min_unmet_demand_m3
+    )
+
+
 def _dma_impact_metrics(
     baseline: Mapping[str, Any],
     incident: Mapping[str, Any],
     zones: Mapping[str, int],
     required_pressure_m: float = 20.0,
+    min_zone_pressure_violation_junction_hours: float = 1.0,
+    min_zone_unmet_demand_m3: float = 1.0,
 ) -> dict[int, dict[str, Any]]:
     if baseline["junctions"] != incident["junctions"]:
         raise ValueError("Paired normal and incident simulations have different junction ordering.")
@@ -761,24 +793,33 @@ def _dma_impact_metrics(
         baseline_unmet_volume = float(
             np.sum(baseline["unmet_rate"][:, col_index] * step_seconds)
         )
+        new_pressure_violation_hours = float(np.sum(new_pressure * step_hours))
+        new_unmet_demand_m3 = float(
+            np.sum(incident["unmet_rate"][:, col_index] * new_unmet_zone * step_seconds)
+        )
+        impacted_any_new_condition = bool(new_condition_zone.any())
         result[zone_id] = {
             "affected_junction_count": len(affected_junction_ids),
             "affected_junction_ids": affected_junction_ids,
             "affected_junction_hours": float(np.sum(new_condition_zone * step_hours)),
             "pressure_violation_hours": float(np.sum(incident_pressure * step_hours)),
             "baseline_pressure_violation_hours": float(np.sum(base_pressure * step_hours)),
-            "new_pressure_violation_hours": float(np.sum(new_pressure * step_hours)),
+            "new_pressure_violation_hours": new_pressure_violation_hours,
             "unmet_demand_junction_hours": float(np.sum(incident_unmet_zone * step_hours)),
             "baseline_unmet_demand_junction_hours": float(np.sum(base_unmet_zone * step_hours)),
             "new_unmet_demand_junction_hours": float(np.sum(new_unmet_zone * step_hours)),
             "unmet_demand_m3": incident_unmet_volume,
             "baseline_unmet_demand_m3": baseline_unmet_volume,
             "excess_unmet_demand_m3": max(0.0, incident_unmet_volume - baseline_unmet_volume),
-            "new_unmet_demand_m3": float(
-                np.sum(incident["unmet_rate"][:, col_index] * new_unmet_zone * step_seconds)
+            "new_unmet_demand_m3": new_unmet_demand_m3,
+            "condition_new_relative_to_baseline": impacted_any_new_condition,
+            "impacted_any_new_condition": impacted_any_new_condition,
+            "impacted": zone_is_affected(
+                new_pressure_violation_hours,
+                new_unmet_demand_m3,
+                min_zone_pressure_violation_junction_hours,
+                min_zone_unmet_demand_m3,
             ),
-            "condition_new_relative_to_baseline": bool(new_condition_zone.any()),
-            "impacted": bool(new_condition_zone.any()),
         }
     return result
 
@@ -1009,7 +1050,10 @@ def run_pda_attack_replays(
         "Test Dataset": root / "data" / "raw" / "BATADAL_test_dataset.csv",
     }
     dataset_frames = {}
+    from src.detection.rule_check import assert_test_unlocked
+
     for dataset_name, path in dataset_paths.items():
+        assert_test_unlocked(path)
         frame = pd.read_csv(path)
         frame.columns = frame.columns.astype(str).str.strip()
         frame["DATETIME"] = pd.to_datetime(frame["DATETIME"], format="%d/%m/%y %H")
@@ -1020,6 +1064,12 @@ def run_pda_attack_replays(
     zones = assign_zones(hydraulic_graph, method="dma")
     impact_config = dict(impact_config or DEFAULT_IMPACT_CONFIG)
     weights = {**DEFAULT_IMPACT_CONFIG["weights"], **impact_config.get("weights", {})}
+    min_zone_pressure_violation_junction_hours = float(
+        impact_config.get("min_zone_pressure_violation_junction_hours", 1.0)
+    )
+    min_zone_unmet_demand_m3 = float(
+        impact_config.get("min_zone_unmet_demand_m3", 1.0)
+    )
     if any(not math.isfinite(float(weights[name])) or float(weights[name]) < 0 for name in CPIS_FACTOR_NAMES):
         raise ValueError("CPIS weights must be finite and nonnegative.")
     if sum(float(weights[name]) for name in CPIS_FACTOR_NAMES) <= 0.0:
@@ -1046,6 +1096,30 @@ def run_pda_attack_replays(
             raise RuntimeError(f"Attack {attack.attack_id} paired runs have different initial states.")
         if replay_info.get("concealment_plc_replay"):
             control_mapping.extend(replay_info["concealment_plc_replay"]["control_mapping"])
+        if _attack_simulation_status(replay_info) == "not_simulated":
+            rows.append({
+                "attack_id": int(attack.attack_id),
+                "dataset": attack.dataset,
+                "attack_category": attack.attack_type,
+                "target": f"{attack.component_type} {attack.target_component}",
+                "start_time": start_time.isoformat(),
+                "end_time": end_time.isoformat(),
+                "simulation_mechanism": replay_info["simulation_mechanism"],
+                "simulation_status": "not_simulated",
+                "simulation_success": False,
+                "simulation_failure_stage": None,
+                "simulation_failure_reason": (
+                    "No observed actuator-status readings were available, so no attack "
+                    "was applied to the original controls."
+                ),
+                "initial_physical_state": baseline_initial_state,
+                "actuator_status_sensors_replayed": [],
+                "concealment_plc_replay": None,
+                "impact_factors": None,
+                "cpis_score": None,
+                "cpis_severity": "not simulated",
+            })
+            continue
 
         failure_stage = "normal_baseline"
         try:
@@ -1061,6 +1135,7 @@ def run_pda_attack_replays(
                 "start_time": start_time.isoformat(),
                 "end_time": end_time.isoformat(),
                 "simulation_mechanism": replay_info["simulation_mechanism"],
+                "simulation_status": "failed",
                 "simulation_success": False,
                 "simulation_failure_stage": failure_stage,
                 "simulation_failure_reason": str(exc),
@@ -1083,6 +1158,10 @@ def run_pda_attack_replays(
             incident_arrays,
             zones,
             required_pressure_m=20.0,
+            min_zone_pressure_violation_junction_hours=(
+                min_zone_pressure_violation_junction_hours
+            ),
+            min_zone_unmet_demand_m3=min_zone_unmet_demand_m3,
         )
 
         pressure_denominator = max(1.0, incident["junction_count"] * duration_hours)
@@ -1106,7 +1185,7 @@ def run_pda_attack_replays(
             "pressure_impact": pressure_factor,
             "flow_impact": storage_factor,
             "service_disruption": service_factor,
-            "infrastructure_criticality": zone_factor,
+            "affected_zone_fraction": zone_factor,
         }
         physical_cpis = calculate_cpis(factors, impact_config)
         rows.append({
@@ -1117,6 +1196,7 @@ def run_pda_attack_replays(
             "start_time": start_time.isoformat(),
             "end_time": end_time.isoformat(),
             "simulation_mechanism": replay_info["simulation_mechanism"],
+            "simulation_status": "simulated",
             "simulation_success": True,
             "simulation_failure_stage": None,
             "simulation_failure_reason": None,
@@ -1152,6 +1232,12 @@ def run_pda_attack_replays(
 
     sensitivity = _weight_sensitivity(rows, weights, weight_samples, random_seed)
     successful_count = sum(bool(row.get("simulation_success")) for row in rows)
+    not_simulated_count = sum(
+        row.get("simulation_status") == "not_simulated" for row in rows
+    )
+    failed_count = sum(
+        row.get("simulation_status") == "failed" for row in rows
+    )
     mechanism_counts: dict[str, int] = {}
     for row in rows:
         mechanism = str(row["simulation_mechanism"])
@@ -1165,7 +1251,8 @@ def run_pda_attack_replays(
             "hydraulic_timestep_minutes": timestep_minutes,
             "attack_count": len(rows),
             "successful_attack_count": successful_count,
-            "failed_attack_count": len(rows) - successful_count,
+            "failed_attack_count": failed_count,
+            "not_simulated_attack_count": not_simulated_count,
             "simulation_mechanism_counts": mechanism_counts,
             "actuator_replay_policy": (
                 "Actuator attacks replay observed status changes. Sensor concealment/threshold attacks "
@@ -1229,6 +1316,10 @@ def _write_pda_report(
             "attack_category": row["attack_category"],
             "simulation_mechanism": row["simulation_mechanism"],
             "simulation_success": row["simulation_success"],
+            "simulation_status": row.get(
+                "simulation_status",
+                "simulated" if row["simulation_success"] else "failed",
+            ),
             "simulation_failure_stage": row.get("simulation_failure_stage"),
             "simulation_failure_reason": row.get("simulation_failure_reason"),
             "cpis_score": row.get("cpis_score"),

@@ -9,6 +9,7 @@ dataset03 to the precision of the evaluation files before anything is fitted.
 """
 from __future__ import annotations
 
+import os
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -17,6 +18,7 @@ import pandas as pd
 
 from src.detection.dataset_loader import BATADALDatasetLoader
 from src.detection.preprocessing import DataPreprocessor
+from src.detection.rule_check import assert_test_unlocked
 from src.evaluation.labels import HORIZON, WINDOW, interval_labels, official_test_labels, target_timestamps
 
 DATASET_FILES = {
@@ -62,7 +64,11 @@ def build_splits(
         else root / "data/raw/BATADAL_dataset03.csv"
     )
     d03, sensors03, _ = loader.load_csv(training_path)
-    frames = {name: loader.load_csv(root / "data/raw" / f)[0] for name, f in DATASET_FILES.items()}
+    frames = {"Dataset04": loader.load_csv(root / "data/raw" / DATASET_FILES["Dataset04"])[0]}
+    test_path = root / "data/raw" / DATASET_FILES["Test Dataset"]
+    if os.environ.get("XR_FINAL_EVAL") == "1":
+        assert_test_unlocked(test_path)
+        frames["Test Dataset"] = loader.load_csv(test_path)[0]
     sensors = [s for s in sensors03 if all(s in f.columns for f in frames.values())]
     if harmonise:
         d03 = harmonise_precision(d03, sensors)
@@ -85,12 +91,12 @@ def build_splits(
             raise RuntimeError(f"{name}: timestamps and windows are misaligned.")
         splits.evaluation[name] = (x, y, ts)
     splits.labels["Dataset04"] = interval_labels(splits.evaluation["Dataset04"][2], attacks[attacks.dataset == "Dataset04"])
-    test_path = root / "data/raw" / DATASET_FILES["Test Dataset"]
-    if "ATTACK_FLAG" in {str(column).strip() for column in frames["Test Dataset"].columns}:
-        splits.labels["Test Dataset"] = official_test_labels(test_path)
-    else:
-        splits.labels["Test Dataset"] = interval_labels(
-            splits.evaluation["Test Dataset"][2],
-            attacks[attacks.dataset == "Test Dataset"],
-        )
+    if "Test Dataset" in frames:
+        if "ATTACK_FLAG" in {str(column).strip() for column in frames["Test Dataset"].columns}:
+            splits.labels["Test Dataset"] = official_test_labels(test_path)
+        else:
+            splits.labels["Test Dataset"] = interval_labels(
+                splits.evaluation["Test Dataset"][2],
+                attacks[attacks.dataset == "Test Dataset"],
+            )
     return splits

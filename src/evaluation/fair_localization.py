@@ -15,10 +15,12 @@ Fixes the comparison problems found in src/root_cause/evaluate_localization.py:
 Methods
   A_raw_residual            component score = max normalized residual of its own sensors
   B_shap_direct_no_graph    component score = sum |SHAP| of its own sensors (no graph)
-  C_ppr_only_graph          reversed-flow personalized PageRank only (direct_shap_weight=0)
-  D_proposed_ppr_plus_shap  the project's method (direct_shap_weight=0.5)
   E_hydraulic_signature     full-channel evidence matched to hydraulic signatures
   E2_signature_own_masked   candidate-specific sensor exclusion, without target labels
+  F_physics_asset_rank      rank B1/B2 alarm-named assets before raw-residual ranking
+
+The one-time C3 PageRank re-test can opt into archived C/D rankings explicitly;
+they are excluded from the active benchmark after failing the preregistered criterion.
 
 Oracle timing uses a labeled interval only for its explicitly oracle evaluation result;
 it is not an inference mode. Detector episodes are formed and ranked from predictions
@@ -50,10 +52,13 @@ from src.root_cause.sensitivity_signatures import (
 METHODS = (
     "A_raw_residual",
     "B_shap_direct_no_graph",
-    "C_ppr_only_graph",
-    "D_proposed_ppr_plus_shap",
     "E_hydraulic_signature",
     "E2_signature_own_masked",
+    "F_physics_asset_rank",
+)
+C3_GRAPH_METHODS = (
+    "C_ppr_only_graph",
+    "D_proposed_ppr_plus_shap",
 )
 
 
@@ -87,6 +92,8 @@ def _rank_evidence_windows(
     dma_zones: Mapping[str, int],
     signature_matrix: np.ndarray,
     signature_assets: list[str],
+    pagerank_alpha: float = 0.5,
+    include_graph_methods: bool = False,
 ) -> dict[str, Any]:
     """Rank evidence selected without attack labels."""
     top = candidate_indices[np.argsort(window_scores[candidate_indices])[-evidence_windows:]]
@@ -115,6 +122,7 @@ def _rank_evidence_windows(
             sensor_nodes,
             dict(zip(sensors, attribution)),
             dma_zones,
+            alpha=pagerank_alpha,
             direct_shap_weight=weight,
         )
         return [
@@ -122,8 +130,12 @@ def _rank_evidence_windows(
             for component in result["ranked_components"]
         ]
 
-    proposed = ppr(shap_abs, 0.5)
-    universe = list(proposed)
+    if include_graph_methods:
+        proposed = ppr(shap_abs, 0.5)
+        universe = list(proposed)
+    else:
+        proposed = list(signature_assets)
+        universe = list(signature_assets)
 
     def direct(attribution):
         mass = Counter()
@@ -136,9 +148,11 @@ def _rank_evidence_windows(
     rankings = {
         "A_raw_residual": direct(raw),
         "B_shap_direct_no_graph": direct(shap_abs),
-        "C_ppr_only_graph": ppr(shap_abs, 0.0),
-        "D_proposed_ppr_plus_shap": proposed,
+        "F_physics_asset_rank": direct(raw),
     }
+    if include_graph_methods:
+        rankings["C_ppr_only_graph"] = ppr(shap_abs, 0.0)
+        rankings["D_proposed_ppr_plus_shap"] = proposed
     if set(universe) != set(signature_assets):
         raise ValueError("Hydraulic signature assets must match the benchmark candidate set.")
 
@@ -170,6 +184,151 @@ def _rank_evidence_windows(
     }
 
 
+def _rank_method_f(
+    sensor_scores: np.ndarray,
+    sensors: Sequence[str],
+    candidate_assets: Sequence[str],
+    physics_asset_flags: np.ndarray,
+) -> tuple[list[str], list[str]]:
+    """Rank B1/B2-named assets first, using raw residuals as the fallback."""
+    scores = np.asarray(sensor_scores, dtype=float)
+    flags = np.asarray(physics_asset_flags, dtype=bool)
+    assets = list(candidate_assets)
+    if scores.ndim != 2 or scores.shape[1] != len(sensors):
+        raise ValueError("Sensor scores must have shape (windows, sensors).")
+    if flags.shape != (scores.shape[0], len(assets)):
+        raise ValueError("Physics asset flags must align with windows and candidate assets.")
+    if len(set(assets)) != len(assets):
+        raise ValueError("Candidate assets must be unique.")
+
+    raw_sensor_scores = np.max(scores, axis=0)
+    raw_asset_scores = {asset: 0.0 for asset in assets}
+    for sensor, value in zip(sensors, raw_sensor_scores):
+        asset = sensor_component(sensor)
+        if asset in raw_asset_scores:
+            raw_asset_scores[asset] += float(value)
+    raw_ranking = sorted(assets, key=lambda asset: (-raw_asset_scores[asset], asset))
+
+    alarm_counts = flags.sum(axis=0)
+    positions = {asset: index for index, asset in enumerate(raw_ranking)}
+    prioritized = sorted(
+        (asset for index, asset in enumerate(assets) if alarm_counts[index] > 0),
+        key=lambda asset: (-alarm_counts[assets.index(asset)], positions[asset]),
+    )
+    fused_ranking = prioritized + [
+        asset for asset in raw_ranking if asset not in set(prioritized)
+    ]
+    return raw_ranking, fused_ranking
+
+
+def evaluate_physics_method(
+    *,
+    sensor_scores: np.ndarray,
+    sensors: Sequence[str],
+    timestamps: pd.Series,
+    attacks: pd.DataFrame,
+    candidate_assets: Sequence[str],
+    physics_asset_flags: np.ndarray,
+    detector_alarm_flags: np.ndarray,
+    seed: int,
+    evidence_windows: int = 3,
+) -> list[dict[str, Any]]:
+    """Compare raw-residual Method A with physics-prioritized Method F."""
+    scores = np.asarray(sensor_scores, dtype=float)
+    times = pd.Series(pd.to_datetime(timestamps)).reset_index(drop=True)
+    asset_flags = np.asarray(physics_asset_flags, dtype=bool)
+    detector_flags = np.asarray(detector_alarm_flags, dtype=bool).ravel()
+    if evidence_windows < 1:
+        raise ValueError("evidence_windows must be at least 1.")
+    if scores.ndim != 2 or len(scores) != len(times):
+        raise ValueError("Sensor scores and timestamps must align.")
+    if asset_flags.shape != (len(scores), len(candidate_assets)):
+        raise ValueError("Physics asset flags must align with scores and candidate assets.")
+    if len(detector_flags) != len(scores):
+        raise ValueError("Detector alarms must align with scores.")
+    window_scores = scores.mean(axis=1)
+
+    alarm_indices = np.flatnonzero(detector_flags)
+    episodes = (
+        np.split(alarm_indices, np.flatnonzero(np.diff(alarm_indices) > 1) + 1)
+        if len(alarm_indices)
+        else []
+    )
+    rows = []
+    for attack in attacks.itertuples(index=False):
+        attack_start = pd.Timestamp(attack.start_time)
+        attack_end = pd.Timestamp(attack.end_time)
+        in_attack = times.between(attack_start, attack_end).to_numpy()
+        oracle_indices = np.flatnonzero(in_attack)
+        matched = [
+            episode for episode in episodes
+            if times.iloc[episode[0]] <= attack_end
+            and times.iloc[episode[-1]] >= attack_start
+        ]
+        event = max(
+            matched,
+            key=lambda episode: (
+                int(np.sum(in_attack[episode])),
+                float(np.max(window_scores[episode])),
+                -int(episode[0]),
+            ),
+            default=None,
+        )
+
+        for timing, indices in (
+            ("oracle", oracle_indices),
+            ("detector", event if event is not None else np.asarray([], dtype=int)),
+        ):
+            detected = bool(len(indices))
+            selected = (
+                indices[
+                    np.argsort(-window_scores[indices], kind="stable")[:evidence_windows]
+                ]
+                if detected
+                else np.asarray([], dtype=int)
+            )
+            if detected:
+                a_ranking, f_ranking = _rank_method_f(
+                    scores[selected],
+                    sensors,
+                    candidate_assets,
+                    asset_flags[selected],
+                )
+            else:
+                a_ranking, f_ranking = list(candidate_assets), list(candidate_assets)
+            target = f"{attack.component_type} {attack.target_component}"
+            involved = attacked_components(attack)
+            attack_id = getattr(attack, "attack_id")
+            row = {
+                "seed": seed,
+                "dataset": str(getattr(attack, "dataset", "")),
+                "attack_id": attack_id,
+                "target": target,
+                "attacked_components": sorted(involved),
+                "timing": timing,
+                "detected": detected,
+                "attack_evaluable": bool(len(oracle_indices)),
+                "evidence_indices": [int(index) for index in selected],
+            }
+            if timing == "detector" and detected:
+                row["evidence_start"] = str(times.iloc[event[0]])
+                row["evidence_end"] = str(times.iloc[event[-1]])
+            for name, ranking in (
+                ("A_raw_residual", a_ranking),
+                ("F_physics_asset_rank", f_ranking),
+            ):
+                row[f"{name}_top3_list"] = ranking[:3]
+                row[f"{name}_rank_of_target"] = (
+                    ranking.index(target) + 1 if target in ranking else None
+                )
+                row[f"{name}_top1"] = bool(ranking and ranking[0] == target)
+                row[f"{name}_top3"] = target in ranking[:3]
+                row[f"{name}_lenient_top1"] = bool(ranking and ranking[0] in involved)
+                row[f"{name}_lenient_top3"] = bool(set(ranking[:3]) & involved)
+            rows.append(row)
+    return rows
+
+
 def evaluate_model(
     *,
     predict_fn: Callable[[np.ndarray], np.ndarray],
@@ -186,8 +345,17 @@ def evaluate_model(
     seed: int,
     n_permutations: int = 50,
     evidence_windows: int = 3,
+    pagerank_alpha: float = 0.5,
+    include_graph_methods: bool = False,
 ) -> list[dict[str, Any]]:
     """Rank predicted alarm episodes, then score per-attack and oracle records."""
+    if not 0.0 < pagerank_alpha < 1.0:
+        raise ValueError("pagerank_alpha must be between 0 and 1.")
+    method_names = (
+        (*METHODS, *C3_GRAPH_METHODS)
+        if include_graph_methods
+        else METHODS
+    )
     signature_matrix = np.asarray(hydraulic_signatures["signatures"], dtype=float)
     signature_assets = list(hydraulic_signatures["asset_labels"])
     signature_sensors = list(hydraulic_signatures["sensors"])
@@ -227,6 +395,8 @@ def evaluate_model(
                 dma_zones=dma_zones,
                 signature_matrix=signature_matrix,
                 signature_assets=signature_assets,
+                pagerank_alpha=pagerank_alpha,
+                include_graph_methods=include_graph_methods,
             )
             detector_events.append({
                 "start": timestamps.iloc[int(episode[0])],
@@ -261,6 +431,8 @@ def evaluate_model(
                     dma_zones=dma_zones,
                     signature_matrix=signature_matrix,
                     signature_assets=signature_assets,
+                    pagerank_alpha=pagerank_alpha,
+                    include_graph_methods=include_graph_methods,
                 )
                 if len(oracle_indices)
                 else None
@@ -293,7 +465,7 @@ def evaluate_model(
                     "detected": inference is not None,
                 }
                 if inference is None:
-                    for method in METHODS:
+                    for method in method_names:
                         record.update({f"{method}_top1": False, f"{method}_top3": False,
                                        f"{method}_lenient_top1": False, f"{method}_lenient_top3": False})
                     record["E_masked_sensor_channels"] = []
@@ -500,12 +672,6 @@ def summarise(
                         [bool(r[f"{method}_{metric}"]) for r in subset]
                     )
             block["methods"][method] = stats
-        b = [r for r in rows if r["detected"]]
-        block["D_vs_B_top3"] = {
-            "D_only": sum(r["D_proposed_ppr_plus_shap_top3"] and not r["B_shap_direct_no_graph_top3"] for r in b),
-            "B_only": sum(r["B_shap_direct_no_graph_top3"] and not r["D_proposed_ppr_plus_shap_top3"] for r in b),
-            "same": sum(r["B_shap_direct_no_graph_top3"] == r["D_proposed_ppr_plus_shap_top3"] for r in b),
-        }
         summary["timing"][timing] = block
     sizes = [len(attacked_components(a)) for a in attacks.itertuples(index=False)]
     k = n_candidates
@@ -521,8 +687,6 @@ def summarise(
         "comparisons": {},
     }
     comparison_pairs = (
-        ("D_vs_B", "D_proposed_ppr_plus_shap", "B_shap_direct_no_graph"),
-        ("D_vs_A", "D_proposed_ppr_plus_shap", "A_raw_residual"),
         ("E_vs_B", "E_hydraulic_signature", "B_shap_direct_no_graph"),
     )
     for comparison, method_a, method_b in comparison_pairs:

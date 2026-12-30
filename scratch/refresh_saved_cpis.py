@@ -22,7 +22,9 @@ sys.path.insert(0, str(ROOT_DIR))
 from src.impact.cpis import calculate_cpis, derive_episode_impact_factors, parse_dominant_sensor_scores
 
 
-RESULTS_DIR = ROOT_DIR / "results" / "test_inference" / "corrected"
+RESULTS_DIR = (
+    ROOT_DIR / "results" / "historical" / "pre_stage2" / "test_inference_corrected"
+)
 EPISODES_CSV = RESULTS_DIR / "test_anomaly_episodes.csv"
 REPORT_JSON = RESULTS_DIR / "test_inference_report.json"
 SUMMARY_MD = RESULTS_DIR / "test_inference_summary.md"
@@ -32,6 +34,11 @@ HISTORICAL_BASIS = "Top-five stored dominant sensor residual summaries (historic
 
 
 def main() -> None:
+    raise SystemExit(
+        "This historical-artifact writer is retired; use "
+        "scripts/phase2_a2_results.py for Phase II CPIS outputs."
+    )
+
     config = yaml.safe_load(CONFIG_YAML.read_text(encoding="utf-8"))
     impact_config = config.get("impact", {})
     episodes = pd.read_csv(EPISODES_CSV)
@@ -77,7 +84,7 @@ def main() -> None:
     report.pop("cpis_definition", None)
     report["cpis_methodology"] = {
         "scale": "0-1",
-        "formula": "weighted sum of pressure impact, flow impact, service disruption, infrastructure criticality",
+        "formula": "weighted sum of pressure impact, flow impact, service disruption, and affected-zone fraction",
         "weights": impact_config.get("weights", {}),
         "severity_thresholds": impact_config.get("severity_thresholds", {}),
         "asset_criticality_priors": impact_config.get("asset_criticality", {}),
@@ -107,7 +114,7 @@ def main() -> None:
 
 def _markdown_episode_table(episodes: pd.DataFrame) -> str:
     lines = [
-        "| Rank | Episode ID | Duration (h) | CPIS | Severity | Pressure | Flow | Service | Infrastructure |",
+        "| Rank | Episode ID | Duration (h) | CPIS | Severity | Pressure | Flow | Service | Affected-zone fraction |",
         "| :---: | :--- | ---: | ---: | :--- | ---: | ---: | ---: | ---: |",
     ]
     for _, row in episodes.sort_values("severity_rank").iterrows():
@@ -115,7 +122,7 @@ def _markdown_episode_table(episodes: pd.DataFrame) -> str:
             f"| {int(row['severity_rank'])} | `{row['episode_id']}` | {row['duration_hours']:.1f} "
             f"| **{row['cpis_score']:.3f}** | {row['cpis_severity']} "
             f"| {row['cpis_pressure_impact']:.3f} | {row['cpis_flow_impact']:.3f} "
-            f"| {row['cpis_service_disruption']:.3f} | {row['cpis_infrastructure_criticality']:.3f} |"
+            f"| {row['cpis_service_disruption']:.3f} | {row['cpis_affected_zone_fraction']:.3f} |"
         )
     return "\n".join(lines) + "\n"
 

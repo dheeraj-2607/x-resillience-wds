@@ -1,0 +1,8 @@
+attack_id,target_component,hours_flagged,attack_hours,delay_to_first_alarm_h,tanks_named,target_tanks,named_tank_is_target
+1,T7,18,50,2,T6:14;T7:6,T7,True
+2,T7,4,24,18,T6:4,T7,False
+3,T1,3,60,52,T1:3,T1,True
+4,T1,40,94,3,T1:40;T7:2,T1,True
+5,PU7,11,60,12,T4:11,T4,True
+6,PU7,12,94,11,T4:12,T4,True
+7,PU7,0,110,,,T4,False

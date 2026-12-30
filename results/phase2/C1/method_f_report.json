@@ -1,0 +1,92 @@
+{
+  "status": "completed",
+  "protocol_deviation": "Uses the newly reconstructed A3 checkpoints and B4 fusion alerts after user authorization; not a reproduction of the unavailable original checkpoints.",
+  "test_set_loaded": false,
+  "seeds": [
+    42,
+    123,
+    2024,
+    3407,
+    9999
+  ],
+  "candidate_count": 22,
+  "candidate_assets": [
+    "Tank T1",
+    "Tank T2",
+    "Tank T3",
+    "Tank T4",
+    "Tank T5",
+    "Tank T6",
+    "Tank T7",
+    "Pump PU1",
+    "Pump PU10",
+    "Pump PU11",
+    "Pump PU2",
+    "Pump PU3",
+    "Pump PU4",
+    "Pump PU5",
+    "Pump PU6",
+    "Pump PU7",
+    "Pump PU8",
+    "Pump PU9",
+    "Valve V2",
+    "Valve V45",
+    "Valve V47",
+    "Valve v1"
+  ],
+  "dataset04_attacks": 7,
+  "synthetic_unseen_scenarios": 73,
+  "bootstrap_resamples": 10000,
+  "bootstrap_seed": 20261203,
+  "detector_timed_paired_bootstrap": {
+    "Dataset04": {
+      "method_a": "F_physics_asset_rank",
+      "method_b": "A_raw_residual",
+      "metric": "top3",
+      "timing": "detector",
+      "point_difference_pct": 22.857142857142858,
+      "ci95": [
+        2.8571428571428563,
+        48.57142857142857
+      ],
+      "ci95_lower_pct": 2.8571428571428563,
+      "ci95_upper_pct": 48.57142857142857,
+      "a_only": 8,
+      "b_only": 0,
+      "n_attacks": 7,
+      "n_seeds": 5,
+      "n_paired_runs": 35,
+      "n_unpaired_attacks_a": 0,
+      "n_unpaired_attacks_b": 0,
+      "n_resamples": 10000,
+      "seed": 20261203
+    },
+    "Synthetic unseen": {
+      "method_a": "F_physics_asset_rank",
+      "method_b": "A_raw_residual",
+      "metric": "top3",
+      "timing": "detector",
+      "point_difference_pct": 0.547945205479452,
+      "ci95": [
+        -3.287671232876712,
+        3.8356164383561637
+      ],
+      "ci95_lower_pct": -3.287671232876712,
+      "ci95_upper_pct": 3.8356164383561637,
+      "a_only": 7,
+      "b_only": 5,
+      "n_attacks": 73,
+      "n_seeds": 5,
+      "n_paired_runs": 365,
+      "n_unpaired_attacks_a": 0,
+      "n_unpaired_attacks_b": 0,
+      "n_resamples": 10000,
+      "seed": 20261203
+    }
+  },
+  "success_by_dataset": {
+    "Dataset04": true,
+    "Synthetic unseen": false
+  },
+  "success_criterion_met": false
+}

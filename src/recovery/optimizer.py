@@ -576,6 +576,7 @@ def run_dynamic_recovery_benchmark(
 ) -> dict[str, Any]:
     """Compare optimized actions and mandatory baselines from each attack's detected state."""
     from src.evaluation.labels import sensor_component
+    from src.detection.rule_check import assert_test_unlocked
     from src.impact.cpis import (
         _apply_observed_actuator_replay,
         _apply_spoofed_plc_replay,
@@ -598,6 +599,7 @@ def run_dynamic_recovery_benchmark(
     }
     data_frames = {}
     for name, path in data_files.items():
+        assert_test_unlocked(path)
         frame = pd.read_csv(path)
         frame.columns = frame.columns.astype(str).str.strip()
         frame["DATETIME"] = pd.to_datetime(frame["DATETIME"], format="%d/%m/%y %H")

@@ -1,0 +1,8 @@
+attack_id,target_component,hours_flagged,attack_hours,delay_to_first_alarm_h,assets_named,exact_match,related_match
+1,T7,17,50,4,PU10:3;PU11:14,False,True
+2,T7,0,24,,,False,False
+3,T1,20,60,0,PU2:20,False,True
+4,T1,4,94,11,PU2:4,False,True
+5,PU7,7,60,11,PU7:7,True,True
+6,PU7,35,94,14,PU6:21;PU7:14,True,True
+7,PU7,0,110,,,False,False

@@ -1,0 +1,15 @@
+attack_id,dataset,target,simulation_status,impacted_dma_zones_before_rule,impacted_dma_zones_after_rule,pressure_impact,flow_impact,service_disruption,affected_zone_fraction_before_rule,affected_zone_fraction_after_rule,cpis_score_before_rule,cpis_score_after_rule,rank_before_rule,rank_after_rule
+1,Dataset04,Tank T7,not_simulated,,,,,,,,,,,
+2,Dataset04,Tank T7,simulated,1;4,1;4,0.004314208874943971,0.0,0.003956316102128646,0.4,0.4,0.0623,0.0623,6.0,6.0
+3,Dataset04,Tank T1,simulated,1;2;3;4;5,1;2;3;4;5,0.13050410623798708,0.2968307402126529,0.035896784422059194,1.0,1.0,0.2872,0.2872,1.0,1.0
+4,Dataset04,Tank T1,simulated,1;2;3;4,1;2;3;4,0.040668994568229686,0.0,0.008199020124898562,0.8,0.8,0.1343,0.1343,3.0,3.0
+5,Dataset04,Pump PU7,simulated,1,1,0.0,0.0,2.6335715382738855e-06,0.2,0.2,0.03,0.03,10.0,10.0
+6,Dataset04,Pump PU7,simulated,1;2,1;2,0.0006374016184458486,0.0,1.3869485285249398e-05,0.4,0.4,0.0602,0.0602,7.0,7.0
+7,Dataset04,Pump PU7,simulated,1;2,1;2,0.006768419559254705,0.0954057366125082,3.915293911176496e-05,0.4,0.4,0.0907,0.0907,4.0,4.0
+8,Test Dataset,Tank T3,simulated,1;2;3;4,1;2;3;4,0.07454616763783056,0.0,0.06485686665212057,0.8,0.8,0.1586,0.1586,2.0,2.0
+9,Test Dataset,Tank T2,simulated,1;2,1;2,0.0,0.0,2.0263154296096236e-07,0.4,0.4,0.06,0.06,8.0,8.0
+10,Test Dataset,Pump PU3,simulated,1,1,0.0001288659793814433,0.0,0.0,0.2,0.2,0.03,0.03,10.0,10.0
+11,Test Dataset,Pump PU3,simulated,2,2,0.00010738831615120275,0.0,0.0,0.2,0.2,0.03,0.03,10.0,10.0
+12,Test Dataset,Tank T2,simulated,1;2,1;2,0.0,0.0,3.6393302243482965e-06,0.4,0.4,0.06,0.06,8.0,8.0
+13,Test Dataset,Tank T7,simulated,1;4,1;4,0.004575557875505677,0.008275867914755491,0.0018002746565067202,0.4,0.4,0.0643,0.0643,5.0,5.0
+14,Test Dataset,Tank T4,simulated,,,0.0,0.0,2.233028097786159e-05,0.0,0.0,0.0,0.0,13.0,13.0

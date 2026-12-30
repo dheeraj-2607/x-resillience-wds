@@ -1,0 +1,21 @@
+{
+  "dataset": "Dataset04",
+  "test_set_loaded": false,
+  "alarm_episode_count": 562,
+  "alarm_episode_count_by_source": {
+    "B3 frozen/replay": 503,
+    "B2 tank-balance": 30,
+    "B1 control-rule": 29
+  },
+  "attack_count": 7,
+  "tank_balance_lags": [
+    1,
+    2
+  ],
+  "tank_balance_minimum_calibration_r2": 0.6,
+  "tank_balance_persistence_hours": 2,
+  "rule_reason_count": 29,
+  "path": "results/phase2/E1/physics_alarm_episodes.csv",
+  "commit": "8c3de2a8b7f31e3085e33d722649095e9ba40481",
+  "run_date": "2026-12-26"
+}

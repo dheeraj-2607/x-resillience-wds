@@ -1,0 +1,8 @@
+attack_id,target_component,attack_hours,hours_flagged,alarm_active_at_start,detected,delay_to_first_alarm_onset_h,sensors_named
+1,T7,50,50,True,True,15,F_PU10;F_PU11;L_T7;P_J280
+2,T7,24,18,False,True,2,F_PU10;L_T7;P_J280
+3,T1,60,55,True,True,2,L_T1;P_J280
+4,T1,94,94,True,True,2,F_PU1;F_PU2;F_PU6;P_J269;P_J280
+5,PU7,60,48,True,True,6,F_PU6;L_T4;P_J280
+6,PU7,94,92,True,True,14,F_PU6;F_PU7;L_T4;P_J280
+7,PU7,110,106,True,True,2,F_PU7;L_T4;P_J280

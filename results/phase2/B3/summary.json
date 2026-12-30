@@ -1,0 +1,21 @@
+{
+  "date": "2026-12-25",
+  "commit_hash": "8c3de2a8b7f31e3085e33d722649095e9ba40481",
+  "dataset03_calibration_false_alarm_hours": 1752,
+  "dataset04_normal_false_alarm_hours": 3036,
+  "dataset04_attacks_detected": 7,
+  "dataset04_attack_count": 7,
+  "dataset04_attacks_with_any_alarm": 7,
+  "synthetic_concealment_detected": 7,
+  "synthetic_concealment_count": 7,
+  "synthetic_concealment_any_alarm": 7,
+  "synthetic_target_alarm_active_at_start": 0,
+  "synthetic_source_scenario_count": 112,
+  "success_criterion": "diagnostic_only",
+  "sensor_count": 31,
+  "replay_disabled_sensors": [
+    "F_PU3",
+    "F_PU5",
+    "F_PU9"
+  ]
+}

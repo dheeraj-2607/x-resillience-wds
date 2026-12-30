@@ -158,3 +158,29 @@ def test_detector_event_rankings_do_not_depend_on_ground_truth_intervals(monkeyp
     for first, second in zip(first_detector_inputs, second_detector_inputs):
         np.testing.assert_array_equal(first[1], second[1])
         assert first[2] == second[2]
+
+
+def test_evaluate_model_uses_the_declared_pagerank_alpha(monkeypatch):
+    observed = []
+    original = fair_localization.rank_upstream_components
+
+    def capture(*args, **kwargs):
+        observed.append(kwargs["alpha"])
+        return original(*args, **kwargs)
+
+    monkeypatch.setattr(fair_localization, "rank_upstream_components", capture)
+    records = fair_localization.evaluate_model(
+        **_benchmark_inputs({}),
+        pagerank_alpha=0.85,
+        include_graph_methods=True,
+    )
+
+    assert "C_ppr_only_graph" not in fair_localization.METHODS
+    assert "D_proposed_ppr_plus_shap" not in fair_localization.METHODS
+    assert all(
+        "C_ppr_only_graph_top3" in row
+        and "D_proposed_ppr_plus_shap_top3" in row
+        for row in records
+    )
+    assert observed
+    assert set(observed) == {0.85}

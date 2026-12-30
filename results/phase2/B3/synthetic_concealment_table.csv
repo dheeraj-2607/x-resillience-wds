@@ -1,0 +1,8 @@
+scenario_id,family_variant,target_component,target_sensor,attack_hours,hours_flagged,any_sensor_detected,any_alarm_active_at_start,new_alarm_onset_in_attack,target_sensor_hours_flagged,target_alarm_active_at_start,target_sensor_detected,target_sensor_checks,delay_to_first_any_sensor_onset_h,delay_to_first_target_sensor_onset_h
+S4-0111,unseen,T1,L_T1,24,24,True,True,True,22,False,True,frozen,0,2
+S4-0112,unseen,T2,L_T2,24,22,True,False,True,22,False,True,frozen,2,2
+S4-0113,unseen,T3,L_T3,48,46,True,False,True,46,False,True,frozen,2,2
+S4-0114,unseen,T4,L_T4,48,48,True,True,True,46,False,True,frozen,2,2
+S4-0115,unseen,T5,L_T5,24,24,True,True,True,22,False,True,frozen,0,2
+S4-0116,unseen,T6,L_T6,72,70,True,True,True,58,False,True,frozen,8,14
+S4-0117,unseen,T7,L_T7,24,22,True,True,True,22,False,True,frozen,2,2

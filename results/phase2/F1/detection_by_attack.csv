@@ -1,0 +1,351 @@
+dataset,seed,detector,attack_id,detected,delay_hours,detection_timestamp
+Dataset04,42,B1,1,True,4.0,2016-09-14 03:00:00
+Dataset04,42,B1,2,False,,
+Dataset04,42,B1,3,True,0.0,2016-10-09 09:00:00
+Dataset04,42,B1,4,True,11.0,2016-10-30 06:00:00
+Dataset04,42,B1,5,True,11.0,2016-11-27 04:00:00
+Dataset04,42,B1,6,True,14.0,2016-12-06 21:00:00
+Dataset04,42,B1,7,False,,
+Dataset04,42,B2,1,True,2.0,2016-09-14 01:00:00
+Dataset04,42,B2,2,True,18.0,2016-09-27 05:00:00
+Dataset04,42,B2,3,True,52.0,2016-10-11 13:00:00
+Dataset04,42,B2,4,True,3.0,2016-10-29 22:00:00
+Dataset04,42,B2,5,True,12.0,2016-11-27 05:00:00
+Dataset04,42,B2,6,True,11.0,2016-12-06 18:00:00
+Dataset04,42,B2,7,False,,
+Dataset04,42,B3,1,True,0.0,2016-09-13 23:00:00
+Dataset04,42,B3,2,True,2.0,2016-09-26 13:00:00
+Dataset04,42,B3,3,True,2.0,2016-10-09 11:00:00
+Dataset04,42,B3,4,True,0.0,2016-10-29 19:00:00
+Dataset04,42,B3,5,True,0.0,2016-11-26 17:00:00
+Dataset04,42,B3,6,True,0.0,2016-12-06 07:00:00
+Dataset04,42,B3,7,True,2.0,2016-12-14 17:00:00
+Dataset04,42,GNN_mean,1,True,0.0,2016-09-13 23:00:00
+Dataset04,42,GNN_mean,2,False,,
+Dataset04,42,GNN_mean,3,True,4.0,2016-10-09 13:00:00
+Dataset04,42,GNN_mean,4,True,19.0,2016-10-30 14:00:00
+Dataset04,42,GNN_mean,5,True,6.0,2016-11-26 23:00:00
+Dataset04,42,GNN_mean,6,True,11.0,2016-12-06 18:00:00
+Dataset04,42,GNN_mean,7,True,0.0,2016-12-14 15:00:00
+Dataset04,42,Fused_OR,1,True,0.0,2016-09-13 23:00:00
+Dataset04,42,Fused_OR,2,True,2.0,2016-09-26 13:00:00
+Dataset04,42,Fused_OR,3,True,0.0,2016-10-09 09:00:00
+Dataset04,42,Fused_OR,4,True,0.0,2016-10-29 19:00:00
+Dataset04,42,Fused_OR,5,True,0.0,2016-11-26 17:00:00
+Dataset04,42,Fused_OR,6,True,0.0,2016-12-06 07:00:00
+Dataset04,42,Fused_OR,7,True,0.0,2016-12-14 15:00:00
+Test Dataset,42,B1,8,False,,
+Test Dataset,42,B1,9,False,,
+Test Dataset,42,B1,10,False,,
+Test Dataset,42,B1,11,False,,
+Test Dataset,42,B1,12,False,,
+Test Dataset,42,B1,13,False,,
+Test Dataset,42,B1,14,False,,
+Test Dataset,42,B2,8,False,,
+Test Dataset,42,B2,9,False,,
+Test Dataset,42,B2,10,True,2.0,2017-02-09 05:00:00
+Test Dataset,42,B2,11,True,3.0,2017-02-12 04:00:00
+Test Dataset,42,B2,12,True,1.0,2017-02-24 06:00:00
+Test Dataset,42,B2,13,False,,
+Test Dataset,42,B2,14,True,9.0,2017-03-26 05:00:00
+Test Dataset,42,B3,8,True,0.0,2017-01-16 09:00:00
+Test Dataset,42,B3,9,True,0.0,2017-01-30 08:00:00
+Test Dataset,42,B3,10,True,2.0,2017-02-09 05:00:00
+Test Dataset,42,B3,11,True,2.0,2017-02-12 03:00:00
+Test Dataset,42,B3,12,True,0.0,2017-02-24 05:00:00
+Test Dataset,42,B3,13,True,0.0,2017-03-10 14:00:00
+Test Dataset,42,B3,14,True,0.0,2017-03-25 20:00:00
+Test Dataset,42,GNN_mean,8,True,21.0,2017-01-17 06:00:00
+Test Dataset,42,GNN_mean,9,True,1.0,2017-01-30 09:00:00
+Test Dataset,42,GNN_mean,10,True,0.0,2017-02-09 03:00:00
+Test Dataset,42,GNN_mean,11,True,0.0,2017-02-12 01:00:00
+Test Dataset,42,GNN_mean,12,True,46.0,2017-02-26 03:00:00
+Test Dataset,42,GNN_mean,13,False,,
+Test Dataset,42,GNN_mean,14,False,,
+Test Dataset,42,Fused_OR,8,True,0.0,2017-01-16 09:00:00
+Test Dataset,42,Fused_OR,9,True,0.0,2017-01-30 08:00:00
+Test Dataset,42,Fused_OR,10,True,0.0,2017-02-09 03:00:00
+Test Dataset,42,Fused_OR,11,True,0.0,2017-02-12 01:00:00
+Test Dataset,42,Fused_OR,12,True,0.0,2017-02-24 05:00:00
+Test Dataset,42,Fused_OR,13,True,0.0,2017-03-10 14:00:00
+Test Dataset,42,Fused_OR,14,True,0.0,2017-03-25 20:00:00
+Dataset04,123,B1,1,True,4.0,2016-09-14 03:00:00
+Dataset04,123,B1,2,False,,
+Dataset04,123,B1,3,True,0.0,2016-10-09 09:00:00
+Dataset04,123,B1,4,True,11.0,2016-10-30 06:00:00
+Dataset04,123,B1,5,True,11.0,2016-11-27 04:00:00
+Dataset04,123,B1,6,True,14.0,2016-12-06 21:00:00
+Dataset04,123,B1,7,False,,
+Dataset04,123,B2,1,True,2.0,2016-09-14 01:00:00
+Dataset04,123,B2,2,True,18.0,2016-09-27 05:00:00
+Dataset04,123,B2,3,True,52.0,2016-10-11 13:00:00
+Dataset04,123,B2,4,True,3.0,2016-10-29 22:00:00
+Dataset04,123,B2,5,True,12.0,2016-11-27 05:00:00
+Dataset04,123,B2,6,True,11.0,2016-12-06 18:00:00
+Dataset04,123,B2,7,False,,
+Dataset04,123,B3,1,True,0.0,2016-09-13 23:00:00
+Dataset04,123,B3,2,True,2.0,2016-09-26 13:00:00
+Dataset04,123,B3,3,True,2.0,2016-10-09 11:00:00
+Dataset04,123,B3,4,True,0.0,2016-10-29 19:00:00
+Dataset04,123,B3,5,True,0.0,2016-11-26 17:00:00
+Dataset04,123,B3,6,True,0.0,2016-12-06 07:00:00
+Dataset04,123,B3,7,True,2.0,2016-12-14 17:00:00
+Dataset04,123,GNN_mean,1,True,0.0,2016-09-13 23:00:00
+Dataset04,123,GNN_mean,2,False,,
+Dataset04,123,GNN_mean,3,True,4.0,2016-10-09 13:00:00
+Dataset04,123,GNN_mean,4,True,19.0,2016-10-30 14:00:00
+Dataset04,123,GNN_mean,5,True,6.0,2016-11-26 23:00:00
+Dataset04,123,GNN_mean,6,True,11.0,2016-12-06 18:00:00
+Dataset04,123,GNN_mean,7,True,0.0,2016-12-14 15:00:00
+Dataset04,123,Fused_OR,1,True,0.0,2016-09-13 23:00:00
+Dataset04,123,Fused_OR,2,True,2.0,2016-09-26 13:00:00
+Dataset04,123,Fused_OR,3,True,0.0,2016-10-09 09:00:00
+Dataset04,123,Fused_OR,4,True,0.0,2016-10-29 19:00:00
+Dataset04,123,Fused_OR,5,True,0.0,2016-11-26 17:00:00
+Dataset04,123,Fused_OR,6,True,0.0,2016-12-06 07:00:00
+Dataset04,123,Fused_OR,7,True,0.0,2016-12-14 15:00:00
+Test Dataset,123,B1,8,False,,
+Test Dataset,123,B1,9,False,,
+Test Dataset,123,B1,10,False,,
+Test Dataset,123,B1,11,False,,
+Test Dataset,123,B1,12,False,,
+Test Dataset,123,B1,13,False,,
+Test Dataset,123,B1,14,False,,
+Test Dataset,123,B2,8,False,,
+Test Dataset,123,B2,9,False,,
+Test Dataset,123,B2,10,True,2.0,2017-02-09 05:00:00
+Test Dataset,123,B2,11,True,3.0,2017-02-12 04:00:00
+Test Dataset,123,B2,12,True,1.0,2017-02-24 06:00:00
+Test Dataset,123,B2,13,False,,
+Test Dataset,123,B2,14,True,9.0,2017-03-26 05:00:00
+Test Dataset,123,B3,8,True,0.0,2017-01-16 09:00:00
+Test Dataset,123,B3,9,True,0.0,2017-01-30 08:00:00
+Test Dataset,123,B3,10,True,2.0,2017-02-09 05:00:00
+Test Dataset,123,B3,11,True,2.0,2017-02-12 03:00:00
+Test Dataset,123,B3,12,True,0.0,2017-02-24 05:00:00
+Test Dataset,123,B3,13,True,0.0,2017-03-10 14:00:00
+Test Dataset,123,B3,14,True,0.0,2017-03-25 20:00:00
+Test Dataset,123,GNN_mean,8,True,21.0,2017-01-17 06:00:00
+Test Dataset,123,GNN_mean,9,True,1.0,2017-01-30 09:00:00
+Test Dataset,123,GNN_mean,10,True,0.0,2017-02-09 03:00:00
+Test Dataset,123,GNN_mean,11,True,0.0,2017-02-12 01:00:00
+Test Dataset,123,GNN_mean,12,True,32.0,2017-02-25 13:00:00
+Test Dataset,123,GNN_mean,13,False,,
+Test Dataset,123,GNN_mean,14,False,,
+Test Dataset,123,Fused_OR,8,True,0.0,2017-01-16 09:00:00
+Test Dataset,123,Fused_OR,9,True,0.0,2017-01-30 08:00:00
+Test Dataset,123,Fused_OR,10,True,0.0,2017-02-09 03:00:00
+Test Dataset,123,Fused_OR,11,True,0.0,2017-02-12 01:00:00
+Test Dataset,123,Fused_OR,12,True,0.0,2017-02-24 05:00:00
+Test Dataset,123,Fused_OR,13,True,0.0,2017-03-10 14:00:00
+Test Dataset,123,Fused_OR,14,True,0.0,2017-03-25 20:00:00
+Dataset04,2024,B1,1,True,4.0,2016-09-14 03:00:00
+Dataset04,2024,B1,2,False,,
+Dataset04,2024,B1,3,True,0.0,2016-10-09 09:00:00
+Dataset04,2024,B1,4,True,11.0,2016-10-30 06:00:00
+Dataset04,2024,B1,5,True,11.0,2016-11-27 04:00:00
+Dataset04,2024,B1,6,True,14.0,2016-12-06 21:00:00
+Dataset04,2024,B1,7,False,,
+Dataset04,2024,B2,1,True,2.0,2016-09-14 01:00:00
+Dataset04,2024,B2,2,True,18.0,2016-09-27 05:00:00
+Dataset04,2024,B2,3,True,52.0,2016-10-11 13:00:00
+Dataset04,2024,B2,4,True,3.0,2016-10-29 22:00:00
+Dataset04,2024,B2,5,True,12.0,2016-11-27 05:00:00
+Dataset04,2024,B2,6,True,11.0,2016-12-06 18:00:00
+Dataset04,2024,B2,7,False,,
+Dataset04,2024,B3,1,True,0.0,2016-09-13 23:00:00
+Dataset04,2024,B3,2,True,2.0,2016-09-26 13:00:00
+Dataset04,2024,B3,3,True,2.0,2016-10-09 11:00:00
+Dataset04,2024,B3,4,True,0.0,2016-10-29 19:00:00
+Dataset04,2024,B3,5,True,0.0,2016-11-26 17:00:00
+Dataset04,2024,B3,6,True,0.0,2016-12-06 07:00:00
+Dataset04,2024,B3,7,True,2.0,2016-12-14 17:00:00
+Dataset04,2024,GNN_mean,1,True,0.0,2016-09-13 23:00:00
+Dataset04,2024,GNN_mean,2,False,,
+Dataset04,2024,GNN_mean,3,True,4.0,2016-10-09 13:00:00
+Dataset04,2024,GNN_mean,4,True,19.0,2016-10-30 14:00:00
+Dataset04,2024,GNN_mean,5,True,6.0,2016-11-26 23:00:00
+Dataset04,2024,GNN_mean,6,True,11.0,2016-12-06 18:00:00
+Dataset04,2024,GNN_mean,7,True,0.0,2016-12-14 15:00:00
+Dataset04,2024,Fused_OR,1,True,0.0,2016-09-13 23:00:00
+Dataset04,2024,Fused_OR,2,True,2.0,2016-09-26 13:00:00
+Dataset04,2024,Fused_OR,3,True,0.0,2016-10-09 09:00:00
+Dataset04,2024,Fused_OR,4,True,0.0,2016-10-29 19:00:00
+Dataset04,2024,Fused_OR,5,True,0.0,2016-11-26 17:00:00
+Dataset04,2024,Fused_OR,6,True,0.0,2016-12-06 07:00:00
+Dataset04,2024,Fused_OR,7,True,0.0,2016-12-14 15:00:00
+Test Dataset,2024,B1,8,False,,
+Test Dataset,2024,B1,9,False,,
+Test Dataset,2024,B1,10,False,,
+Test Dataset,2024,B1,11,False,,
+Test Dataset,2024,B1,12,False,,
+Test Dataset,2024,B1,13,False,,
+Test Dataset,2024,B1,14,False,,
+Test Dataset,2024,B2,8,False,,
+Test Dataset,2024,B2,9,False,,
+Test Dataset,2024,B2,10,True,2.0,2017-02-09 05:00:00
+Test Dataset,2024,B2,11,True,3.0,2017-02-12 04:00:00
+Test Dataset,2024,B2,12,True,1.0,2017-02-24 06:00:00
+Test Dataset,2024,B2,13,False,,
+Test Dataset,2024,B2,14,True,9.0,2017-03-26 05:00:00
+Test Dataset,2024,B3,8,True,0.0,2017-01-16 09:00:00
+Test Dataset,2024,B3,9,True,0.0,2017-01-30 08:00:00
+Test Dataset,2024,B3,10,True,2.0,2017-02-09 05:00:00
+Test Dataset,2024,B3,11,True,2.0,2017-02-12 03:00:00
+Test Dataset,2024,B3,12,True,0.0,2017-02-24 05:00:00
+Test Dataset,2024,B3,13,True,0.0,2017-03-10 14:00:00
+Test Dataset,2024,B3,14,True,0.0,2017-03-25 20:00:00
+Test Dataset,2024,GNN_mean,8,True,21.0,2017-01-17 06:00:00
+Test Dataset,2024,GNN_mean,9,True,1.0,2017-01-30 09:00:00
+Test Dataset,2024,GNN_mean,10,True,0.0,2017-02-09 03:00:00
+Test Dataset,2024,GNN_mean,11,True,0.0,2017-02-12 01:00:00
+Test Dataset,2024,GNN_mean,12,True,46.0,2017-02-26 03:00:00
+Test Dataset,2024,GNN_mean,13,False,,
+Test Dataset,2024,GNN_mean,14,False,,
+Test Dataset,2024,Fused_OR,8,True,0.0,2017-01-16 09:00:00
+Test Dataset,2024,Fused_OR,9,True,0.0,2017-01-30 08:00:00
+Test Dataset,2024,Fused_OR,10,True,0.0,2017-02-09 03:00:00
+Test Dataset,2024,Fused_OR,11,True,0.0,2017-02-12 01:00:00
+Test Dataset,2024,Fused_OR,12,True,0.0,2017-02-24 05:00:00
+Test Dataset,2024,Fused_OR,13,True,0.0,2017-03-10 14:00:00
+Test Dataset,2024,Fused_OR,14,True,0.0,2017-03-25 20:00:00
+Dataset04,3407,B1,1,True,4.0,2016-09-14 03:00:00
+Dataset04,3407,B1,2,False,,
+Dataset04,3407,B1,3,True,0.0,2016-10-09 09:00:00
+Dataset04,3407,B1,4,True,11.0,2016-10-30 06:00:00
+Dataset04,3407,B1,5,True,11.0,2016-11-27 04:00:00
+Dataset04,3407,B1,6,True,14.0,2016-12-06 21:00:00
+Dataset04,3407,B1,7,False,,
+Dataset04,3407,B2,1,True,2.0,2016-09-14 01:00:00
+Dataset04,3407,B2,2,True,18.0,2016-09-27 05:00:00
+Dataset04,3407,B2,3,True,52.0,2016-10-11 13:00:00
+Dataset04,3407,B2,4,True,3.0,2016-10-29 22:00:00
+Dataset04,3407,B2,5,True,12.0,2016-11-27 05:00:00
+Dataset04,3407,B2,6,True,11.0,2016-12-06 18:00:00
+Dataset04,3407,B2,7,False,,
+Dataset04,3407,B3,1,True,0.0,2016-09-13 23:00:00
+Dataset04,3407,B3,2,True,2.0,2016-09-26 13:00:00
+Dataset04,3407,B3,3,True,2.0,2016-10-09 11:00:00
+Dataset04,3407,B3,4,True,0.0,2016-10-29 19:00:00
+Dataset04,3407,B3,5,True,0.0,2016-11-26 17:00:00
+Dataset04,3407,B3,6,True,0.0,2016-12-06 07:00:00
+Dataset04,3407,B3,7,True,2.0,2016-12-14 17:00:00
+Dataset04,3407,GNN_mean,1,True,0.0,2016-09-13 23:00:00
+Dataset04,3407,GNN_mean,2,False,,
+Dataset04,3407,GNN_mean,3,True,5.0,2016-10-09 14:00:00
+Dataset04,3407,GNN_mean,4,True,19.0,2016-10-30 14:00:00
+Dataset04,3407,GNN_mean,5,True,6.0,2016-11-26 23:00:00
+Dataset04,3407,GNN_mean,6,True,11.0,2016-12-06 18:00:00
+Dataset04,3407,GNN_mean,7,True,0.0,2016-12-14 15:00:00
+Dataset04,3407,Fused_OR,1,True,0.0,2016-09-13 23:00:00
+Dataset04,3407,Fused_OR,2,True,2.0,2016-09-26 13:00:00
+Dataset04,3407,Fused_OR,3,True,0.0,2016-10-09 09:00:00
+Dataset04,3407,Fused_OR,4,True,0.0,2016-10-29 19:00:00
+Dataset04,3407,Fused_OR,5,True,0.0,2016-11-26 17:00:00
+Dataset04,3407,Fused_OR,6,True,0.0,2016-12-06 07:00:00
+Dataset04,3407,Fused_OR,7,True,0.0,2016-12-14 15:00:00
+Test Dataset,3407,B1,8,False,,
+Test Dataset,3407,B1,9,False,,
+Test Dataset,3407,B1,10,False,,
+Test Dataset,3407,B1,11,False,,
+Test Dataset,3407,B1,12,False,,
+Test Dataset,3407,B1,13,False,,
+Test Dataset,3407,B1,14,False,,
+Test Dataset,3407,B2,8,False,,
+Test Dataset,3407,B2,9,False,,
+Test Dataset,3407,B2,10,True,2.0,2017-02-09 05:00:00
+Test Dataset,3407,B2,11,True,3.0,2017-02-12 04:00:00
+Test Dataset,3407,B2,12,True,1.0,2017-02-24 06:00:00
+Test Dataset,3407,B2,13,False,,
+Test Dataset,3407,B2,14,True,9.0,2017-03-26 05:00:00
+Test Dataset,3407,B3,8,True,0.0,2017-01-16 09:00:00
+Test Dataset,3407,B3,9,True,0.0,2017-01-30 08:00:00
+Test Dataset,3407,B3,10,True,2.0,2017-02-09 05:00:00
+Test Dataset,3407,B3,11,True,2.0,2017-02-12 03:00:00
+Test Dataset,3407,B3,12,True,0.0,2017-02-24 05:00:00
+Test Dataset,3407,B3,13,True,0.0,2017-03-10 14:00:00
+Test Dataset,3407,B3,14,True,0.0,2017-03-25 20:00:00
+Test Dataset,3407,GNN_mean,8,True,21.0,2017-01-17 06:00:00
+Test Dataset,3407,GNN_mean,9,True,1.0,2017-01-30 09:00:00
+Test Dataset,3407,GNN_mean,10,True,0.0,2017-02-09 03:00:00
+Test Dataset,3407,GNN_mean,11,True,0.0,2017-02-12 01:00:00
+Test Dataset,3407,GNN_mean,12,True,32.0,2017-02-25 13:00:00
+Test Dataset,3407,GNN_mean,13,False,,
+Test Dataset,3407,GNN_mean,14,False,,
+Test Dataset,3407,Fused_OR,8,True,0.0,2017-01-16 09:00:00
+Test Dataset,3407,Fused_OR,9,True,0.0,2017-01-30 08:00:00
+Test Dataset,3407,Fused_OR,10,True,0.0,2017-02-09 03:00:00
+Test Dataset,3407,Fused_OR,11,True,0.0,2017-02-12 01:00:00
+Test Dataset,3407,Fused_OR,12,True,0.0,2017-02-24 05:00:00
+Test Dataset,3407,Fused_OR,13,True,0.0,2017-03-10 14:00:00
+Test Dataset,3407,Fused_OR,14,True,0.0,2017-03-25 20:00:00
+Dataset04,9999,B1,1,True,4.0,2016-09-14 03:00:00
+Dataset04,9999,B1,2,False,,
+Dataset04,9999,B1,3,True,0.0,2016-10-09 09:00:00
+Dataset04,9999,B1,4,True,11.0,2016-10-30 06:00:00
+Dataset04,9999,B1,5,True,11.0,2016-11-27 04:00:00
+Dataset04,9999,B1,6,True,14.0,2016-12-06 21:00:00
+Dataset04,9999,B1,7,False,,
+Dataset04,9999,B2,1,True,2.0,2016-09-14 01:00:00
+Dataset04,9999,B2,2,True,18.0,2016-09-27 05:00:00
+Dataset04,9999,B2,3,True,52.0,2016-10-11 13:00:00
+Dataset04,9999,B2,4,True,3.0,2016-10-29 22:00:00
+Dataset04,9999,B2,5,True,12.0,2016-11-27 05:00:00
+Dataset04,9999,B2,6,True,11.0,2016-12-06 18:00:00
+Dataset04,9999,B2,7,False,,
+Dataset04,9999,B3,1,True,0.0,2016-09-13 23:00:00
+Dataset04,9999,B3,2,True,2.0,2016-09-26 13:00:00
+Dataset04,9999,B3,3,True,2.0,2016-10-09 11:00:00
+Dataset04,9999,B3,4,True,0.0,2016-10-29 19:00:00
+Dataset04,9999,B3,5,True,0.0,2016-11-26 17:00:00
+Dataset04,9999,B3,6,True,0.0,2016-12-06 07:00:00
+Dataset04,9999,B3,7,True,2.0,2016-12-14 17:00:00
+Dataset04,9999,GNN_mean,1,True,0.0,2016-09-13 23:00:00
+Dataset04,9999,GNN_mean,2,False,,
+Dataset04,9999,GNN_mean,3,True,4.0,2016-10-09 13:00:00
+Dataset04,9999,GNN_mean,4,True,19.0,2016-10-30 14:00:00
+Dataset04,9999,GNN_mean,5,True,6.0,2016-11-26 23:00:00
+Dataset04,9999,GNN_mean,6,True,11.0,2016-12-06 18:00:00
+Dataset04,9999,GNN_mean,7,True,0.0,2016-12-14 15:00:00
+Dataset04,9999,Fused_OR,1,True,0.0,2016-09-13 23:00:00
+Dataset04,9999,Fused_OR,2,True,2.0,2016-09-26 13:00:00
+Dataset04,9999,Fused_OR,3,True,0.0,2016-10-09 09:00:00
+Dataset04,9999,Fused_OR,4,True,0.0,2016-10-29 19:00:00
+Dataset04,9999,Fused_OR,5,True,0.0,2016-11-26 17:00:00
+Dataset04,9999,Fused_OR,6,True,0.0,2016-12-06 07:00:00
+Dataset04,9999,Fused_OR,7,True,0.0,2016-12-14 15:00:00
+Test Dataset,9999,B1,8,False,,
+Test Dataset,9999,B1,9,False,,
+Test Dataset,9999,B1,10,False,,
+Test Dataset,9999,B1,11,False,,
+Test Dataset,9999,B1,12,False,,
+Test Dataset,9999,B1,13,False,,
+Test Dataset,9999,B1,14,False,,
+Test Dataset,9999,B2,8,False,,
+Test Dataset,9999,B2,9,False,,
+Test Dataset,9999,B2,10,True,2.0,2017-02-09 05:00:00
+Test Dataset,9999,B2,11,True,3.0,2017-02-12 04:00:00
+Test Dataset,9999,B2,12,True,1.0,2017-02-24 06:00:00
+Test Dataset,9999,B2,13,False,,
+Test Dataset,9999,B2,14,True,9.0,2017-03-26 05:00:00
+Test Dataset,9999,B3,8,True,0.0,2017-01-16 09:00:00
+Test Dataset,9999,B3,9,True,0.0,2017-01-30 08:00:00
+Test Dataset,9999,B3,10,True,2.0,2017-02-09 05:00:00
+Test Dataset,9999,B3,11,True,2.0,2017-02-12 03:00:00
+Test Dataset,9999,B3,12,True,0.0,2017-02-24 05:00:00
+Test Dataset,9999,B3,13,True,0.0,2017-03-10 14:00:00
+Test Dataset,9999,B3,14,True,0.0,2017-03-25 20:00:00
+Test Dataset,9999,GNN_mean,8,True,21.0,2017-01-17 06:00:00
+Test Dataset,9999,GNN_mean,9,True,4.0,2017-01-30 12:00:00
+Test Dataset,9999,GNN_mean,10,True,0.0,2017-02-09 03:00:00
+Test Dataset,9999,GNN_mean,11,True,0.0,2017-02-12 01:00:00
+Test Dataset,9999,GNN_mean,12,True,47.0,2017-02-26 04:00:00
+Test Dataset,9999,GNN_mean,13,False,,
+Test Dataset,9999,GNN_mean,14,False,,
+Test Dataset,9999,Fused_OR,8,True,0.0,2017-01-16 09:00:00
+Test Dataset,9999,Fused_OR,9,True,0.0,2017-01-30 08:00:00
+Test Dataset,9999,Fused_OR,10,True,0.0,2017-02-09 03:00:00
+Test Dataset,9999,Fused_OR,11,True,0.0,2017-02-12 01:00:00
+Test Dataset,9999,Fused_OR,12,True,0.0,2017-02-24 05:00:00
+Test Dataset,9999,Fused_OR,13,True,0.0,2017-03-10 14:00:00
+Test Dataset,9999,Fused_OR,14,True,0.0,2017-03-25 20:00:00

@@ -5,6 +5,7 @@ from __future__ import annotations
 import csv
 import json
 import math
+import sys
 from pathlib import Path
 from typing import Any
 
@@ -15,8 +16,12 @@ import matplotlib.pyplot as plt
 from matplotlib.patches import Patch
 import numpy as np
 
-
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+from src.impact.cpis import read_affected_zone_fraction
+
+
 RESULTS = ROOT / "results"
 FIGURES = RESULTS / "final_figures"
 
@@ -82,7 +87,13 @@ def build_stage2_report() -> str:
     generalization_rows = load_csv("method_e_generalization/localization_evaluation.csv")
     cpis = load_json("cpis_simulation_report.json")
     cpis_rows = load_csv("cpis_simulation_table.csv")
-    default_weights = cpis["default_weights"]
+    stored_weights = cpis["default_weights"]
+    default_weights = {
+        "pressure_impact": stored_weights.get("pressure_impact"),
+        "flow_impact": stored_weights.get("flow_impact"),
+        "service_disruption": stored_weights.get("service_disruption"),
+        "affected_zone_fraction": read_affected_zone_fraction(stored_weights),
+    }
     recovery = load_json("recovery_benchmark_report.json")
     explanation = load_json("explanation_quality_report.json")
     detection = load_json("multiseed_detection_report.json")
@@ -354,7 +365,7 @@ def build_stage2_report() -> str:
         "demand, and new-versus-baseline status are preserved in the JSON report. Invalid "
         "or missing junction readings fail validation explicitly.",
         "",
-        "| Attack | Category | Mechanism | CPIS | Pressure factor | Flow/storage factor | Service factor | Criticality factor | Excess pressure-violation junction-hours | Excess unmet demand (m³) | Impacted DMA IDs (n) |",
+        "| Attack | Category | Mechanism | CPIS | Pressure factor | Flow/storage factor | Service factor | Affected-zone fraction | Excess pressure-violation junction-hours | Excess unmet demand (m³) | Impacted DMA IDs (n) |",
         "|---:|---|---|---:|---:|---:|---:|---:|---:|---:|---:|",
     ])
     for row in cpis_rows:
@@ -364,7 +375,7 @@ def build_stage2_report() -> str:
             f"| {row['attack_id']} | {markdown_escape(row['attack_category'])} | "
             f"{markdown_escape(row['simulation_mechanism'])} | {fmt(row['cpis_score'], 4)} | "
             f"{fmt(row['pressure_impact'], 4)} | {fmt(row['flow_impact'], 4)} | "
-            f"{fmt(row['service_disruption'], 4)} | {fmt(row['infrastructure_criticality'], 4)} | "
+            f"{fmt(row['service_disruption'], 4)} | {fmt(read_affected_zone_fraction(row), 4)} | "
             f"{fmt(row['excess_pressure_violation_junction_hours'], 2)} | "
             f"{fmt(row['excess_unmet_demand_volume_m3'], 3)} | "
             f"{dma_text or 'None'} (n={dma_count}) |"

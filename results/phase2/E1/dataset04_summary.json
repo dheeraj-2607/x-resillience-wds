@@ -1,0 +1,28 @@
+{
+  "status": "single_checkpoint_dataset04_diagnostic",
+  "dataset": "Dataset04",
+  "attack_count": 7,
+  "test_set_loaded": false,
+  "oracle_interval_conditioned": true,
+  "detector_timed": false,
+  "five_seed_result": false,
+  "checkpoint_path": "models\\detection_gnn.pt",
+  "checkpoint_sha256": "86f2136b9685b65d3efde3f8b5296d245423aa7104b23b56fcb0d7e3ab9849d4",
+  "checkpoint_seed_metadata": null,
+  "calibration_threshold_99_8": 2.6987139400259235,
+  "n_permutations": 50,
+  "random_masks_per_window": 20,
+  "lime_samples": 512,
+  "median_across_attacks": {
+    "top1_exact_share_pct": 83.69468800781308,
+    "top5_exact_share_pct": 93.02608507375403,
+    "top5_shap_score_drop": 0.19673700448939968,
+    "random5_mean_score_drop": -0.045513505662427886,
+    "shap_lime_top5_jaccard": 0.25
+  },
+  "protocol_limitations": [
+    "One archive-provided checkpoint was available; results are not a five-seed estimate.",
+    "Attack intervals select the peak-residual window; this is not detector-timed evaluation.",
+    "The checkpoint archive contained no seed or calibration sidecar metadata."
+  ]
+}

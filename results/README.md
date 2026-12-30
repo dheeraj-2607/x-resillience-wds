@@ -21,6 +21,7 @@ This index distinguishes the verified five-seed Stage 1 benchmarks, corrected St
 - `cpis_concealment_control_mapping.csv`: attack-to-tank-sensor-to-CTOWN control-rule/actuator mapping, including sensors with no mapped control rule.
 - `cpis_pda_timeseries.csv`: 15-minute paired aggregate pressure and demand records for the normal and incident simulations.
 - CPIS weight sensitivity uses 1,000 Dirichlet draws (seed 42); tied reported scores remain ties under Kendall tau-b, with no attack-ID tie-break. `STAGE2_RESULTS.md` documents the revised DMA rule and replay assumption.
+- `phase2/C2/`: WNTR simulate-and-match localization on Dataset04 and 73 synthetic unseen scenarios. Strict Top-3 was 1/7 and 19/73 respectively; the synthetic G-minus-B paired difference was -1.64 percentage points (95% CI [-14.79, 10.96]), so the preregistered criterion was not met. No simulations failed and the held-out test set was not loaded. `summary.json`, `per_scenario.csv`, `candidate_rankings.csv`, and `simulation_failures.csv` contain per-case outcomes and comparisons; the task README documents the protocol and reproduction command.
 - `recovery_benchmark_report.json`: dynamic recovery at observed detection time, comparing no action, top-SHAP naive isolation, random feasible response, and optimizer ranking. Two of 14 attacks were not detected; the regenerated mean optimizer reductions are 2.877% for unmet-demand volume and 5.763% for pressure-violation junction-hours versus no action.
 - `explanation_quality_report.json`: interval-conditioned, evaluation-only SHAP top-five fidelity versus random masking, five-seed Jaccard stability, and SHAP/LIME agreement. Ground-truth attack intervals select candidate windows; this does not establish unlabeled or detector-timed explanation performance.
 - `STAGE2_RESULTS.md`: artifact-generated R4–R6 results, independent seen/unseen evaluation, explanation quality, limitations, and reproduction commands.
@@ -66,7 +67,13 @@ This index distinguishes the verified five-seed Stage 1 benchmarks, corrected St
 
 ## Held-Out Test Inference
 
-`test_inference/corrected/` contains the saved test scores, contiguous episodes, sensor attribution, and calibrated threshold. The current threshold is 2.943899. Test inference is unsupervised; ground-truth intervals are used only in separate offline benchmarks.
+The pre-Stage-2 held-out test-inference artifacts are retained under
+`historical/pre_stage2/test_inference_corrected/` for traceability only. Current
+Phase II final evaluation reports are under `phase2/F1/` and summarized in
+[PHASE2_RESULTS.md](PHASE2_RESULTS.md) (generated once with `XR_FINAL_EVAL=1`
+from tagged commit `phase2-final-candidate` at `a1ceb54`).
+Test inference is unsupervised; ground-truth intervals are used only in separate
+offline benchmarks.
 
 The Step 1 detector-timed ranking uses SHAP evidence and hydraulic signatures without attack-aware masks or interval-conditioned evidence selection. Oracle timing remains a labeled evaluation upper bound. The separate `synthetic_attacks/synthetic_attack_pipeline_report.json` is a historical Stage 3 pipeline output and was not regenerated as part of this Stage 2 release. It predates the corrected label-independent detector-event localization procedure and must not be presented as current R4 evidence. Historical ablations and promotion audits remain available in their existing JSON/CSV/figure artifacts; their numeric results are not interchangeable with the Stage 1 five-seed table. CPIS is a configured prioritization score, not a probability; synthetic hydraulic and recovery simulations are not field-validated operational outcomes.
 

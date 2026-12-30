@@ -80,12 +80,18 @@ def figure_pipeline() -> None:
 
 
 def figure_test_timeline() -> None:
-    score_path = RESULTS / "test_inference" / "corrected" / "test_anomaly_scores.csv"
+    score_path = (
+        RESULTS / "historical" / "pre_stage2" / "test_inference_corrected"
+        / "test_anomaly_scores.csv"
+    )
     scores = pd.read_csv(score_path)
     scores["timestamp"] = pd.to_datetime(scores["timestamp"])
     attacks = pd.read_csv(ROOT / "data" / "ground_truth_attacks.csv")
     attacks = attacks[attacks["dataset"] == "Test Dataset"]
-    threshold_report = load_json(RESULTS / "test_inference" / "corrected" / "test_inference_report.json")
+    threshold_report = load_json(
+        RESULTS / "historical" / "pre_stage2" / "test_inference_corrected"
+        / "test_inference_report.json"
+    )
     threshold = float(threshold_report["operational_threshold"])
 
     fig, ax = plt.subplots(figsize=(13.2, 5.2))

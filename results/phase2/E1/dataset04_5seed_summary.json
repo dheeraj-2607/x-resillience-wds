@@ -1,0 +1,63 @@
+{
+  "status": "reconstructed_five_seed_dataset04_e1",
+  "protocol_deviation": "Uses the five newly reconstructed Dataset03-only A3 checkpoints; not a reproduction of unavailable original checkpoints.",
+  "dataset": "Dataset04",
+  "seeds": [
+    42,
+    123,
+    2024,
+    3407,
+    9999
+  ],
+  "checkpoint_sha256": {
+    "42": "b1c07848372e0771f504452544f970d0458ab37a5be71efb26282fef5a15d51c",
+    "123": "e8df45f0662fd2e3e5eb98e09e6c19e6cd4570fad6f1f4218983606b6aff70be",
+    "2024": "cd9a6fae4abf6f6dd2e05e379dbc55a46559868ba8016ac4b6fe8770f9662753",
+    "3407": "1c847fa68d65d997436cef020b2061216894bb827a6015162bdddcc6ee5ed0f8",
+    "9999": "940a3e92927bac3e5f840d97c03caef799bb0b209b7d7a9bf1d375b5313ade7d"
+  },
+  "test_set_loaded": false,
+  "oracle_interval_conditioned": true,
+  "detector_timed": false,
+  "n_permutations": 50,
+  "random_masks_per_window": 20,
+  "lime_samples": 512,
+  "overall": {
+    "top1_exact_share_pct": {
+      "median_across_all_runs": 79.86677602655801,
+      "mean_across_all_runs": 60.30931958681544,
+      "std_across_all_runs": 35.44693141569582,
+      "median_of_attack_medians": 79.86677602655801
+    },
+    "top5_exact_share_pct": {
+      "median_across_all_runs": 93.81355507912012,
+      "mean_across_all_runs": 87.9372144852821,
+      "std_across_all_runs": 18.984855819301938,
+      "median_of_attack_medians": 93.46584401440052
+    },
+    "top5_shap_score_drop": {
+      "median_across_all_runs": 0.29412750730213943,
+      "mean_across_all_runs": 1.0297187416996112,
+      "std_across_all_runs": 2.484364047841696,
+      "median_of_attack_medians": 0.11698799144181748
+    },
+    "random5_mean_score_drop": {
+      "median_across_all_runs": 0.02413872978620333,
+      "mean_across_all_runs": 0.1359205119793609,
+      "std_across_all_runs": 0.38508354499639336,
+      "median_of_attack_medians": 0.08347403566254882
+    },
+    "shap_gain_over_random": {
+      "median_across_all_runs": 0.2149752336508602,
+      "mean_across_all_runs": 0.8937982297202504,
+      "std_across_all_runs": 2.2254864920211537,
+      "median_of_attack_medians": 0.11057867466339247
+    },
+    "shap_lime_top5_jaccard": {
+      "median_across_all_runs": 0.25,
+      "mean_across_all_runs": 0.3191609977324263,
+      "std_across_all_runs": 0.21835640944123294,
+      "median_of_attack_medians": 0.25
+    }
+  }
+}

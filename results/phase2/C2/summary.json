@@ -1,0 +1,157 @@
+{
+  "experiment": "Phase II C2 WNTR simulate-and-match localization",
+  "commit": "8c3de2a8b7f31e3085e33d722649095e9ba40481",
+  "run_date": "2026-12-26",
+  "protocol": {
+    "observation_before_hours": 6,
+    "observation_after_hours": 12,
+    "window_rows_inclusive": 19,
+    "asset_count": 22,
+    "modes_per_asset": 2,
+    "tank_threshold_shift_m": 1.0,
+    "score": "mean over sensors of RMSE(simulated, observed) / Dataset03 standard deviation",
+    "zero_scale_sensors_excluded": [
+      "S_PU1",
+      "F_PU3",
+      "S_PU3",
+      "F_PU5",
+      "S_PU5",
+      "F_PU9",
+      "S_PU9"
+    ]
+  },
+  "normal_period": {
+    "dataset": "Dataset04",
+    "start": "2016-07-04 00:00:00",
+    "end": "2016-07-04 18:00:00",
+    "normalized_rmse": 0.7957539578672405,
+    "scored_sensor_count": 36
+  },
+  "cost_check": {
+    "dataset04_first_alert_seconds": 5.227,
+    "dataset04_first_alert_simulations": 45,
+    "synthetic_first_alert_seconds": 33.853,
+    "synthetic_first_alert_simulations": 45,
+    "estimated_minutes_for_73_synthetic_alerts": 41.19,
+    "measured_total_seconds_for_73_oracle_scenarios": 2504.504,
+    "mean_seconds_per_oracle_scenario": 34.308
+  },
+  "dataset04": {
+    "scenario_count": 7,
+    "strict_top1": 0,
+    "strict_top3": 1,
+    "failed_simulations": 0
+  },
+  "synthetic_unseen": {
+    "scenario_count": 73,
+    "strict_top1": 10,
+    "strict_top3": 19,
+    "failed_simulations": 0,
+    "paired_bootstrap": {
+      "method_a": "G_simulate_match",
+      "method_b": "B_shap_direct_no_graph",
+      "metric": "top3",
+      "timing": "oracle",
+      "point_difference_pct": -1.6438356164383567,
+      "ci95": [
+        -14.794520547945206,
+        10.95890410958904
+      ],
+      "ci95_lower_pct": -14.794520547945206,
+      "ci95_upper_pct": 10.95890410958904,
+      "a_only": 60,
+      "b_only": 66,
+      "n_attacks": 73,
+      "n_seeds": 5,
+      "n_paired_runs": 365,
+      "n_unpaired_attacks_a": 0,
+      "n_unpaired_attacks_b": 0,
+      "n_resamples": 10000,
+      "seed": 20261206,
+      "unit": "scenario_id; random-seed results averaged within each scenario first",
+      "n_scenarios": 73,
+      "n_unpaired_scenarios_a": 0,
+      "n_unpaired_scenarios_b": 0
+    },
+    "reference_rankings": {
+      "A_raw_residual": {
+        "strict_top3_pct": 26.84931506849315,
+        "n_seed_scenario_rows": 365
+      },
+      "B_shap_direct_no_graph": {
+        "strict_top3_pct": 27.671232876712327,
+        "n_seed_scenario_rows": 365
+      },
+      "G_simulate_match": {
+        "strict_top3_pct": 26.027397260273972,
+        "n_scenarios": 73
+      }
+    },
+    "gnn_detector_coverage": {
+      "scenario_count": 7,
+      "of": 73,
+      "percent": 9.58904109589041
+    },
+    "random_guess_strict_top3_pct": 13.636363636363637,
+    "success_criterion_met": false
+  },
+  "simulation_failures": {
+    "count": 0,
+    "reported_in": "simulation_failures.csv"
+  },
+  "synthetic_unseen_detector": {
+    "scenario_seed_pairs": 365,
+    "detected_scenario_seed_pairs": 35,
+    "strict_top1": 0,
+    "strict_top3": 14,
+    "paired_bootstrap": {
+      "method_a": "G_simulate_match",
+      "method_b": "B_shap_direct_no_graph",
+      "metric": "top3",
+      "timing": "detector",
+      "point_difference_pct": -2.465753424657534,
+      "ci95": [
+        -8.21917808219178,
+        2.472602739725928
+      ],
+      "ci95_lower_pct": -8.21917808219178,
+      "ci95_upper_pct": 2.472602739725928,
+      "a_only": 7,
+      "b_only": 16,
+      "n_attacks": 73,
+      "n_seeds": 5,
+      "n_paired_runs": 365,
+      "n_unpaired_attacks_a": 0,
+      "n_unpaired_attacks_b": 0,
+      "n_resamples": 10000,
+      "seed": 20261206,
+      "unit": "scenario_id; random-seed results averaged within each scenario first",
+      "n_scenarios": 73,
+      "n_unpaired_scenarios_a": 0,
+      "n_unpaired_scenarios_b": 0
+    }
+  },
+  "test_set_loaded": false,
+  "normal_period_comparison": {
+    "prior_pilot_reported_mean": 0.6772,
+    "prior_pilot_reported_median": 0.6817,
+    "status": "unresolved",
+    "note": "The prior pilot rows and calculation were unavailable; its mean/median are not directly comparable to this single-window no-fault score."
+  },
+  "target_fit_improvement": {
+    "Dataset04": {
+      "scenario_count": 7,
+      "improved_scenarios": 4,
+      "mean_normalized_rmse_improvement": 0.013278954857999539,
+      "median_normalized_rmse_improvement": 0.0069422280364480615,
+      "definition": "no-fault normalized RMSE minus target-asset normalized RMSE; positive is better target fit"
+    },
+    "Synthetic unseen": {
+      "scenario_count": 73,
+      "improved_scenarios": 45,
+      "mean_normalized_rmse_improvement": 0.031074084585473432,
+      "median_normalized_rmse_improvement": 0.009184958475094096,
+      "definition": "no-fault normalized RMSE minus target-asset normalized RMSE; positive is better target fit"
+    }
+  }
+}

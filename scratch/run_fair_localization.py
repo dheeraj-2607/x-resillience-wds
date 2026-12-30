@@ -132,7 +132,6 @@ def main() -> None:
     bootstrap_table = bootstrap_comparison_table(summary)
     bootstrap_table.to_csv(out / "fair_localization_bootstrap.csv", index=False)
     print(f"\n== R4: SHAP vs hydraulic signatures ==\n{table_r4.to_string(index=False)}")
-    print("\nD vs B (top-3, oracle):", summary["timing"]["oracle"]["D_vs_B_top3"])
 
 
 if __name__ == "__main__":
